@@ -37,6 +37,10 @@ This limits the risk; a shared change can still regress multiple apps. The compa
 - `show-tabs="false"`: hide tabs and the appearance section in a compact expanded-view toolbar. Defaults to visible.
 - `show-appearance="true"`: keep the appearance switch visible when tabs are hidden, for compact single-section control panels.
 - `show-advanced="false"`: hide the Advanced tab when an app has no advanced controls. If Advanced was active, the component returns to Core.
+- `show-engine="true"`: optional **Engine** tab between Core and Advanced, for an app that computes the same experiment with more than one physics engine (for example a closed-form model and a numerical solver). It emits `qontic:tab` with `tab: "engine"` like the other tabs. Fill its pane with `shared/qontic-engine-tab.js` (below). Off by default; apps without it are unchanged.
+- `levels="basic:Basic,standard:Standard,expert:Expert"`, `level="basic"`, `tab-levels="advanced:standard,engine:standard"`: optional **level switch** at the top of the controls, for apps that offer a simple and a detailed interface. It emits `qontic:level` with `level`, hides tabs below their level, and mirrors the level on `<body data-qontic-level>`. Any page element with `data-level-min="standard"` (or `"expert"`) is hidden below that level; one with `data-level-max="basic"` shows only at that level or below. The app decides what each level means (defaults for hidden options, which questions, which text). Off by default. First used in `apps/comparative/n-slits`.
+- `interpretation-style="segmented"`: optional; shows the views as one button each (with a "View" label) instead of the cycling interpretation pill. Same `qontic:interpretation` event. Off by default. First used in `apps/comparative/n-slits`.
+- `extra-tabs="id:Label,…"`: further app tabs after Core (the Engine tab is `engine:Engine`). The tab row gets one column per visible tab.
 
 Use these public attributes and the documented `qontic:*` events. New adapters must not query or modify internal shadow-DOM elements. Keep app styles scoped to an app class.
 
@@ -97,3 +101,26 @@ The distance scale uses a nearly transparent background (10% opacity) to leave t
 - `?quiz=1` opens the page on the Quiz tab and disables the Simulation tab until the first answer; `?quiz=N` starts at question N. Going to the Simulation tab removes the parameter from the address bar. Without it the app opens normally.
 - Optional: `plain` on a question (one everyday-words sentence shown before `explain`), `shuffle: true` (random answer order), `score: true` (running score and a final "k of n right" line), `shareLink: true` (a "Copy link to this question" button that copies `?quiz=N`). `intro: '…'` adds one line under the title (assumptions shared by all questions). Per question: `drawAfterAnswer: true` hides the picture until an answer (for questions the picture would answer), `watch: false` drops the Watch button.
 - Reference: `apps/pilot-wave/hydrogen-atom/hydrogen-template.js`.
+
+
+## Optional levels of detail (Basic · Standard · Expert)
+
+Reference apps: `apps/comparative/n-slits` (its own helper) and `apps/comparative/weak-velocity` (the shared helper below).
+
+- `<qontic-controls levels="basic:Basic,standard:Standard,expert:Expert" level="basic" tab-levels="advanced:standard">` draws the Level switch above Start. It mirrors the level on `<body data-qontic-level>` and hides any element marked `data-level-min="standard"` (or `"expert"`) below that level. An element marked `data-level-max="basic"` shows only at that level or below. `tab-levels` gives the lowest level that shows a tab. Changing the level fires `qontic:level`.
+- `shared/qontic-levels.js`: `mountQonticLevels({ controls, storageKey, settings, minimumLevel, onChange, keepAcrossLoads })` does the rest:
+  - it remembers the level and reads `?level=` or `#level=` from the link;
+  - first-time visitors start at the lowest level;
+  - `minimumLevel()` lets a link that uses higher-level settings open at the level that shows them;
+  - each entry in `settings` is `{ id, min, get, set, value }`. Below `min` the setting takes `value`; the user's own value is kept and restored when the level shows it again. Keep that value across page loads only if the app keeps its other settings too (`keepAcrossLoads: true`).
+- Basic is for a first visit: one or two controls, the main result and no expert tools. Keep controls that change the record (geometry, timing) at Standard or above. Include `level` in share links.
+
+## Optional Engine tab (more than one physics engine)
+
+Use it when one app offers two models of the same experiment that students should be able to compare (reference: `apps/comparative/n-slits`, analytical paraxial model and numerical Schrödinger solver).
+
+- Set `show-engine="true"` on `<qontic-controls>` and give the app a pane for the `engine` tab (in the template, `<div class="control-pane" data-control-pane="engine">` before the Advanced pane; `mountQonticControls` shows it like the others).
+- `mountQonticEngineTab({ panel, intro, engines: [{ id, label, title, note }], value, onChange })` renders a short introduction, the engine switch (`aria-pressed` toggles in a labelled group), a note line and one options container per engine (`tab.options(id)`, shown only while that engine is active). `tab.setNote(text)`, `tab.setValue(id)`, `tab.disable(id, reason)`.
+- Keep the choice out of Core: the app opens with one engine (usually the simpler, faster one); a one-time hint (for example in the caption after the first complete run, until the Engine tab has been opened) points to the other. Engine-specific options live in the Engine tab, model parameters shared by both engines stay in Advanced.
+- The introduction should say what each engine is, that both are models, what the second one adds and what it costs (speed). Show the active engine on the canvas as well.
+- Demo: `templates/qontic-app/index.html?engine=1`.

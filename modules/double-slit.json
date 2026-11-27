@@ -19,14 +19,13 @@
   "recommendedResources": [
     "double-slit-analytical-simulation",
     "double-slit-notebook",
-    "double-slit-webgl-simulation",
+    "n-slits",
     "double-slit-pilot-wave-notebook"
   ],
   "resourceNotes": {
     "double-slit-analytical-simulation": "1. Start with interference and compare three accounts.",
     "double-slit-notebook": "2. Work through the analytical model and its activities.",
-    "double-slit-webgl-simulation": "3. Explore numerical wave dynamics, reflection and trajectories colored by their starting position.",
-    "double-slit-pilot-wave-notebook": "4. Study pilot-wave trajectories and equivariance.",
-    "n-slits-analytical": "5. Go beyond two: 1 to 16 slits, detectors at any slit, and slits closed during a run."
+    "n-slits": "3. N-Slits: 1 to 8 slits, detectors, slits closed during a run, three levels, and two engines: the analytical model and the full Schrödinger equation (reflection from the wall, trajectories).",
+    "double-slit-pilot-wave-notebook": "4. Study pilot-wave trajectories and equivariance."
   }
 }
