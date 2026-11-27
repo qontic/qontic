@@ -19,13 +19,11 @@
   "recommendedResources": [
     "double-slit-analytical-simulation",
     "double-slit-notebook",
-    "n-slits",
-    "double-slit-pilot-wave-notebook"
+    "n-slits"
   ],
   "resourceNotes": {
     "double-slit-analytical-simulation": "1. Start with interference and compare three accounts.",
-    "double-slit-notebook": "2. Work through the analytical model and its activities.",
-    "n-slits": "3. N-Slits: 1 to 8 slits, detectors, slits closed during a run, three levels, and two engines: the analytical model and the full Schrödinger equation (reflection from the wall, trajectories).",
-    "double-slit-pilot-wave-notebook": "4. Study pilot-wave trajectories and equivariance."
+    "double-slit-notebook": "2. The notebook: interference and single detections, amplitudes as arrows, which-slit records, and the Orthodox, Pilot Wave and Many Worlds views (N-Slits embedded); optional: the full equation with reflection and pilot-wave trajectories.",
+    "n-slits": "3. N-Slits: 1 to 8 slits, detectors, slits closed during a run, three levels, and two engines: the analytical model and the full Schrödinger equation (reflection from the wall, trajectories)."
   }
 }
