@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/template-v2.css?v=3.0">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=resources-20260916">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
-<link rel="stylesheet" href="css/mach-zehnder.css?v=0.18">
+<link rel="stylesheet" href="css/mach-zehnder.css?v=0.20">
 </head>
 <body>
 <main class="shell mz-app">
@@ -57,7 +57,7 @@
       <div id="mz-confidence"></div>
     </div>
     <label class="mz-reason" for="mz-reason-input"><span>Why? One sentence</span>
-      <textarea id="mz-reason-input" rows="2" placeholder="Your reasoning in one sentence"></textarea></label>
+      <textarea id="mz-reason-input" rows="1" placeholder="Why? One sentence"></textarea></label>
     <button class="qontic-app-toggle qontic-app-toggle--wide mz-lock" type="submit" id="mz-lock">Lock prediction</button>
   </form>
 
@@ -68,18 +68,6 @@
   <p class="core-hint" id="mz-hint">Lock a prediction to run this setup.</p>
 
   <details class="mz-terms"><summary>Terms used in the explanations</summary><dl id="mz-glossary"></dl></details>
-  <section class="mz-feedback" id="mz-feedback" hidden aria-live="polite">
-    <p class="mz-verdict" id="mz-verdict"></p>
-    <p class="mz-common" id="mz-common"></p>
-    <p class="mz-explain"><strong id="mz-explain-label"></strong> <span id="mz-explain"></span></p>
-    <p class="mz-common" id="mz-agree" hidden></p>
-    <div class="mz-self" id="mz-self" hidden>
-      <label class="mz-reason" for="mz-self-input"><span id="mz-self-prompt"></span>
-        <textarea id="mz-self-input" rows="3" placeholder="Your explanation"></textarea></label>
-      <button class="qontic-app-toggle" type="button" id="mz-self-save">Save explanation</button>
-      <span class="core-hint" id="mz-self-status"></span>
-    </div>
-  </section>
 </div>
 
 <div class="control-pane hidden" data-control-pane="advanced">
@@ -117,6 +105,18 @@
 <span>Atoms</span><output data-result="total">0</output>
 </div></aside>
 </div>
+  <section class="mz-feedback qontic-panel" id="mz-feedback" hidden aria-live="polite">
+    <p class="mz-verdict" id="mz-verdict"></p>
+    <p class="mz-common" id="mz-common"></p>
+    <p class="mz-explain"><strong id="mz-explain-label"></strong> <span id="mz-explain"></span></p>
+    <p class="mz-common" id="mz-agree" hidden></p>
+    <div class="mz-self" id="mz-self" hidden>
+      <label class="mz-reason" for="mz-self-input"><span id="mz-self-prompt"></span>
+        <textarea id="mz-self-input" rows="3" placeholder="Your explanation"></textarea></label>
+      <button class="qontic-app-toggle" type="button" id="mz-self-save">Save explanation</button>
+      <span class="core-hint" id="mz-self-status"></span>
+    </div>
+  </section>
 </section>
 
 <section class="details-panel qontic-panel qontic-reading-panel hidden" data-panel="math">
@@ -156,6 +156,6 @@
 <div class="mz-log-wrap"><table class="mz-table" id="mz-log-table"><thead><tr><th scope="col">Time</th><th scope="col">Setup</th><th scope="col">Prediction</th><th scope="col">Conf.</th><th scope="col">Result</th></tr></thead><tbody></tbody></table></div>
 </section>
 </main>
-<script type="module" src="js/app.js?v=0.18"></script>
+<script type="module" src="js/app.js?v=0.20"></script>
 </body>
 </html>
