@@ -3,6 +3,9 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.5.9 — 2026-11-28
+- A fresh page (and Reset all settings) starts at 2× speed at every level (Pablo; was 1×). A saved speed is kept.
+
 ## 4.5.8 — 2026-11-28
 - Numerical 3D: the wave colours come again from the engine's picture (a 97 × 65 copy, every frame); heights stay on the GPU-sampled ψ. Pablo saw the phase colours move unevenly with 4.5.7, where the colours were computed from single grid points of ψ read back a frame late.
 

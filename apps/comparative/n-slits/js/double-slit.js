@@ -1690,7 +1690,7 @@ $(document).ready(function() {
             ], false);
 
       // Simulation speed multiplier: 1.0x = normal, >1x faster, <1x slower
-      createParameterInput('particle', 'animationStep', 'Sim. Speed', 0.25, 10.0, 0.05, 1.0, [
+      createParameterInput('particle', 'animationStep', 'Sim. Speed', 0.25, 10.0, 0.05, 2.0, [
        { value: '', text: 'x', scale:1. },
        ], false);
 
