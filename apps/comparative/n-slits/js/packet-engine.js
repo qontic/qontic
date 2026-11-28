@@ -1,15 +1,15 @@
-import {mountFlowOverlay} from './flow-overlay.js?cache=te457';
-import {physicsHTML,viewsHTML,physicsEquations,whichPathPhysicsHTML,whichPathViewsHTML,whichPathEquations,nSlitPhysicsHTML,nSlitViewsHTML,enginesPhysicsHTML,basicPhysicsHTML,basicViewsHTML,standardSummaryHTML} from './physics-content.js?cache=te457';
-import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te457';
-import {mountPacketGeometry,mountSlitWidth,mountSlitSeparation,trimTail,tailOpacity} from './packet-interaction.js?cache=te457';
-import {histogramLayout,surfaceHeightValue,surfaceDisplayDensity,surfacePhaseRate} from './packet-model.js?cache=te457';
-import {aperture,sourceCoefficients,sourceComponents,sourceBranches,sourceTransverse,sourceColumn,branchOf,branchCount,detectorBranches,sourceEnvelope,slitBands,sampleSource,sampleTransmittedSource,stepSource,sourceProfile,maximumCoreSafeSeparation} from './source-packet-model.js?cache=te457';
-import {detectorLaw,quantumSchedule,recordWithHit,samplePixel} from './packet-outcomes.js?cache=te457';
-import {niceFringeGeometryAsync} from './nice-fringes.js?cache=te457';
-import {createNumericalEngine} from './numerical-engine.js?cache=te457';
-import {buildSlitGeometry,maskTransmission} from './slit-geometry.js?cache=te457';
-import {paintPhaseLegend} from './phase-legend-classic.js?cache=te457';
-import {classifySlitSide} from './source-packet-model.js?cache=te457';
+import {mountFlowOverlay} from './flow-overlay.js?cache=te458';
+import {physicsHTML,viewsHTML,physicsEquations,whichPathPhysicsHTML,whichPathViewsHTML,whichPathEquations,nSlitPhysicsHTML,nSlitViewsHTML,enginesPhysicsHTML,basicPhysicsHTML,basicViewsHTML,standardSummaryHTML} from './physics-content.js?cache=te458';
+import {drawBinPulse,DETECTOR_PULSE_SECONDS} from './detector-pulse.js?cache=te458';
+import {mountPacketGeometry,mountSlitWidth,mountSlitSeparation,trimTail,tailOpacity} from './packet-interaction.js?cache=te458';
+import {histogramLayout,surfaceHeightValue,surfaceDisplayDensity,surfacePhaseRate} from './packet-model.js?cache=te458';
+import {aperture,sourceCoefficients,sourceComponents,sourceBranches,sourceTransverse,sourceColumn,branchOf,branchCount,detectorBranches,sourceEnvelope,slitBands,sampleSource,sampleTransmittedSource,stepSource,sourceProfile,maximumCoreSafeSeparation} from './source-packet-model.js?cache=te458';
+import {detectorLaw,quantumSchedule,recordWithHit,samplePixel} from './packet-outcomes.js?cache=te458';
+import {niceFringeGeometryAsync} from './nice-fringes.js?cache=te458';
+import {createNumericalEngine} from './numerical-engine.js?cache=te458';
+import {buildSlitGeometry,maskTransmission} from './slit-geometry.js?cache=te458';
+import {paintPhaseLegend} from './phase-legend-classic.js?cache=te458';
+import {classifySlitSide} from './source-packet-model.js?cache=te458';
 export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  physicsEquations.mask='\\phi(y,L^+)=T(y)\\phi(y,L^-),\\qquad T(y)=\\frac1C\\sum_{j\\,\\mathrm{open}}a_j e^{-(y-y_j)^2/(4\\sigma_a^2)},\\quad 0\\le a_j\\le1';
  const panel=document.createElement('div');panel.className='packet-settings';
@@ -846,7 +846,7 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  function drawWave(){ensure();drawSourceWave();}
  async function ensureSurface3D(){
   if(surface3D)return surface3D;
-  if(!surface3DLoad)surface3DLoad=import('./packet-surface-3d.js?cache=te457').then(({mountPacketSurface3D})=>{
+  if(!surface3DLoad)surface3DLoad=import('./packet-surface-3d.js?cache=te458').then(({mountPacketSurface3D})=>{
    surface3D=mountPacketSurface3D({host:document.getElementById('canvas-container')});configureSurfaceEditor();surface3D.configureHeight(surfaceHeightMode,mode=>{surfaceHeightMode=mode;localStorage.setItem('qontic-double-slit-surface-height',mode);draw();});surface3D.setVisible(surfaceView);surface3D.setEditing(geometryEditing);draw();return surface3D;
   }).catch(error=>{surface3DLoad=null;surfaceView=false;syncSurfaceView();console.error('Unable to start the 3D renderer',error);});
   return surface3DLoad;
@@ -1094,11 +1094,10 @@ export function mountPacketEngine({core,advanced,engine:enginePanel=null}){
  let nsRgba=null,nsHeights=new Float32Array(NS_W*NS_H),nsReadMs=0,nsSkip=0;
  function numericalSurface(img,mode){
   surfaceLegend=null;
-  // Classic palette: colours computed here from ψ with the Classic formula (no copy of the WebGL
-  // picture, which stalls the GPU); other palettes: a 97 × 65 copy of the picture.
-  const classic=classicLook();
-  if(!classic){nsCtx.clearRect(0,0,NS_W,NS_H);nsCtx.drawImage(img,0,0,detectorX,canvas.height,0,0,NS_W,NS_H);nsRgba=nsCtx.getImageData(0,0,NS_W,NS_H).data;}
-  else if(!nsRgba||nsRgba.length!==4*NS_W*NS_H||!(nsRgba instanceof Uint8ClampedArray&&nsRgba.__own))(nsRgba=new Uint8ClampedArray(4*NS_W*NS_H)).__own=true;
+  // 4.5.8: colours always from the engine's own picture (97 × 65 copy): it shows the phase with the
+  // display carrier, so it moves smoothly; colours computed from the raw ψ phase (4.5.7) strobed.
+  const classic=false;
+  nsCtx.clearRect(0,0,NS_W,NS_H);nsCtx.drawImage(img,0,0,detectorX,canvas.height,0,0,NS_W,NS_H);nsRgba=nsCtx.getImageData(0,0,NS_W,NS_H).data;
   const g=num.grid;if(!g)return;
   const t0=performance.now(),x0=-wallXWorld/100-p.launch,y0=-yOffset,mx0=num.gridX(x0),mx1=worldCanvasDx/100/g.h,my0=num.gridY(y0),my1=screenHeight/100/g.h,fu=detectorX/canvas.width,peak=g.peak||1,alpha=255*elementOpacity('plot_wave');
   // ψ sampled on the GPU at the 97 × 65 mesh points (a few kB read back), whole field as fallback.

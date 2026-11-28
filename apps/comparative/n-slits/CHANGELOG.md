@@ -3,6 +3,9 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.5.8 — 2026-11-28
+- Numerical 3D: the wave colours come again from the engine's picture (a 97 × 65 copy, every frame); heights stay on the GPU-sampled ψ. Pablo saw the phase colours move unevenly with 4.5.7, where the colours were computed from single grid points of ψ read back a frame late.
+
 ## 4.5.7 — 2026-11-28
 - Numerical 3D smoother: ψ is sampled on the GPU at the 97 × 65 mesh points and read back asynchronously (pixel buffer and fence, one frame late), every frame; with the Classic palette the colours are computed from those samples. Before: a copy of the 640 × 480 WebGL picture and a whole-field readPixels (both stall the GPU) plus a 307,000-cell loop, heights only every 40–120 ms. Profile (software GPU): readPixels/drawImage stalls and the JS loop gone.
 
