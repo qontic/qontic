@@ -36,15 +36,16 @@ export const OPTIONS = [
   ['more-d1', 'Both detectors, but D1 more often than D2'],
 ];
 
-// Partial which-way flag. flagD is the record strength D (1 = perfect record, the default);
-// the flag's two states then overlap by c = ⟨down|raised⟩ = √(1 − D²), and the fringe visibility is V = c.
+// Partial which-way flag. flagD is the path information P (Englert's distinguishability; 1 = perfect
+// record, the default); the flag's two states then overlap by c = ⟨down|raised⟩ = √(1 − P²), and the
+// fringe visibility is V = c.
 // A macroscopic flag is always a perfect record.
 export const flagOverlap = setup => (setup.object === 'marker' && setup.markerSize !== 'macro' && setup.flagD != null && setup.flagD < 1) ? Math.sqrt(1 - setup.flagD * setup.flagD) : 0;
 export const partialFlag = setup => flagOverlap(setup) > 1e-9;
 
 export function correctOption(setup) {
   if (setup.object === 'bomb') return setup.bs2 ? 'abs-both' : 'abs-d1';
-  if (partialFlag(setup)) return setup.bs2 ? 'more-d1' : 'both';
+  if (partialFlag(setup)) return setup.bs2 ? 'more-d1' : 'both'; // "only D1" is also accepted when no atom reached D2 (app.js)
   if (setup.object === 'none' && setup.bs2) return 'd1';
   return 'both';
 }
@@ -72,7 +73,9 @@ export function outcome(setup, u, w = .5) {
     const y = normalQuantile(w) + (arm === 'U' ? d : 0);
     const a2 = Math.exp(-y * y / 2), b2 = Math.exp(-(y - d) * (y - d) / 2), wU = b2 / (a2 + b2);
     const q = arm === 'U' ? wU * u2 : wU + (1 - wU) * u2;
-    const flagRow = b2 > a2 ? 1 : 0;
+    // Row in the flag-state panels: 'clearly raised' for a fraction 1 − c² of upper-arm atoms, so that
+    // its frequency matches that branch's weight (1 − c²)/2. A display rule, not part of the dynamics.
+    const flagRow = arm === 'U' && w < 1 - c * c ? 1 : 0;
     if (setup.bs2) { const p1 = (Math.sqrt(a2) + Math.sqrt(b2)) ** 2 / (2 * (a2 + b2)); return { arm, u2, result: q < p1 ? 'd1' : 'd2', flagRow, wU }; }
     return { arm, u2, result: q < 1 - wU ? 'd1' : 'd2', flagRow, wU };
   }
@@ -119,6 +122,7 @@ export function branches(setup, s) {
     const c = flagOverlap(setup);
     build('Flag raised', (1 - c * c) / 2, ['U'], 'a');
     build('Flag down', (1 + c * c) / 2, ['U', 'L'], 'b');
+    out[0].armWeights = { U: 1 };
     out[1].armWeights = { U: c * c / (1 + c * c), L: 1 / (1 + c * c) };
     out[1].portWeights = setup.bs2 ? { p1: (1 + c) ** 2 / (2 * (1 + c * c)), p2: (1 - c) ** 2 / (2 * (1 + c * c)) } : { p2: c * c / (1 + c * c), p1: 1 / (1 + c * c) };
   } else if (setup.object === 'marker') {

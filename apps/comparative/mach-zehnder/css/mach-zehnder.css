@@ -101,3 +101,10 @@
   .mz-app .qontic-workspace > .mz-feedback { grid-column: 2; grid-row: 2; }
 }
 @media (max-width: 1000px) { .mz-app .qontic-workspace > .mz-feedback { grid-column: 1; grid-row: 3; } }
+/* 0.22: partial-flag slider and reading-panel links */
+.mz-app .qontic-reading-panel a { color: #8fd3ff; }
+.qontic-light .mz-app .qontic-reading-panel a { color: #1f5f9e; }
+.mz-app #mz-flagD:focus-visible { outline: 2px solid #ffd166; outline-offset: 3px; }
+.mz-app #mz-flagD-out { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.qontic-light .mz-app #mz-flagD-out { color: #1d4e63; }
+.qontic-light .mz-app .mz-common { color: #3f5866; }

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="css/template-v2.css?v=3.0">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=resources-20260916">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
-<link rel="stylesheet" href="css/mach-zehnder.css?v=0.21">
+<link rel="stylesheet" href="css/mach-zehnder.css?v=0.22">
 </head>
 <body>
 <main class="shell mz-app">
@@ -47,6 +47,7 @@
       <button class="qontic-app-toggle" type="button" aria-pressed="false" data-value="marker">Which-way flag</button>
       <button class="qontic-app-toggle" type="button" aria-pressed="false" data-value="bomb">Bomb</button>
     </div>
+    <p class="core-hint" id="mz-flag-core" hidden></p>
   </div>
 
   <form class="mz-predict" id="mz-predict" autocomplete="off">
@@ -77,11 +78,11 @@
       <button class="qontic-app-toggle active" type="button" aria-pressed="true" data-value="micro">Microscopic</button>
       <button class="qontic-app-toggle" type="button" aria-pressed="false" data-value="macro">Macroscopic</button>
     </div>
-    <p class="core-hint">Matters only for spontaneous collapse: a macroscopic flag collapses the state at the flag. The statistics do not change.</p>
+    <p class="core-hint">For spontaneous collapse, a macroscopic flag collapses the state at the flag. The app treats a macroscopic flag as a perfect record (a modelling choice: a flag of ~10²⁰ nucleons displaced has practically no overlap between its two states). With a perfect record the statistics are the same for both sizes; with a partial record (below) they differ.</p>
   </div>
   <div class="qontic-control-section" id="mz-flag-strength">
     <p class="qontic-control-section-title">How well the flag records the path</p>
-    <label class="control-row"><span>Record strength D</span><input id="mz-flagD" type="range" min="0" max="1" step="0.05" value="1" aria-describedby="mz-flag-note"><output id="mz-flagD-out">100%</output></label>
+    <label class="control-row"><span>Path information P</span><input id="mz-flagD" type="range" min="0.2" max="1" step="0.05" value="1" aria-describedby="mz-flag-note"><output id="mz-flagD-out">100%</output></label>
     <p class="core-hint" id="mz-flag-note"></p>
   </div>
   <div class="toggle-row"><span>Ask for a prediction before each setup</span><button class="toggle" data-mz-toggle="predict" aria-pressed="true" aria-label="Ask for a prediction"></button></div>
@@ -135,7 +136,9 @@
 <tbody>
 <tr><td>Beam splitter in, nothing in the arm</td><td>1</td><td>0</td><td>–</td></tr>
 <tr><td>Beam splitter removed, nothing in the arm</td><td>1/2</td><td>1/2</td><td>–</td></tr>
-<tr><td>Which-way flag, beam splitter in or out</td><td>1/2</td><td>1/2</td><td>–</td></tr>
+<tr><td>Which-way flag (perfect), beam splitter in or out</td><td>1/2</td><td>1/2</td><td>–</td></tr>
+<tr><td>Partial flag, overlap c, beam splitter in</td><td>(1 + c)/2</td><td>(1 − c)/2</td><td>–</td></tr>
+<tr><td>Partial flag, beam splitter removed</td><td>1/2</td><td>1/2</td><td>–</td></tr>
 <tr><td>Bomb, beam splitter in</td><td>1/4</td><td>1/4</td><td>1/2</td></tr>
 <tr><td>Bomb, beam splitter removed</td><td>1/2</td><td>0</td><td>1/2</td></tr>
 </tbody></table>
@@ -145,8 +148,8 @@
 <p data-account="many-worlds"><strong>Many worlds.</strong> The wave function never collapses. A record, while it persists, splits it into branches that no longer interfere. The app shows each split as copies of the whole apparatus, labelled with their Born weights, and then follows the copy that matches the detector you see. With the interferometer tuned and nothing in the arms, only one outcome has weight and the world does not split.</p>
 <p data-account="spontaneous-collapse"><strong>Spontaneous collapse.</strong> A modified theory (GRW and related models): collapse is a physical process, extremely rare for one atom and effectively immediate once many particles are displaced, as in a detector or a bomb. The collapse clock uses the original GRW rate, 10<sup>−16</sup> s<sup>−1</sup> per nucleon: using one localization rate per nucleon, one rubidium-87 atom alone would wait about 3.6 million years (3.2 million with a microscopic flag of about a dozen extra nucleons), while a detector or bomb with about 10<sup>23</sup> nucleons displaced collapses within about 100 ns. These are illustrative waiting-time estimates, assuming the relevant positions differ by at least the GRW localization length (about 100 nm); the animation does not solve GRW dynamics. A microscopic flag adds only a few nucleons, so collapse still waits for the detector. It predicts small deviations from standard quantum mechanics; experiments have narrowed its parameters and excluded some versions.</p>
 <h2>A partial record</h2>
-<p>In the Advanced tab the flag’s record strength D can be lowered below 100%. The flag’s two states then overlap by c = √(1 − D²). Writing the raised state as c × (flag down) plus a clearly different part splits the wave into a part with the flag clearly raised, which goes with the upper arm only, and a part with the flag looking down, in which both arms remain and still interfere. With the second beam splitter in place D1 then fires a fraction (1 + c)/2 of the time: the fringe visibility is V = c. Path information and visibility trade off: V² + D² ≤ 1, with equality here (B.-G. Englert, <em>Phys. Rev. Lett.</em> <strong>77</strong>, 2154 (1996)). In the pilot-wave view the flag has a definite position, drawn at random from its own wave; it decides how strongly the two parts of the atom’s wave still steer the atom together.</p>
-<p>This is the physics of Einstein’s recoiling slit from the 1927 Bohr–Einstein debate: a slit that recoils when the particle passes acts as a which-way flag, and its recoil states overlap more or less depending on how well its momentum is defined. Zhang et al. realized it with a single trapped atom as the slit (<a href="https://doi.org/10.1103/93zb-lws3" target="_blank" rel="noopener">Phys. Rev. Lett. <strong>135</strong>, 230202 (2025)</a>).</p>
+<p>In the Advanced tab the flag’s path information P can be lowered below 100%. P measures how well an ideal reading of the flag could tell the two arms apart (Englert’s distinguishability). The flag’s two states then overlap: their overlap, an amplitude, is c = √(1 − P²). Writing the raised state as c × (flag down) plus a clearly different part splits the wave into a part with the flag clearly raised, which goes with the upper arm only, and a part with the flag looking down, in which both arms remain and still interfere. With the second beam splitter in place D1 then fires a fraction (1 + c)/2 of the time and D2 a fraction (1 − c)/2. The fringe visibility, V = (N₁ − N₂)/(N₁ + N₂) here, equals c. Path information and visibility trade off: V² + P² ≤ 1, with equality for a flag in a pure state, as here (B.-G. Englert, <em>Phys. Rev. Lett.</em> <strong>77</strong>, 2154 (1996)). In the pilot-wave view the flag has a definite position, drawn at random from its own wave; it decides how strongly the two parts of the atom’s wave still steer the atom together.</p>
+<p>This is the physics of Einstein’s recoiling slit from the 1927 Bohr–Einstein debate. Einstein proposed a slit that recoils when the particle passes, so that its recoil would show the path while the fringes remain. The recoiling slit is a which-way flag: its two recoil states (kicked one way or the other) overlap more the less well its momentum is defined. Bohr replied that a slit whose momentum is sharp enough to register the kick has, by the uncertainty relation, a position uncertain over a fringe spacing, which washes the fringes out. In the language above: a sharper slit momentum means larger P and smaller V. Zhang et al. realized it with a single trapped atom as the slit, tuning its momentum spread with the trap depth (<a href="https://doi.org/10.1103/93zb-lws3" target="_blank" rel="noopener">Phys. Rev. Lett. <strong>135</strong>, 230202 (2025)</a>).</p>
 <h2>Experiments and limits</h2>
 <p>The displayed counts are probabilities per atom sent, including bomb absorptions. The bomb is an ideal absorber: in the tuned interferometer, a D2 click identifies it without an explosion in that run. This does not mean that no part of the quantum state interacted with the bomb.</p>
 <p>The bomb tester was proposed by Elitzur and Vaidman (1993) and realized with photons by Kwiat et al. (1995). Wheeler's delayed-choice experiment has been done with photons (Jacques et al. 2007) and single atoms (Manning et al. 2015). Student difficulties with the beam-splitter and which-way questions are documented for photon interferometers (Marshman &amp; Singh 2016).<span data-all-accounts> The app uses atoms so that its pilot-wave position trajectories refer to massive particles; the cited photon experiments test the corresponding optical interference statistics.</span></p>
@@ -164,6 +167,6 @@
 <div class="mz-log-wrap"><table class="mz-table" id="mz-log-table"><thead><tr><th scope="col">Time</th><th scope="col">Setup</th><th scope="col">Prediction</th><th scope="col">Conf.</th><th scope="col">Result</th></tr></thead><tbody></tbody></table></div>
 </section>
 </main>
-<script type="module" src="js/app.js?v=0.21"></script>
+<script type="module" src="js/app.js?v=0.22"></script>
 </body>
 </html>

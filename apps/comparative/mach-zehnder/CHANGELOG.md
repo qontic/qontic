@@ -1,5 +1,18 @@
 # Atom Mach–Zehnder Interferometer — changelog
 
+## 0.22 — 2026-11-29
+
+Fixes from a ten-student review of 0.21 (counts matched (1 + c)/2 for all ten).
+- Verdict: with a partial flag, "Only D1 clicks" counts as right when no atom reached D2 in the run; slider minimum raised to 20% (below that D2 is practically dark).
+- Symbol D renamed P ("path information", Englert's distinguishability) to avoid D1/D2; note under the slider explains c as an amplitude overlap and gives (1 + c)/2; V² + P² = 1 here, ≤ 1 in general. Hint shows the measured visibility (N₁ − N₂)/(N₁ + N₂) beside the prediction.
+- Core tab: a line under "Which-way flag" points to the Advanced slider.
+- Joint-state panel: "Flag raised" spot weighted by its branch; title "path × flag"; without BS2 "parts partly overlap; nothing recombines". Pilot-wave/Many-Worlds row for "flag clearly raised" now as frequent as that branch, (1 − c²)/2. Many-Worlds copies under 0.1% weight not drawn.
+- Sending a new batch before the previous one lands no longer drops it (older bug).
+- Macroscopic flag: slider shows 100% while disabled. Slider has aria-valuetext, a focus ring and a readable value in the light theme; Physics-tab links readable; "All accounts agree" line darker in the light theme.
+- Physics tab: Statistics rows for the partial flag; "A partial record" rewritten (visibility defined, direction of the recoiling-slit trade-off, Bohr's reply). Glossary: Fringe visibility, Path information; qualifiers "completely different" where the text assumed a perfect flag. Many-Worlds text without BS2 corrected.
+- Test for the flag-row frequency.
+- From the fairness review: flag-size hint no longer claims the statistics never change, and the macroscopic flag's perfect record is labelled a modelling choice (Advanced note and Spontaneous Collapse text). Many Worlds gives its own answer in the side-by-side view with a partial flag. The per-atom Pilot Wave answer says whether both parts of the wave or practically one were present at the flag's actual position.
+
 ## 0.21 — 2026-11-28
 
 Partial which-way flag (Advanced → "How well the flag records the path", record strength D; default 100% = the previous perfect flag, so nothing changes unless it is moved). The flag's states overlap by c = √(1 − D²); branches "flag clearly raised" (upper arm) and "flag looks down" (both arms, amplitudes c and 1, still interfering); P(D1) = (1 + c)/2 with BS2, 1/2 without; V² + D² = 1 (Englert 1996). Pilot wave: a second hidden number fixes the flag's starting position; the outcome rule reduces to the old ones at D = 1 and D → 0 (tests/partial-flag.test.mjs). Wave field, configuration-space panel, Many-Worlds copies and weights, captions and explanations (new keys in-partial/out-partial) follow. Prediction option "Both detectors, but D1 more often than D2" appears only with a partial flag. Logged setups gain flagRecord only when partial. Hidden in the textbook arm; inactive for a macroscopic flag. Physics tab: "A partial record", linking to Einstein's recoiling slit (Zhang et al., PRL 2025).
