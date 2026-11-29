@@ -1,5 +1,8 @@
 # Weak Velocity in the Double Slit — changelog
 
+## 0.13.2 — 2026-11-29
+- Header no longer 4 px wider than the window (8 px between 560 and 760 px): its edge now matches the app's page padding (14 px, 10 px on narrow screens) instead of the template's 18 px. Layout only.
+
 ## 0.13.1 — 2026-11-28
 Five-student check of the new parts of 0.13.0 (quiz, rewritten text), fixes:
 - Quiz sketches: the beam fanned out from the wall between the slits, which contradicted question 4. Now two beams, one from each slit, with fringes only where they overlap, and the flow lines start in the slits and bend (all five noticed at least one form of this).

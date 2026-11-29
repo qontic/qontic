@@ -9,6 +9,7 @@ body.wv-app {
 body.wv-app.qontic-light { background: #eef3f6; color: #183747; }
 :root.qontic-light { --qontic-panel-background: #ffffff; --qontic-panel-border: #b9cdd6; --qontic-text: #183747; --qontic-muted: #5f7684; }
 .wv-app .shell { max-width: none; margin: 0; padding: 0 14px 18px; }
+.wv-app .shell > .qontic-app-header { margin-inline: -14px; }
 .wv-app .hidden { display: none !important; }
 
 .wv-app .control-tab-body { margin-top: -1px; }
@@ -62,6 +63,7 @@ body.wv-app.qontic-light { background: #eef3f6; color: #183747; }
 
 @media (max-width: 760px) {
   .wv-app .shell { padding: 0 10px 14px; }
+  .wv-app .shell > .qontic-app-header { margin-inline: -10px; }
   .wv-app .canvas-host { height: 420px; }
   .wv-app .canvas-host.tall { height: 760px; }
   .wv-app .results-body { font-size: 11px; gap: 3px 8px; }
