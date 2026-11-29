@@ -8,6 +8,8 @@ export const COMMON = {
   'out-marker': 'All accounts agree: D1 and D2 each fire half the time, exactly as without the flag.',
   'in-bomb': 'All accounts agree: half the atoms are absorbed by the bomb, a quarter reach D1 and a quarter reach D2. A D2 click shows that a live bomb is there, although it absorbed nothing.',
   'out-bomb': 'All accounts agree: half the atoms are absorbed by the bomb and the rest reach D1.',
+  'in-partial': 'All accounts agree: with a partial record both detectors fire, D1 more often than D2. With record strength D, the flag’s two states overlap by c = √(1 − D²), D1 fires a fraction (1 + c)/2 of the time, and the fringe visibility is c. Quantum mechanics allows no more: V² + D² ≤ 1 (Englert 1996).',
+  'out-partial': 'All accounts agree: D1 and D2 each fire half the time, with or without the flag.',
 };
 
 export const EXPLAIN = {
@@ -18,6 +20,8 @@ export const EXPLAIN = {
     'out-marker': 'Nothing recombines, so the flag changes nothing here. Collapse happens at whichever detector clicks.',
     'in-bomb': 'Decoherence: the bomb becomes entangled with the path (exploded or intact), so the two arms can no longer interfere. Because the bomb is a large object, the orthodox account applies collapse here: half the time onto the upper arm, and the bomb absorbs the atom. Otherwise onto the lower arm; a single part arrives at the second beam splitter, and D1 and D2 are equally likely.',
     'out-bomb': 'Half the time the bomb absorbs the atom. Otherwise the state collapses onto the lower arm, which leads straight to D1.',
+    'in-partial': 'The flag is entangled with the path, but only partly: its two states overlap. Write the raised state as a part that looks like the flag down plus a part that is clearly different. The clearly different part goes only with the upper arm and cannot interfere; the rest goes with both arms and still interferes. So D1 is favoured, but D2 is no longer dark. The fringe visibility equals the overlap of the two flag states. Nothing collapses until a detector clicks.',
+    'out-partial': 'Nothing recombines, so the partial record changes nothing in the counts. Collapse happens at whichever detector clicks.',
   },
   'pilot-wave': {
     'in-none': 'The atom goes through one arm only; the wave goes through both. At the second beam splitter the two parts of the wave recombine and guide the atom to D1, whichever arm it took.',
@@ -26,6 +30,8 @@ export const EXPLAIN = {
     'out-marker': 'The two parts of the wave go with different flag states, so they no longer steer the atom together. The atom goes straight through the crossing: upper arm to D2, lower arm to D1. Without the flag it would turn back at the crossing.',
     'in-bomb': 'If the atom is in the upper arm, the bomb absorbs it. If it is in the lower arm, only the empty part of the wave reaches the bomb. That part becomes tied to an exploded bomb, which is not what happened, so it can no longer cancel the wave at D2: the atom reaches D1 or D2 equally. A D2 click means the wave touched the bomb and the atom did not.',
     'out-bomb': 'Atoms in the upper arm are absorbed by the bomb; atoms in the lower arm go straight to D1, because nothing is left in the upper arm to turn them back.',
+    'in-partial': 'The atom takes one arm and the flag has a definite position. The flag moves a little if the atom passes; because its two wave states overlap, at the flag’s actual position both parts of the atom’s wave can still be present, with unequal weights. Where both are present they interfere and steer the atom, mostly towards D1; where only one is present the atom goes either way. On average D1 fires a fraction (1 + c)/2 of the time.',
+    'out-partial': 'The two parts of the wave are only partly separated by the flag. Depending on where the flag actually is, the atom either turns back at the crossing (as without a flag) or goes straight on (as with a perfect flag). The counts stay 1/2 and 1/2.',
   },
   'many-worlds': {
     'in-none': 'Nothing inside the interferometer makes a record, so nothing splits there. The two parts of the wave recombine at the second beam splitter and only D1 has any weight, so even at the detector the world does not split.',
@@ -34,6 +40,8 @@ export const EXPLAIN = {
     'out-marker': 'The flag splits the world into two copies; in each, the atom reaches one detector.',
     'in-bomb': 'The bomb splits the world. In one copy, of weight one half, it explodes. In the other nothing was absorbed and only the lower part of the wave reaches the second beam splitter, so the D1 and D2 copies each get weight one quarter.',
     'out-bomb': 'An explosion copy of weight one half, and an intact copy in which the atom reaches D1.',
+    'in-partial': 'A partial record splits the world only partly: one copy in which the flag is clearly raised (atom in the upper arm), and one in which the flag looks down. In the second copy both arms are still present and they interfere, favouring D1. The two copies carry weights (1 − c²)/2 and (1 + c²)/2.',
+    'out-partial': 'The flag partly splits the world, but without the second beam splitter nothing recombines: in every copy D1 and D2 together carry the same weights as without the flag.',
   },
   'spontaneous-collapse': {
     'in-none': 'A single atom almost never collapses on its own (about 3.6 million years on average). Nothing collapses inside the interferometer. When D1 registers the atom, about 10²³ of its nucleons move, and collapse follows within about 100 ns.',
@@ -42,6 +50,8 @@ export const EXPLAIN = {
     'out-marker': 'Nothing recombines, so there is no interference to lose; collapse happens at whichever detector clicks.',
     'in-bomb': 'Exploded and intact bombs differ macroscopically, so collapse picks one within about 100 ns. If the bomb stays intact, the upper part of the wave is gone; the lower one alone reaches the second beam splitter, and D1 and D2 are equally likely.',
     'out-bomb': 'Collapse at the bomb picks explosion or no explosion. If the bomb stays intact, the atom reaches D1.',
+    'in-partial': 'A microscopic flag does not collapse the state; it is only partly entangled with the path, so part of the interference survives: D1 is favoured but D2 is no longer dark. Collapse happens at the detectors. A macroscopic flag (Advanced tab) is always a perfect record.',
+    'out-partial': 'Nothing recombines, so a partial record changes nothing in the counts; collapse happens at whichever detector clicks.',
   },
 };
 
@@ -53,6 +63,8 @@ export const TEXTBOOK_EXPLAIN = {
   'in-marker': 'The flag measures which arm the atom took, even though nobody reads it. A measurement collapses the wave onto one arm, so only one part reaches the second beam splitter, nothing cancels, and D1 and D2 are equally likely.',
   'out-marker': 'The flag measures the path and the wave collapses onto one arm, but without the second beam splitter nothing would have recombined anyway. Each detector fires half the time.',
   'in-bomb': 'The bomb measures whether the atom is in the upper arm. Half the time the wave collapses onto the upper arm and the bomb absorbs the atom. Otherwise it collapses onto the lower arm; a single part reaches the second beam splitter, and D1 and D2 are equally likely.',
+  'in-partial': 'A partial record is not a measurement in this account; see the full orthodox account.',
+  'out-partial': 'A partial record is not a measurement in this account; see the full orthodox account.',
   'out-bomb': 'Half the time the bomb absorbs the atom. Otherwise the wave collapses onto the lower arm, which leads straight to D1.',
 };
 export const TEXTBOOK_PHYSICS = 'The wave function evolves smoothly until a measurement occurs. A measurement, any device that registers which arm the atom took (the flag, the bomb, a detector), collapses the wave onto one outcome, with probabilities given by the Born rule. Interference needs both parts of the wave to reach the second beam splitter, so any measurement of the path removes it.';
@@ -65,6 +77,8 @@ export const AGREE = {
   'out-marker': 'All accounts agree: without the second beam splitter there was no interference to lose, so the flag changes nothing in the counts.',
   'in-bomb': 'All accounts agree: an atom that reaches a detector, with the bomb intact, came through the lower arm. Only such atoms can reach D2.',
   'out-bomb': 'All accounts agree: an atom that reaches D1 came through the lower arm; every atom that met the bomb was absorbed.',
+  'in-partial': 'All accounts agree: how much interference survives depends on how well the flag could tell the arms apart, not on whether anyone reads it.',
+  'out-partial': 'All accounts agree: without the second beam splitter there is no interference to lose.',
 };
 
 export const VIEW_LABEL = {
@@ -98,6 +112,20 @@ const markerOutAnswers = {
   'many-worlds': 'No. The flag splits the world into two copies, and in each the atom reaches one detector.',
   'spontaneous-collapse': 'No. There is no interference to lose; collapse happens at the detector either way.',
 };
+const partialQ = 'Why does D2 click now, but less often than D1?';
+const partialAnswers = {
+  orthodox: 'The flag’s two states overlap, so the flag records the path only partly. The overlapping part of the state still interferes and favours D1; the clearly marked part goes either way.',
+  'pilot-wave': ({ arm }) => `This atom took the ${arm} arm. At the flag’s actual position both parts of the wave were still present, with unequal weights, so they still steered the atom together, though less strongly than with no flag.`,
+  'many-worlds': 'The world split only partly. In the copy where the flag looks down, both arms are still present and interfere; in the copy where it is clearly raised, they do not.',
+  'spontaneous-collapse': 'No collapse at a microscopic flag. The partial entanglement removes only part of the interference.',
+};
+const partialOutQ = 'Does the partial flag change which detector clicks?';
+const partialOutAnswers = {
+  orthodox: 'No. Without the second beam splitter nothing recombines.',
+  'pilot-wave': ({ arm }) => `Not the statistics. This atom came from the ${arm} arm; whether it turned back at the crossing or went straight on depended on where the flag actually was.`,
+  'many-worlds': 'No. The copies differ in the flag, not in the detector counts.',
+  'spontaneous-collapse': 'No. Nothing recombines; collapse happens at the detector.',
+};
 const bombQ = 'Did the atom touch the bomb?';
 const bombAnswers = {
   orthodox: ({ result, pastObject }) => !pastObject ? 'Not yet decided: the bomb will act as a measurement of the upper arm.' : result === 'bomb' ? 'Yes: the state collapsed onto the bomb’s arm and the bomb absorbed the atom.' : 'No. The bomb became entangled with the path, which ended the interference, and the state collapsed onto the lower arm although nothing was absorbed.',
@@ -112,6 +140,8 @@ export const ANSWERS = {
   'out-marker': { q: markerOutQ, ...markerOutAnswers },
   'in-bomb': { q: bombQ, ...bombAnswers },
   'out-bomb': { q: bombQ, ...bombAnswers },
+  'in-partial': { q: partialQ, ...partialAnswers },
+  'out-partial': { q: partialOutQ, ...partialOutAnswers },
 };
 
 // Terms that belong to one account only; hidden when that account is not offered.

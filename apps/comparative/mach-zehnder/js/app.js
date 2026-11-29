@@ -2,10 +2,10 @@ import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=resources-20260916';
 import { mountQonticControls } from './qontic-controls.js?v=0.3';
-import { APP_RELEASE } from './release.js?v=0.20';
-import { G, OPTIONS, correctOption, probabilities, outcome, branches, componentPoint, pilotWavePath, pathPoint } from './physics.js?v=0.20';
-import { COMMON, EXPLAIN, VIEW_LABEL, ANSWERS, GLOSSARY, GLOSSARY_ONLY, TEXTBOOK_EXPLAIN, TEXTBOOK_PHYSICS, AGREE } from './content.js?v=0.20';
-import { waveBranches, computeField, paintField } from './waves.js?v=0.20';
+import { APP_RELEASE } from './release.js?v=0.21';
+import { G, OPTIONS, correctOption, probabilities, outcome, branches, componentPoint, pilotWavePath, pathPoint, flagOverlap, partialFlag } from './physics.js?v=0.21';
+import { COMMON, EXPLAIN, VIEW_LABEL, ANSWERS, GLOSSARY, GLOSSARY_ONLY, TEXTBOOK_EXPLAIN, TEXTBOOK_PHYSICS, AGREE } from './content.js?v=0.21';
+import { waveBranches, computeField, paintField } from './waves.js?v=0.21';
 
 // Study arm (IUSE design). ?arm=orthodox gives the comparison arm: the same app,
 // setups, tasks and timing, but only the orthodox account with decoherence.
@@ -87,7 +87,7 @@ const saveFirstRun = () => { try { localStorage.setItem(FIRST_RUN_KEY, '1'); } c
 
 // ---------- state ----------
 const state = {
-  setup: { bs2: true, object: 'none', markerSize: 'micro', delta: 0 },
+  setup: { bs2: true, object: 'none', markerSize: 'micro', delta: 0, flagD: 1 },
   compare: false,
   calibrated: firstRunDone(),
   view: START, running: false, autoRerun: false, speed: 1,
@@ -98,12 +98,16 @@ const state = {
 };
 const baseKey = () => `${state.setup.bs2 ? 'in' : 'out'}-${state.setup.object}`;
 const detuned = () => state.setup.bs2 && state.setup.object === 'none' && Math.abs(state.setup.delta) > 1e-3;
-const key = () => baseKey() + (detuned() ? `-phase${Math.round(state.setup.delta * 180 / Math.PI)}` : '');
+const partial = () => partialFlag(state.setup);
+// Explanations for a partial flag have their own keys: in-partial, out-partial.
+const textKey = () => partial() ? `${state.setup.bs2 ? 'in' : 'out'}-partial` : baseKey();
+const key = () => baseKey() + (detuned() ? `-phase${Math.round(state.setup.delta * 180 / Math.PI)}` : '') + (partial() ? `-D${Math.round(state.setup.flagD * 100)}` : '');
+const setupFields = () => ({ secondBeamSplitter: state.setup.bs2, upperArm: state.setup.object, ...(partial() ? { flagRecord: +state.setup.flagD.toFixed(2) } : {}) });
 const tally = () => (state.tallies[key()] ||= { d1: 0, d2: 0, bomb: 0, total: 0 });
 function logEvent(type, extra = {}) {
   const events = readEvents();
   events.push({ t: new Date().toISOString(), participant: PID, session: SESSION, app: 'mach-zehnder', release: APP_RELEASE.version, arm: ARM, type,
-    account: state.view, display: state.compare ? 'all-four' : 'one-account', setup: { secondBeamSplitter: state.setup.bs2, upperArm: state.setup.object }, ...extra });
+    account: state.view, display: state.compare ? 'all-four' : 'one-account', setup: setupFields(), ...extra });
   writeEvents(events);
 }
 
@@ -139,6 +143,16 @@ document.querySelectorAll('[data-mz-toggle]').forEach(button => button.addEventL
   document.getElementById('mz-start-row').hidden = !state.display.fixedStart;
   syncPanel();
 }));
+// Record strength of the which-way flag (Advanced): 1 = perfect record, the default.
+const flagInput = document.getElementById('mz-flagD');
+document.getElementById('mz-flag-strength').hidden = TEXTBOOK;
+flagInput.addEventListener('input', () => {
+  state.setup.flagD = +flagInput.value;
+  document.getElementById('mz-flagD-out').value = `${Math.round(state.setup.flagD * 100)}%`;
+  state.atom = null; state.running = false; ui.setRunning(false);
+  logEvent('setup');
+  syncPanel();
+});
 // The phase between the arms is fixed at 0: with nothing in the arms D2 stays dark.
 const startInput = document.getElementById('mz-start');
 startInput.addEventListener('input', () => { state.fixedU = +startInput.value; startInput.nextElementSibling.value = (+startInput.value).toFixed(2); });
@@ -148,7 +162,7 @@ const optionsBox = document.getElementById('mz-options');
 let shownOptions = '';
 function buildOptions() {
   // Offer only answers that fit the setup: bomb answers only when a bomb is in the arm.
-  const ids = state.setup.object === 'bomb' ? ['d1', 'abs-d1', 'abs-both', 'abs-d2'] : ['d1', 'd2', 'both'];
+  const ids = state.setup.object === 'bomb' ? ['d1', 'abs-d1', 'abs-both', 'abs-d2'] : partial() ? ['d1', 'd2', 'both', 'more-d1'] : ['d1', 'd2', 'both'];
   const sig = ids.join();
   if (sig === shownOptions) return;
   shownOptions = sig;
@@ -183,8 +197,8 @@ document.getElementById('mz-predict').addEventListener('submit', event => {
   event.preventDefault();
   if (!draft.option || !draft.confidence) return;
   const entries = readLog();
-  const setupLog = { secondBeamSplitter: state.setup.bs2, upperArm: state.setup.object };
-  const attempt = 1 + entries.filter(e => e.session === SESSION && e.setup?.secondBeamSplitter === setupLog.secondBeamSplitter && e.setup?.upperArm === setupLog.upperArm).length;
+  const setupLog = setupFields();
+  const attempt = 1 + entries.filter(e => e.session === SESSION && e.setup?.secondBeamSplitter === setupLog.secondBeamSplitter && e.setup?.upperArm === setupLog.upperArm && e.setup?.flagRecord === setupLog.flagRecord).length;
   const id = `${SESSION}-${entries.length + 1}`;
   // Logged at lock time, so a lock later erased by Reset still appears.
   entries.push({ id, participant: PID, session: SESSION, attempt, app: 'mach-zehnder', release: APP_RELEASE.version, arm: ARM, setup: setupLog,
@@ -215,7 +229,7 @@ document.getElementById('mz-many').addEventListener('click', () => {
   // nor the verdict appear before the arrival.
   const batch = { d1: 0, d2: 0, bomb: 0, total: 0 };
   let u = 0;
-  for (let i = 0; i < 200; i++) { u = Math.random(); const r = outcome(state.setup, u).result; batch[r]++; batch.total++; }
+  for (let i = 0; i < 200; i++) { u = Math.random(); const r = outcome(state.setup, u, Math.random()).result; batch[r]++; batch.total++; }
   launch(u); state.atom.batch = batch; state.paused = false; state.running = true; ui.setRunning(true);
   syncPanel();
 });
@@ -250,17 +264,20 @@ function syncPanel() {
     ? 'Removed: nothing recombines. The upper beam heads to D2 and the lower beam to D1.'
     : !showTuning() ? ''
     : 'In place, tuned so that with nothing in the arms every atom reaches D1 and D2 stays dark.';
+  const flagNote = document.getElementById('mz-flag-note');
+  flagInput.disabled = state.setup.markerSize === 'macro';
+  if (flagNote) { const c = flagOverlap({ ...state.setup, object: 'marker' }); flagNote.textContent = state.setup.markerSize === 'macro' ? 'A macroscopic flag is always a perfect record.' : state.setup.flagD >= 1 ? 'Perfect record: the flag’s two states do not overlap, so the fringe is gone (visibility 0).' : `The flag’s two states overlap by ${(100 * c).toFixed(0)}%, so with the second beam splitter D1 clicks ${(50 * (1 + c)).toFixed(0)}% of the time (fringe visibility ${(100 * c).toFixed(0)}%). V² + D² = 1.`; }
   evaluate();
   const fb = document.getElementById('mz-feedback');
   // In prediction mode the explanation waits for the verdict (100 atoms), so one atom
   // does not give the answer away. The first run and free exploration show it at once.
   const needsVerdict = state.display.predict && !isCalibration() && !detuned();
   fb.hidden = t.total === 0 || (needsVerdict && t.total < 100);
-  document.getElementById('mz-common').textContent = agree(COMMON[baseKey()]);
+  document.getElementById('mz-common').textContent = agree(COMMON[textKey()]);
   document.getElementById('mz-explain-label').textContent = ONE_ACCOUNT ? 'What happens:' : `${VIEW_LABEL[state.view]}:`;
-  let text = (TEXTBOOK ? TEXTBOOK_EXPLAIN : EXPLAIN[state.view])[baseKey()];
+  let text = (TEXTBOOK ? TEXTBOOK_EXPLAIN : EXPLAIN[state.view])[textKey()];
   const agreeLine = document.getElementById('mz-agree');
-  if (agreeLine) { agreeLine.hidden = !AGREE_ON || isCalibration(); agreeLine.textContent = agree(AGREE[baseKey()]); }
+  if (agreeLine) { agreeLine.hidden = !AGREE_ON || isCalibration(); agreeLine.textContent = agree(AGREE[textKey()]); }
   const selfBox = document.getElementById('mz-self');
   if (selfBox) selfBox.hidden = !EXPLAIN_ON || isCalibration();
   if (state.view === 'spontaneous-collapse' && state.setup.object === 'marker' && state.setup.markerSize === 'macro' && state.setup.bs2)
@@ -345,8 +362,9 @@ function resume() {
 const holdTime = () => (state.compare || state.view === 'many-worlds') ? 3800 : 700;
 function launch(uGiven = null, preCounted = false) {
   const u = uGiven ?? (state.display.fixedStart ? state.fixedU : Math.random());
-  const o = outcome(state.setup, u);
-  const pw = pilotWavePath(state.setup, u);
+  const wFlag = state.display.fixedStart ? .5 : Math.random(); // the flag's starting position (partial flag only)
+  const o = outcome(state.setup, u, wFlag);
+  const pw = pilotWavePath(state.setup, u, wFlag);
   let pathLen = 0;
   for (let i = 1; i < pw.pts.length; i++) pathLen += Math.hypot(pw.pts[i].x - pw.pts[i - 1].x, pw.pts[i].y - pw.pts[i - 1].y);
   state.atom = { u, o, path: pw.pts, pathLen, start: performance.now(), elapsed: 0, last: performance.now(), counted: preCounted };
@@ -427,7 +445,7 @@ function drawApparatus(c, s, result) {
     const p = T(G.OBJ);
     ctx.strokeStyle = c.a; ctx.lineWidth = 2 * view.k;
     ctx.strokeRect(p.x - 14 * view.k, p.y - 14 * view.k, 28 * view.k, 28 * view.k);
-    if (state.display.labels && view.k > .45) label('Flag', { x: G.OBJ.x - 22, y: G.OBJ.y - 4 }, c.a, 'right');
+    if (state.display.labels && view.k > .45) label(partial() ? `Flag · record ${Math.round(state.setup.flagD * 100)}%` : 'Flag', { x: G.OBJ.x - 22, y: G.OBJ.y - 4 }, c.a, 'right');
   }
   if (state.setup.object === 'bomb') {
     const exploded = WORLD ? WORLD.exploded : state.atom && result === 'bomb' && s >= G.sObj;
@@ -475,7 +493,7 @@ function flightTag(c, s, result) {
   if (V === 'orthodox') {
     const measured = ((state.setup.object === 'bomb' || (TEXTBOOK && state.setup.object === 'marker')) && s >= G.sObj) || s >= G.total - 1;
     const decohered = !TEXTBOOK && state.setup.object === 'marker' && s >= G.sObj;
-    label(measured ? 'a measurement occurred: collapse' : decohered ? 'flag entangled with the path: interference lost (decoherence), no collapse yet' : 'no measurement yet: no collapse',
+    label(measured ? 'a measurement occurred: collapse' : decohered ? (partial() ? 'flag partly entangled with the path: interference partly lost, no collapse yet' : 'flag entangled with the path: interference lost (decoherence), no collapse yet') : 'no measurement yet: no collapse',
       { x: 500, y: 18 }, measured ? c.flash : decohered ? c.a : c.muted, 'center', 12);
   } else if (V === 'spontaneous-collapse') {
     const st = scState(s, result);
@@ -511,7 +529,9 @@ function drawWave(c, s, result) {
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(img, view.ox, view.oy, 1000 * view.k, 600 * view.k);
   if (fields.length > 1 && view.k > .3 && !state.compare) {
-    const items = state.setup.object === 'marker'
+    const items = state.setup.object === 'marker' && partial()
+      ? [[branchColor('a'), 'part with the flag clearly raised (upper arm only)'], [branchColor('b'), 'part with the flag looking down (both arms: they still interfere)']]
+      : state.setup.object === 'marker'
       ? [[branchColor('a'), 'part with the atom in the upper arm (flag raised)'], [branchColor('b'), 'part with the atom in the lower arm (flag down)']]
       : [[branchColor('b'), 'part with the bomb intact']];
     items.forEach(([col, text], i) => { blob({ x: 590, y: 548 + i * 22 }, 9, col, .95); label(text, { x: 606, y: 548 + i * 22 }, c.muted, 'left', 12); });
@@ -527,7 +547,7 @@ function waveNotes(c, s) {
   if (state.setup.object === 'none' && V !== 'many-worlds')
     label('fringes where the two beams overlap; still 50/50 at the detectors', { x: G.BS2.x, y: G.BS2.y + 86 }, c.muted, 'center', 12);
   if (V === 'pilot-wave')
-    label(state.setup.object === 'none' ? 'trajectories cannot cross here: the atom turns back' : 'other part marked or gone: the atom goes straight on', { x: G.BS2.x, y: G.BS2.y - 64 }, c.flash, 'center', 12);
+    label(state.setup.object === 'none' ? 'trajectories cannot cross here: the atom turns back' : partial() ? 'other part only partly marked: the atom may turn back or go straight on' : 'other part marked or gone: the atom goes straight on', { x: G.BS2.x, y: G.BS2.y - 64 }, c.flash, 'center', 12);
 }
 
 function drawParticle(c, s) {
@@ -571,7 +591,7 @@ function drawConfigPanel(c, s, result) {
     if (list.length > 1 && V !== 'orthodox' && V !== 'spontaneous-collapse') color = b.key === 'a' ? c.a : c.b;
     else if (list.length > 1) color = b.key === 'a' ? c.a : c.wave;
     if (s < G.sBS1) spots.push({ x: colX.in, y: rowY[0], color, alpha: .8 });
-    else b.arms.forEach(arm => spots.push({ x: atBS2 ? colX.meet : colX[arm], y: rowY[row], color, alpha: .75 / Math.sqrt(b.arms.length) }));
+    else b.arms.forEach(arm => spots.push({ x: atBS2 ? colX.meet : colX[arm], y: rowY[row], color, alpha: b.armWeights ? .75 * Math.sqrt(2 * b.weight * b.armWeights[arm]) : .75 / Math.sqrt(b.arms.length) }));
   });
   if (!list.length && result === 'bomb' && s >= G.sObj && rows.length > 1) spots.push({ x: colX.U, y: rowY[1], color: c.bomb, alpha: .9, absorbed: true });
   spots.forEach(sp => {
@@ -582,11 +602,11 @@ function drawConfigPanel(c, s, result) {
     const meetRows = spots.filter(sp => !sp.absorbed && sp.x === colX.meet).map(sp => sp.y);
     const overlap = meetRows.length > 1 && meetRows.every(y => y === meetRows[0]);
     const apart = V === 'orthodox' ? 'different flag states: no interference' : 'parts cannot overlap';
-    label(overlap ? 'parts overlap: they interfere' : meetRows.length > 1 ? apart : 'one part only', { x: x0 + w / 2, y: y0 + h - 12 }, overlap ? c.wave : c.a, 'center', 11);
+    label(partial() ? 'parts partly overlap: partial interference' : overlap ? 'parts overlap: they interfere' : meetRows.length > 1 ? apart : 'one part only', { x: x0 + w / 2, y: y0 + h - 12 }, overlap ? c.wave : c.a, 'center', 11);
   }
   if (V === 'pilot-wave') {
     const a = state.atom.o;
-    const row = obj === 'marker' && a.arm === 'U' && s >= G.sObj ? 1 : obj === 'bomb' && a.result === 'bomb' && s >= G.sObj ? 1 : 0;
+    const row = obj === 'marker' && a.flagRow === 1 && s >= G.sObj ? 1 : obj === 'bomb' && a.result === 'bomb' && s >= G.sObj ? 1 : 0;
     const x = s < G.sBS1 ? colX.in : atBS2 ? colX.meet : colX[a.arm];
     const q = T({ x, y: rowY[Math.min(row, rows.length - 1)] });
     ctx.fillStyle = c.particle; ctx.beginPath(); ctx.arc(q.x, q.y, 4.5 * view.k, 0, Math.PI * 2); ctx.fill();
@@ -601,6 +621,7 @@ function mwText(s) {
     if (n === 1) return 'Only one detector outcome has any weight, so the world does not split.';
     return `The world has split into ${n} copies, weighted by the Born rule${exploded ? ' (one of them with the bomb exploded)' : ''}. You are in one of them.`;
   }
+  if (n > 1 && partial()) return 'The flag made a partial record: one copy with the flag clearly raised, and one in which it looks down, where both arms are still present and still interfere.';
   if (n > 1) return `The ${state.setup.object === 'bomb' ? 'bomb' : 'flag'} made a record: the world has split into 2 copies that no longer interfere.`;
   return null;
 }
@@ -621,9 +642,9 @@ function wrapText(text, x, yBottom, maxWidth, lineHeight) {
   if (line) lines.push(line);
   lines.slice(-3).reverse().forEach((l, i) => ctx.fillText(l, x, yBottom - i * lineHeight));
 }
-const questionFor = () => ANSWERS[baseKey()].q;
+const questionFor = () => ANSWERS[textKey()].q;
 function answerFor(name, s, result) {
-  const a = ANSWERS[baseKey()];
+  const a = ANSWERS[textKey()];
   const atom = state.atom;
   if (!atom) return a.q;
   if (name === 'many-worlds') { const t = mwText(s); if (t) return t; }
@@ -681,6 +702,7 @@ const fraction = w => Math.abs(w - 1) < 1e-6 ? '1' : Math.abs(w - .5) < 1e-6 ? '
 function outcomeProbs(branch) {
   const bs2 = state.setup.bs2;
   if (branch === null) { if (!bs2) return { d1: .5, d2: .5 }; const p = probabilities(state.setup); return { d1: p.d1, d2: p.d2 }; }
+  if (partial() && branch === 'b') { const pw = branches(state.setup, G.total)[1].portWeights; return { d1: pw.p1, d2: pw.p2 }; }
   if (bs2) return { d1: .5, d2: .5 };
   return branch === 'a' ? { d2: 1 } : { d1: 1 };
 }
@@ -688,7 +710,7 @@ function mwStages() {
   const obj = state.setup.object;
   const s0 = [{ id: 'w', branch: null, w: 1 }];
   let s1 = null;
-  if (obj === 'marker') s1 = [{ id: 'a', parent: 'w', branch: 'a', w: .5, record: 'flag raised' }, { id: 'b', parent: 'w', branch: 'b', w: .5, record: 'flag down' }];
+  if (obj === 'marker') { const c = flagOverlap(state.setup); s1 = [{ id: 'a', parent: 'w', branch: 'a', w: (1 - c * c) / 2, record: 'flag raised' }, { id: 'b', parent: 'w', branch: 'b', w: (1 + c * c) / 2, record: c > 0 ? 'flag looks down' : 'flag down' }]; }
   if (obj === 'bomb') s1 = [{ id: 'x', parent: 'w', branch: 'x', exploded: true, w: .5, record: 'bomb exploded' }, { id: 'b', parent: 'w', branch: 'b', w: .5, record: 'bomb intact' }];
   const base = s1 || s0;
   const s2 = [];
@@ -721,8 +743,9 @@ function mwInfo(s) {
   let actual = null;
   if (atom) {
     const o = atom.o, obj = state.setup.object;
-    const first = obj === 'marker' ? (o.arm === 'U' ? 'a' : 'b') : obj === 'bomb' ? (o.result === 'bomb' ? 'x' : 'b') : 'w';
+    const first = obj === 'marker' ? (o.flagRow === 1 ? 'a' : 'b') : obj === 'bomb' ? (o.result === 'bomb' ? 'x' : 'b') : 'w';
     actual = s >= G.total - 1 ? (first === 'x' ? 'x' : first + o.result) : first;
+    if (!list.some(wd => wd.id === actual)) actual = list.find(wd => wd.outcome === o.result)?.id ?? actual;
   }
   return { list, prev, progress: prev ? ease(Math.max(0, Math.min(1, (elapsed - tEvent) / 600))) : 1, zoom: s >= G.total - 1 && list.length > 1 ? ease(Math.max(0, Math.min(1, (elapsed - tDet - 2300) / 900))) : 0, actual };
 }

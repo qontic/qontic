@@ -2,7 +2,7 @@
 // Gaussian packet with a carrier wave; parts in the same branch are added as
 // complex amplitudes (so they interfere), different branches add as densities
 // (so they do not). Beam splitters act on the half-plane beyond their plate.
-import { G } from './physics.js?v=0.20';
+import { G, flagOverlap } from './physics.js?v=0.21';
 
 export const SIGMA = 20;   // packet width, virtual px (0.5 units at 40 px/unit)
 export const KWAVE = 0.75; // carrier wavenumber, rad per virtual px (30 units^-1)
@@ -47,19 +47,26 @@ export function waveBranches(setup, s, delta = 0) {
   const { aU, aL } = armAmplitudes(delta);
   const bs2 = setup.bs2;
   const before = p => !bs2 || p.x < G.BS2.x;
-  const armParts = arms => {
+  const armParts = (arms, k = { U: 1, L: 1 }) => {
     const parts = [];
-    arms.forEach(arm => parts.push([arm, arm === 'U' ? aU : aL, before]));
+    const AU = cscale(aU, k.U ?? 1), AL = cscale(aL, k.L ?? 1);
+    arms.forEach(arm => parts.push([arm, arm === 'U' ? AU : AL, before]));
     if (bs2) {
       let p1 = C(0), p2 = C(0);
-      if (arms.includes('U')) { p1 = cadd(p1, cmul(R_, aU)); p2 = cadd(p2, cmul(T_, aU)); }
-      if (arms.includes('L')) { p1 = cadd(p1, cmul(T_, aL)); p2 = cadd(p2, cmul(R_, aL)); }
+      if (arms.includes('U')) { p1 = cadd(p1, cmul(R_, AU)); p2 = cadd(p2, cmul(T_, AU)); }
+      if (arms.includes('L')) { p1 = cadd(p1, cmul(T_, AL)); p2 = cadd(p2, cmul(R_, AL)); }
       parts.push(['p1', p1, null], ['p2', p2, null]);
     }
     return parts;
   };
   const record = setup.object !== 'none' && s >= G.sObj;
   if (!record) return [{ key: 'a', parts: [['in', C(1), null], ...armParts(['U', 'L'])] }];
+  if (setup.object === 'marker' && flagOverlap(setup) > 1e-9) {
+    // Partial flag: flag clearly raised (upper arm, amplitude √(1−c²)), or flag looking down (both arms: c·upper + lower).
+    const c = flagOverlap(setup), sc = Math.sqrt(1 - c * c);
+    const scaled = (arms, k) => armParts(arms, k);
+    return [{ key: 'a', parts: scaled(['U'], { U: sc }) }, { key: 'b', parts: scaled(['U', 'L'], { U: c, L: 1 }) }];
+  }
   if (setup.object === 'marker') return [{ key: 'a', parts: armParts(['U']) }, { key: 'b', parts: armParts(['L']) }];
   return [{ key: 'x', exploded: true, parts: [] }, { key: 'b', parts: armParts(['L']) }];
 }

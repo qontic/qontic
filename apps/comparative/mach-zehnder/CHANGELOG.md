@@ -1,5 +1,9 @@
 # Atom Mach–Zehnder Interferometer — changelog
 
+## 0.21 — 2026-11-28
+
+Partial which-way flag (Advanced → "How well the flag records the path", record strength D; default 100% = the previous perfect flag, so nothing changes unless it is moved). The flag's states overlap by c = √(1 − D²); branches "flag clearly raised" (upper arm) and "flag looks down" (both arms, amplitudes c and 1, still interfering); P(D1) = (1 + c)/2 with BS2, 1/2 without; V² + D² = 1 (Englert 1996). Pilot wave: a second hidden number fixes the flag's starting position; the outcome rule reduces to the old ones at D = 1 and D → 0 (tests/partial-flag.test.mjs). Wave field, configuration-space panel, Many-Worlds copies and weights, captions and explanations (new keys in-partial/out-partial) follow. Prediction option "Both detectors, but D1 more often than D2" appears only with a partial flag. Logged setups gain flagRecord only when partial. Hidden in the textbook arm; inactive for a macroscopic flag. Physics tab: "A partial record", linking to Einstein's recoiling slit (Zhang et al., PRL 2025).
+
 ## 0.20 — 2026-11-27
 - "Send 200 atoms": the counts, the verdict and the explanation now appear when the animated atom reaches the detectors, not at the click (Pablo: the result showed in the table before the particles arrived). If the setup is changed or Reset is pressed before the arrival, that batch is not counted.
 

@@ -23,6 +23,6 @@
   "resourceNotes": {
     "mach-zehnder-atom-simulation": "Start here: predict interference and which-way outcomes.",
     "weak-position-measurement-simulation": "Next: follow the system, pointer and readout interactions.",
-    "quantum-measurement-detector-simulation": "A different example: detector coupling near a tunneling barrier."
+    "quantum-measurement-barrier-simulation": "A different example: detector coupling near a tunneling barrier."
   }
 }

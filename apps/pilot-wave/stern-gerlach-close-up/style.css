@@ -1,0 +1,138 @@
+:root {
+  color-scheme: dark;
+  --bg-primary: #091522;
+  --bg-panel: #0e1e2c;
+  --border-color: #31495b;
+  --text-primary: #e2edf7;
+  --text-secondary: #b4c5d4;
+}
+:root.qontic-light {
+  color-scheme: light;
+  --bg-primary: #eef4f7;
+  --bg-panel: #fbfdff;
+  --border-color: #b2c8d4;
+  --text-primary: #172b3a;
+  --text-secondary: #496476;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; display: flex; flex-direction: column; min-height: 100dvh;
+  background: var(--bg-primary); color: var(--text-primary); font: 14px/1.45 system-ui, sans-serif;
+}
+.shell { width: calc(100% - 24px); max-width: 1440px; margin: 0 auto; display: flex; flex-direction: column; flex: 1 0 auto; }
+.shell > .qontic-app-header { margin-inline: -12px; }
+.qontic-footer { flex-shrink: 0; }
+.qontic-workspace { max-width: 100%; margin-top: 12px; }
+.prompt { margin: 0 0 8px; color: var(--text-secondary); font-size: 12px; }
+.stage { display: flex; flex-direction: column; min-height: 0; padding: 8px; gap: 6px; }
+.viewport { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; background: #03080f; border-radius: 5px; }
+#c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#scene-legend { position: absolute; left: 8px; bottom: 8px; max-width: min(calc(100% - 16px), 360px); display: flex; flex-direction: column; gap: 2px; padding: 5px 8px; font-size: 11px; line-height: 1.35; color: #d7e4ee; background: rgba(3, 8, 15, 0.72); border-radius: 4px; pointer-events: none; }
+body:not(.simulation-ready) #scene-legend { display: none; }
+#scene-legend .swatch { display: inline-block; width: 16px; height: 0; margin: 0 6px 3px 0; vertical-align: middle; border-top: 3px solid; }
+#scene-legend .swatch.field { border-color: #ff3b1c; }
+#scene-legend .swatch.plate { border-color: #5cc6f0; }
+#scene-legend .swatch.spin { border-color: #ffc24a; width: 12px; }
+#scene-legend .swatch.magnet { border-top: 0; height: 8px; width: 12px; margin: 0 8px 2px 2px; background: linear-gradient(180deg, #2952f2 50%, #e0242a 50%); }
+#scene-legend .swatch.cloud, #scene-legend .swatch.dots { width: 10px; height: 10px; margin: 0 9px 2px 3px; border: 0; border-radius: 50%; }
+#scene-legend .swatch.cloud { background: radial-gradient(circle, #e8fbff 0%, #4aa8ff 45%, rgba(40, 90, 220, 0) 75%); }
+#scene-legend .swatch.dots { width: 8px; height: 8px; margin: 0 10px 2px 4px; background: linear-gradient(90deg, #45ee66 50%, #ff5533 50%); }
+#scene-legend > span { padding-left: 25px; text-indent: -25px; }
+.plate-hits { position: absolute; right: 8px; top: 8px; padding: 5px 8px; font-size: 11px; line-height: 1.4; color: #d7e4ee; background: rgba(3, 8, 15, 0.72); border-radius: 4px; pointer-events: none; font-variant-numeric: tabular-nums; max-width: 210px; }
+body:not(.simulation-ready) .plate-hits { display: none; }
+#gpu-status { position: relative; margin: 12px; width: min(calc(100% - 24px), 460px); max-height: calc(100% - 24px); overflow: auto; padding: 12px; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 6px; }
+#gpu-status h2 { margin: 0; font-size: 15px; }
+#gpu-status p { margin: 8px 0 0; }
+#viewtools, .view-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+#viewGizmo { display: block; width: 52px; height: 38px; background: #03080f; border-radius: 5px; }
+.stage.unavailable :is(.view-buttons, #viewGizmo, #camera-hint) { display: none; }
+#camera-hint { color: var(--text-secondary); font-size: 11px; }
+.controls-link { display: none; margin-left: auto; text-decoration: none; }
+.row { display: grid; grid-template-columns: 104px minmax(0, 1fr) 45px; align-items: center; gap: 8px; margin: 6px 0; font-size: 12px; }
+.row input { width: 100%; margin: 0; }
+.row .val { text-align: right; font-variant-numeric: tabular-nums; }
+.row button { grid-column: 2 / -1; }
+:focus-visible { outline: 2px solid #6eabd1; outline-offset: 2px; }
+#c:focus-visible { outline-offset: -2px; }
+.stat { margin: 8px 0 0; font-size: 12px; color: var(--text-secondary); }
+.stat:empty { display: none; }
+#physics { margin-top: 12px; }
+#physics :is(h2, h4) { margin: 0 0 4px; }
+#physics p { margin: 8px 0; }
+.eq { margin: 8px 0; padding: 8px; border-left: 2px solid #5b9eb3; background: var(--bg-primary); overflow-x: auto; }
+.eq math { font-size: 16px; }
+body:not(.simulation-ready) :is(.qontic-media-toolbar, .qontic-media-menu-toggle),
+body[data-view="physics"] :is(.qontic-media-toolbar, .qontic-media-menu-toggle) { display: none !important; }
+@media (min-width: 1001px) {
+  #simulation > .qontic-sidebar { grid-column: 1; grid-row: 1; }
+  #simulation > .qontic-stage { grid-column: 2; grid-row: 1; }
+  body:has(#simulation:not([hidden])) { height: 100dvh; }
+  body:has(#simulation:not([hidden])) .shell { flex: 1 1 0; min-height: 0; }
+  #simulation { flex: 1 1 0; min-height: 240px; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  #ui { min-height: 0; overflow: auto; scrollbar-width: thin; }
+}
+@media (max-width: 1000px) {
+  .stage { height: max(300px, calc(100dvh - var(--app-header-height, 90px) - 12px)); }
+  .controls-link { display: inline-flex; align-items: center; }
+}
+@media (max-width: 600px) {
+  #camera-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #viewGizmo { width: 40px; height: 29px; }
+  .view-buttons { gap: 3px; }
+  .view-buttons .qontic-app-toggle, .controls-link { padding-inline: 5px; min-height: 36px; }
+}
+.plate-hits .plate-hits-note { display: inline-block; margin-top: 3px; font-size: 10px; color: #a9bccb; }
+/* Display tab: compact rows; on/off buttons are small and sit at the right. */
+[data-control-pane="display"] .row { margin: 3px 0; gap: 6px; }
+[data-control-pane="display"] .row:has(> button) { display: flex; align-items: center; justify-content: space-between; }
+[data-control-pane="display"] .row:has(> button) > .val { display: none; }
+[data-control-pane="display"] .row > .qontic-app-toggle {
+  flex: 0 0 auto; min-width: 52px; min-height: 24px; padding: 2px 10px; font-size: 12px; line-height: 1.2;
+}
+@media (pointer: coarse) {
+  [data-control-pane="display"] .row > .qontic-app-toggle { min-height: 32px; }
+}
+.stat .stat-units { font-size: 11px; opacity: 0.8; }
+#physics .refs { font-size: 12px; color: var(--text-secondary); }
+.lab-scale { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+body:not(.simulation-ready) .lab-scale { display: none; }
+#physics .lab-table { border-collapse: collapse; margin: 8px 0; font-size: 13px; }
+#physics .lab-table th, #physics .lab-table td { padding: 3px 10px; border-bottom: 1px solid var(--border-color); text-align: left; }
+/* Slider values carry units (e.g. "8.9 T/cm"): wider value column, one line. */
+.row { grid-template-columns: 96px minmax(0, 1fr) 64px; }
+.row .val { white-space: nowrap; }
+.sim-clock { position: absolute; left: 8px; top: 8px; padding: 4px 8px; font-size: 12px; font-variant-numeric: tabular-nums; color: #d7e4ee; background: rgba(3, 8, 15, 0.72); border-radius: 4px; pointer-events: none; }
+body:not(.simulation-ready) .sim-clock { display: none; }
+
+.spin-sphere-row { display: grid; grid-template-columns: 140px 1fr; gap: 8px; align-items: center; margin: 2px 0 8px; }
+.spin-sphere { width: 140px; height: 140px; display: block; touch-action: none; }
+.spin-sphere-text { font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.spin-sphere-note { opacity: 0.7; }
+.spin-sphere-text .c-spin { color: #ffc24a; font-weight: 600; }
+.spin-sphere-text .c-mag { color: #ff5b5b; font-weight: 600; }
+.engine-badge { position: absolute; left: 8px; top: 36px; padding: 2px 8px; font-size: 11px; color: #9fd8ea; background: rgba(3, 8, 15, 0.6); border-radius: 4px; pointer-events: none; }
+body:not(.simulation-ready) .engine-badge { display: none; }
+.sg-edit-layer { position: absolute; inset: 0; pointer-events: none; z-index: 6; }
+.sg-edit-layer[hidden] { display: none; }
+.sg-edit-handle { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; touch-action: none; padding: 3px 8px; font-size: 11px; white-space: nowrap; color: #d9f8ff; background: rgba(25, 76, 90, 0.75); border: 1px solid rgba(126, 233, 251, 0.8); border-radius: 12px; }
+.sg-edit-handle:hover, .sg-edit-handle:focus-visible { background: rgba(50, 170, 195, 0.85); outline: 2px solid #7ee9fb; }
+.sg-edit-handle[hidden] { display: none; }
+.sg-edit-readout { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); padding: 5px 10px; font-size: 12px; color: #fff; background: rgba(18, 46, 64, 0.9); border-radius: 4px; }
+.sg-edit-reset { position: absolute; right: 10px; bottom: 10px; pointer-events: auto; padding: 4px 10px; font-size: 12px; color: #d9f8ff; background: rgba(25, 76, 90, 0.8); border: 1px solid rgba(126, 233, 251, 0.6); border-radius: 4px; }
+.qontic-media-toolbar button[aria-label="Edit geometry"][aria-pressed="true"] { background: #286078; outline: 2px solid #7ee9fb; }
+.chip-row { margin-top: -4px; }
+.chips { display: flex; flex-wrap: wrap; gap: 3px; grid-column: 2 / -1; }
+.chips .chip { padding: 1px 6px; min-width: 0; font-size: 11px; line-height: 1.5; }
+
+/* Colour-blind-safe outcome palette (Display: Outcome colours). */
+body.sg-cb-palette #scene-legend .swatch.dots { background: linear-gradient(90deg, #4c9be8 50%, #f29e29 50%); }
+body.sg-cb-palette #scene-legend .swatch.field { border-color: #a6a9b3; }
+.sg-hidden-row { display: none !important; }
+/* Plain introduction at the Basic level, below the canvas. */
+.stage-intro { margin: 0 2px; font-size: 12px; line-height: 1.45; color: #b9cad6; }
+/* Projector-size screens: larger counts box. */
+@media (max-height: 640px) and (min-width: 900px) {
+  .plate-hits { font-size: 13px; max-width: 250px; }
+  .plate-hits .plate-hits-note { font-size: 11px; }
+}

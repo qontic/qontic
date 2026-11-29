@@ -149,6 +149,8 @@ export function mountQonticQuiz({ panel, tab, simulationTab, title = 'Quiz · pr
     // "Start again" after the last question starts a fresh score.
     if (index + 1 >= questions.length) results.clear();
     show(index + 1); $('.qontic-quiz-question').focus({ preventScroll: true });
+    // On a phone the feedback is far below the new question: bring the question back into view.
+    if (matchMedia('(max-width: 700px)').matches) $('.qontic-quiz-step').scrollIntoView({ block: 'start' });
   });
   tab.addEventListener('click', () => { if (!answered) show(index); });
   link.addEventListener('click', async () => {

@@ -20,4 +20,19 @@
 .qontic-quiz-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 button[data-view]:disabled { opacity: .45; cursor: not-allowed; }
 body[data-view="quiz"] :is(.qontic-media-toolbar, .qontic-media-menu-toggle) { display: none !important; }
-@media (max-width: 700px) { .qontic-quiz-layout { grid-template-columns: 1fr; } }
+/* Phone: the question comes before the picture, so it is on the first screen.
+   The body's children join the layout grid; the picture is placed after the question. */
+@media (max-width: 700px) {
+  .qontic-quiz { padding: 12px; }
+  .qontic-quiz-layout { grid-template-columns: 1fr; gap: 0; }
+  .qontic-quiz-body { display: contents; }
+  .qontic-quiz-title, .qontic-quiz-intro, .qontic-quiz-step, .qontic-quiz-question { order: 1; }
+  .qontic-quiz-figure { order: 2; width: min(100%, 300px); justify-self: center; margin-bottom: 12px; }
+  .qontic-quiz-answers, .qontic-quiz-feedback, .qontic-quiz-actions { order: 3; }
+}
+/* Touch screens keep :hover on the last tapped spot, so the button that appears there on
+   the next question looked selected. Without a real pointer, an answer shows no hover. */
+@media (hover: none) {
+  .qontic-quiz-answers .qontic-app-toggle:hover:not([aria-pressed="true"]):not(.qontic-quiz-correct) { border-color: #294b60; color: #b9cfdb; }
+  .qontic-light .qontic-quiz-answers .qontic-app-toggle:hover:not([aria-pressed="true"]):not(.qontic-quiz-correct) { border-color: #aec2cb; color: #526a77; }
+}

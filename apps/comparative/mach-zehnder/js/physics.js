@@ -33,16 +33,25 @@ export const OPTIONS = [
   ['abs-d1', 'Some atoms absorbed by the bomb; the rest only at D1'],
   ['abs-both', 'Some atoms absorbed by the bomb; the rest reach D1 and D2 about equally'],
   ['abs-d2', 'Some atoms absorbed by the bomb; the rest only at D2'],
+  ['more-d1', 'Both detectors, but D1 more often than D2'],
 ];
+
+// Partial which-way flag. flagD is the record strength D (1 = perfect record, the default);
+// the flag's two states then overlap by c = ⟨down|raised⟩ = √(1 − D²), and the fringe visibility is V = c.
+// A macroscopic flag is always a perfect record.
+export const flagOverlap = setup => (setup.object === 'marker' && setup.markerSize !== 'macro' && setup.flagD != null && setup.flagD < 1) ? Math.sqrt(1 - setup.flagD * setup.flagD) : 0;
+export const partialFlag = setup => flagOverlap(setup) > 1e-9;
 
 export function correctOption(setup) {
   if (setup.object === 'bomb') return setup.bs2 ? 'abs-both' : 'abs-d1';
+  if (partialFlag(setup)) return setup.bs2 ? 'more-d1' : 'both';
   if (setup.object === 'none' && setup.bs2) return 'd1';
   return 'both';
 }
 
 export function probabilities(setup) {
   if (setup.object === 'bomb') return setup.bs2 ? { d1: .25, d2: .25, bomb: .5 } : { d1: .5, d2: 0, bomb: .5 };
+  if (setup.object === 'marker' && setup.bs2 && partialFlag(setup)) { const c = flagOverlap(setup); return { d1: (1 + c) / 2, d2: (1 - c) / 2, bomb: 0 }; }
   if (setup.object === 'none' && setup.bs2) { const c2 = Math.cos((setup.delta || 0) / 2) ** 2; return { d1: c2, d2: 1 - c2, bomb: 0 }; }
   return { d1: .5, d2: .5, bomb: 0 };
 }
@@ -50,9 +59,23 @@ export function probabilities(setup) {
 // One hidden number u in (0,1) fixes the run in every view. In pilot wave it is
 // the atom's initial position: u < 1/2 means the upper packet; the rescaled
 // value u2 is the position inside that packet.
-export function outcome(setup, u) {
+// With a partial flag a second hidden number w fixes the flag's starting position y0 (a unit Gaussian
+// pointer). The coupling shifts it by d if the atom is in the upper arm, so y = y0 + d·[upper]. At the
+// actual y the two parts of the atom's wave have amplitudes α = φ0(y) (lower arm) and β = φ0(y − d) (upper),
+// and the atom's place in the ordering of the conditional wave decides its detector, as in the other cases.
+// Averaging over y0 gives P(D1) = (1 + c)/2 with BS2 and 1/2 without. flagRow: 1 if the flag looks raised.
+export function outcome(setup, u, w = .5) {
   const arm = u < .5 ? 'U' : 'L';
   const u2 = arm === 'U' ? 2 * u : 2 * u - 1;
+  if (partialFlag(setup) && setup.bs2 !== undefined) {
+    const c = flagOverlap(setup), d = Math.sqrt(-8 * Math.log(c));
+    const y = normalQuantile(w) + (arm === 'U' ? d : 0);
+    const a2 = Math.exp(-y * y / 2), b2 = Math.exp(-(y - d) * (y - d) / 2), wU = b2 / (a2 + b2);
+    const q = arm === 'U' ? wU * u2 : wU + (1 - wU) * u2;
+    const flagRow = b2 > a2 ? 1 : 0;
+    if (setup.bs2) { const p1 = (Math.sqrt(a2) + Math.sqrt(b2)) ** 2 / (2 * (a2 + b2)); return { arm, u2, result: q < p1 ? 'd1' : 'd2', flagRow, wU }; }
+    return { arm, u2, result: q < 1 - wU ? 'd1' : 'd2', flagRow, wU };
+  }
   let result;
   if (setup.object === 'bomb' && arm === 'U') result = 'bomb';
   else if (setup.bs2) {
@@ -66,7 +89,7 @@ export function outcome(setup, u) {
     // A record separates the branches in configuration space: each atom goes straight.
     result = arm === 'U' ? 'd2' : 'd1';
   }
-  return { arm, u2, result };
+  return { arm, u2, result, flagRow: setup.object === 'marker' && arm === 'U' ? 1 : 0 };
 }
 
 // Branch structure at arc length s. Each branch lists wave components with
@@ -90,7 +113,15 @@ export function branches(setup, s) {
     out.push({ key, label, weight, arms, comps });
   };
   if (!record) build(setup.object === 'none' ? 'No record' : setup.object === 'marker' ? 'Flag down' : 'Bomb intact', 1, ['U', 'L'], 'a');
-  else if (setup.object === 'marker') {
+  else if (setup.object === 'marker' && partialFlag(setup)) {
+    // |raised⟩ = c|down⟩ + √(1−c²)|⊥⟩: one branch with the flag clearly raised (upper arm only), one with
+    // the flag looking down, in which both arms remain (amplitudes c and 1) and still interfere.
+    const c = flagOverlap(setup);
+    build('Flag raised', (1 - c * c) / 2, ['U'], 'a');
+    build('Flag down', (1 + c * c) / 2, ['U', 'L'], 'b');
+    out[1].armWeights = { U: c * c / (1 + c * c), L: 1 / (1 + c * c) };
+    out[1].portWeights = setup.bs2 ? { p1: (1 + c) ** 2 / (2 * (1 + c * c)), p2: (1 - c) ** 2 / (2 * (1 + c * c)) } : { p2: c * c / (1 + c * c), p1: 1 / (1 + c * c) };
+  } else if (setup.object === 'marker') {
     build('Flag raised', .5, ['U'], 'a');
     build('Flag down', .5, ['L'], 'b');
   } else {
@@ -169,8 +200,8 @@ const normalQuantile = p => { // Acklam-style approximation, adequate for displa
 };
 
 // Full pilot-wave path as a polyline of screen points.
-export function pilotWavePath(setup, u) {
-  const { arm, u2, result } = outcome(setup, u);
+export function pilotWavePath(setup, u, wFlag = .5) {
+  const { arm, u2, result } = outcome(setup, u, wFlag);
   const w = Math.max(-1.6, Math.min(1.6, normalQuantile(u2) * .6));
   const offsetPx = w * 20;
   const M = arm === 'U' ? G.MU : G.ML;
@@ -178,7 +209,8 @@ export function pilotWavePath(setup, u) {
   const n2 = (() => { const d = unit(sub(G.BS2, M)); return P(-d.y, d.x); })();
   const pts = [add(G.S, P(0, offsetPx * .4)), add(G.BS1, mul(n1, offsetPx)), add(M, mul(n1, offsetPx)), add(M, mul(n2, offsetPx))];
   if (result === 'bomb') return { pts: [...pts.slice(0, 2), add(G.OBJ, mul(n1, offsetPx))], result, arm };
-  if (!setup.bs2 && setup.object === 'none') {
+  const turnsBack = !setup.bs2 && ((arm === 'U' && result === 'd1') || (arm === 'L' && result === 'd2'));
+  if (turnsBack) {
     // The crossing is computed from the guiding equation, mirrored for the lower packet.
     let local = crossingTrajectory(Math.abs(w) < .05 ? .05 : Math.abs(w));
     if (arm === 'L') local = local.map(p => P(p.x, 2 * G.BS2.y - p.y));
