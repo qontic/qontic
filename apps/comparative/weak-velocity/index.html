@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weak Velocity in the Double Slit — Q-Ontic Lab</title>
+<meta name="description" content="A weak position measurement followed by a strong one, repeated many times behind a double slit. Post-selecting on the strong result gives a velocity at each point; connecting the velocities gives lines.">
+<link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
+<link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.8">
+<link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
+<link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=13">
+<link rel="stylesheet" href="css/wv.css?v=0.13.0">
+</head>
+<body class="wv-app">
+<main class="shell">
+<header><div><p class="eyebrow">Q-Ontic · Double Slit</p><h1>Weak Velocity in the Double Slit</h1></div></header>
+<nav class="tabs" aria-label="App sections">
+  <button class="active" type="button" data-view="sim">Simulation</button>
+  <button type="button" data-view="quiz">Quiz</button>
+  <button type="button" data-view="physics">Physics</button>
+  <button type="button" data-view="rationale">Rationale</button>
+</nav>
+
+<section class="lab qontic-workspace" data-panel="sim">
+  <aside class="controls qontic-sidebar qontic-panel qontic-control-panel">
+    <section class="always-controls" aria-label="Simulation controls">
+      <qontic-controls levels="basic:Basic,standard:Standard,expert:Expert" level="basic" tab-levels="advanced:standard" show-interpretation="false" running="false" auto-run="false" show-autorun="false" show-reset="true" speed="1" speed-min="0.25" speed-max="4" speed-step="0.25" active-tab="core" show-advanced="true"></qontic-controls>
+    </section>
+    <div class="control-tab-body qontic-control-body">
+      <div class="control-pane" data-control-pane="core">
+        <div class="qontic-control-section">
+          <div class="qontic-control-section-title" id="stageTitle">Stage</div>
+          <div class="qontic-app-toggle-group" role="group" aria-label="Stage">
+            <button class="qontic-app-toggle active" type="button" data-step="one" aria-pressed="true">1 · One run</button>
+            <button class="qontic-app-toggle" type="button" data-step="many" aria-pressed="false">2 · Many runs</button>
+            <button class="qontic-app-toggle" type="button" data-step="map" aria-pressed="false">3 · Map the field</button>
+          </div>
+        </div>
+        <div class="qontic-control-section">
+          <div class="qontic-control-section-title wv-removed" data-level-min="standard">Measure at</div>
+          <div class="qontic-app-toggle-group wv-removed" data-level-min="standard" role="group" aria-label="Measure at planes or at instants">
+            <button class="qontic-app-toggle active" type="button" data-timing="plane" aria-pressed="true" title="Detectors at fixed distances from the slits, as in Kocsis et al.: each records the transverse position of every particle that reaches it.">Planes</button>
+            <button class="qontic-app-toggle" type="button" data-timing="instant" aria-pressed="false" title="Measurements at two instants, t₁ and t₂, as Wiseman wrote the protocol. Each run is one packet, and the particle can be anywhere along it. With the position along the beam recorded too, this is Wiseman's protocol and gives the same field as the planes; with the transverse position only, one coordinate is dropped. (Packet length, Advanced tab).">Instants</button>
+          </div>
+          <div class="toggle-row wv-removed" id="recxRow" data-level-min="expert" hidden title="By default the position along the beam is recorded too, as in Wiseman's protocol, and each run is sorted by where the particle was in its packet. Switch this on to drop that coordinate: every arrow then averages the field over the packet's length and is drawn at the packet centre by convention."><span>Drop the position along the beam (shows the averaging)</span><button class="toggle" type="button" id="recx" aria-pressed="false" aria-label="Drop the position along the beam: transverse position only"></button></div>
+          <label class="control-row wv-removed" id="cellRow" data-level-min="standard" hidden title="Which position along the beam, Δ from the packet centre, the strip averages, plots and Results use. Pointing inside the strong frame chooses it too."><span>Position along the beam Δ</span><input id="cellSel" type="range" min="0" max="12" step="1" value="6" aria-label="Position along the beam, relative to the packet centre"><output id="cellOut">0 nm</output></label>
+          <label class="control-row wv-removed" id="packetRow" data-level-min="standard" hidden title="Longitudinal density standard deviation of each packet, σₓ. It matters when measuring at instants and for the dotted fixed-time curve. The double-slit app uses 50 nm; the effect is easier to see at 150 nm."><span>Packet length σₓ</span><input id="packet" type="range" min="50" max="300" step="10" value="150" aria-label="Packet length in nanometres"><output id="packetOut">150 nm</output></label>
+        </div>
+        <div class="toggle-row" id="pauseRow" title="Stage 1: stop after each run so the two readings can be looked at. Press Start for the next run."><span>Pause after each run</span><button class="toggle" type="button" id="pauseEach" aria-pressed="true" aria-label="Pause after each run"></button></div>
+        <label class="control-row" title="Spread of the pointer's ready state. Large spread: a weak measurement, little disturbance, very noisy. Small spread: a strong measurement that disturbs the wave.">
+          <span>Pointer spread</span><input id="sw" type="range" min="5" max="400" step="5" value="200" aria-label="Pointer spread in nanometres"><output id="swOut">200 nm</output>
+        </label>
+        <p class="core-hint" id="swHint"></p>
+        <label class="control-row" id="x1Row" data-level-min="standard" title="Distance from the slits to the plane where the pointer is coupled (stages 1 and 2).">
+ <span id="x1Label">Weak plane</span><input id="x1" type="range" min="0" max="900" step="10" value="500" aria-label="Distance of the weak plane from the slits in nanometres"><output id="x1Out">500 nm</output>
+        </label>
+        <label class="control-row" data-level-min="standard" title="Distance from the weak plane to the plane where the particle's position is detected.">
+          <span id="gapLabel">Gap to strong plane</span><input id="gap" type="range" min="10" max="100" step="5" value="50" aria-label="Gap between the weak and strong planes in nanometres"><output id="gapOut">50 nm</output>
+        </label>
+        <label class="control-row" id="runsRow" data-level-min="standard" title="Runs collected at the pair of planes (stage 2) or at each pair of planes (stage 3). The default is one million runs per pair, shared among the detected-position strips; each arrow uses only its strip.">
+          <span id="perPlaneLabel">Runs per pair of planes</span><input id="perPlane" type="range" min="0" max="11" step="1" value="6" aria-label="Runs per pair of planes"><output id="perPlaneOut">1M</output>
+        </label>
+        <label class="control-row strip-row" data-stage-rows="many map" data-level-min="standard" hidden>
+          <span>Selected strip</span><input id="selectedStrip" type="range" min="0" max="39" step="1" value="35" aria-label="Selected detected-position strip"><output id="selectedStripOut">300 to 320 nm</output>
+        </label>
+        <button type="button" class="qontic-app-toggle qontic-app-toggle--wide" id="showSetup">Show the setup</button>
+      </div>
+
+      <div class="control-pane hidden" data-control-pane="advanced">
+        <div class="qontic-control-section">
+          <div class="qontic-control-section-title">Geometry and beam</div>
+          <label class="control-row geo-row" title="de Broglie wavelength of the particles. Limited to 50 nm, as in the double-slit app, to stay in the paraxial regime."><span>Wavelength λ</span><input id="geo-wavelength" type="range" aria-label="Wavelength λ"><span class="geo-num"><input id="geo-wavelength-n" type="number" aria-label="Wavelength λ in nm"> nm</span></label>
+          <label class="control-row geo-row" title="Gaussian transmission width of each slit. The drawn opening is ±1.5σ."><span>Slit width σ</span><input id="geo-slitWidth" type="range" aria-label="Slit width σ"><span class="geo-num"><input id="geo-slitWidth-n" type="number" aria-label="Slit width σ in nm"> nm</span></label>
+          <label class="control-row geo-row" title="Number of equal Gaussian slits, equally spaced (the model of the analytical N-slit app)."><span>Number of slits</span><input id="geo-slits" type="range" aria-label="Number of slits"><span class="geo-num"><input id="geo-slits-n" type="number" aria-label="Number of slits"></span></label>
+          <label class="control-row geo-row" title="Distance between neighbouring slit centres."><span>Slit separation</span><input id="geo-separation" type="range" aria-label="Slit separation"><span class="geo-num"><input id="geo-separation-n" type="number" aria-label="Slit separation in nm"> nm</span></label>
+          <label class="control-row geo-row" title="Distance from the waist of the incident beam to the slit wall."><span>Source to slits</span><input id="geo-wall" type="range" aria-label="Source to slits"><span class="geo-num"><input id="geo-wall-n" type="number" aria-label="Source to slits in nm"> nm</span></label>
+          <label class="control-row geo-row" title="Distance from the slit wall to the screen."><span>Slits to screen</span><input id="geo-distance" type="range" aria-label="Slits to screen"><span class="geo-num"><input id="geo-distance-n" type="number" aria-label="Slits to screen in nm"> nm</span></label>
+          <label class="control-row geo-row" title="Transverse size of the screen; also the range shown and divided into strips."><span>Screen length</span><input id="geo-screen" type="range" aria-label="Screen length"><span class="geo-num"><input id="geo-screen-n" type="number" aria-label="Screen length in nm"> nm</span></label>
+          <label class="control-row geo-row" title="Transverse width of the incident beam at its waist."><span>Source width σ</span><input id="geo-sourceWidth" type="range" aria-label="Source width σ"><span class="geo-num"><input id="geo-sourceWidth-n" type="number" aria-label="Source width σ in nm"> nm</span></label>
+          <p class="core-hint" id="geoNote"></p>
+          <button type="button" class="qontic-app-toggle qontic-app-toggle--wide" id="geoReset">Default geometry</button>
+        </div>
+        <div class="qontic-control-section" data-level-min="expert">
+          <div class="qontic-control-section-title">Field map (stage 3)</div>
+          <label class="control-row" title="How many strips show an arrow. All measured strips contribute to the reconstructed lines."><span>Arrows per plane</span><input id="arrowDensity" type="range" min="1" max="5" step="1" value="5" aria-label="Arrows per plane"><output id="arrowDensityOut">40</output></label>
+          <label class="control-row" title="Number of lines through the measured arrows, and of flow lines of j/|ψ|² computed from ψ from the same starting points."><span>Lines</span><input id="lineCount" type="range" min="4" max="60" step="2" value="20" aria-label="Number of lines"><output id="lineCountOut">20</output></label>
+        </div>
+      </div>
+      <div class="control-pane hidden" data-control-pane="display">
+        <div class="qontic-control-section" data-level-min="standard">
+          <div class="qontic-control-section-title">Wave shown as</div>
+          <div class="qontic-app-toggle-group" role="group" aria-label="What to display">
+            <button class="qontic-app-toggle active" type="button" data-wavemode="density" aria-pressed="true" title="Density |ψ|², each column scaled to its own maximum.">Density |ψ|²</button>
+            <button class="qontic-app-toggle" type="button" data-wavemode="crests" aria-pressed="false" title="Travelling crests: brightness |ψ| times (1 + cos(kx − ωt + arg φ))/2.">Crests</button>
+            <button class="qontic-app-toggle" type="button" data-wavemode="phase" aria-pressed="false" title="Phase kx − ωt + arg φ as colour, brightness from |ψ|.">Phase</button>
+          </div>
+        </div>
+        <div class="toggle-row" title="Travelling crests that keep moving, also between runs. The density |ψ|² of a steady beam does not change in time; what moves are the crests (the phase), at the phase velocity."><span>Moving wave (travelling crests)</span><button class="toggle" type="button" id="movingWave" aria-pressed="false" aria-label="Moving wave: travelling crests"></button></div>
+        <div class="toggle-row"><span>Wave (density, crests or phase)</span><button class="toggle" type="button" data-toggle="wave" aria-pressed="true" aria-label="Show the wave"></button></div>
+        <div class="toggle-row"><span>Measured arrows</span><button class="toggle" type="button" data-toggle="arrows" aria-pressed="true" aria-label="Show the measured velocity arrows"></button></div>
+        <div class="toggle-row"><span>j/|ψ|²: prediction for an ideal weak pointer</span><button class="toggle" type="button" data-toggle="current" aria-pressed="true" aria-label="Show the current velocity curve"></button></div>
+        <div class="toggle-row"><span>Prediction for this pointer</span><button class="toggle" type="button" data-toggle="expected" aria-pressed="true" aria-label="Show the prediction for this pointer (infinitely many runs)"></button></div>
+        <div class="toggle-row" data-level-min="standard" title="Draw 1 nm with the same length along and across the beam, so the arrows show their true angles. The drawing becomes wider than it is tall."><span>Equal scales (true arrow angles)</span><button class="toggle" type="button" id="equalScales" aria-pressed="false" aria-label="Equal scales along and across the beam"></button></div>
+        <div class="toggle-row wv-removed" data-level-min="expert" title="Wiseman's timing: both measurements at fixed times, recording only the transverse position. The particle can then be anywhere along the 50 nm packet, so the arrows average the planes the packet spans (weak limit). See Physics: A plane or an instant?"><span>Fixed-time measurement, transverse position only</span><button class="toggle" type="button" data-toggle="fixedTime" aria-pressed="false" aria-label="Show the prediction for a fixed-time measurement that records only the transverse position"></button></div>
+        <div class="toggle-row"><span>Lines through the arrows</span><button class="toggle" type="button" data-toggle="lines" aria-pressed="true" aria-label="Show the lines through the measured arrows"></button></div>
+        <div class="toggle-row"><span>Flow lines of j/|ψ|² from ψ (trajectories in pilot-wave)</span><button class="toggle" type="button" data-toggle="bohm" aria-pressed="false" aria-label="Overlay the flow lines of j/|ψ|² computed from ψ, which are the trajectories in pilot-wave theory"></button></div>
+        <div class="toggle-row" data-level-min="standard"><span>Accumulated runs on the planes</span><button class="toggle" type="button" data-toggle="planeRuns" aria-pressed="true" aria-label="Show pointer readings and detections as points beside the two planes"></button></div>
+        <div class="toggle-row"><span>Data plot</span><button class="toggle" type="button" data-panel-toggle="scatter" aria-pressed="true" aria-label="Show the floating data plot"></button></div>
+        <div class="toggle-row"><span>Velocity plot</span><button class="toggle" type="button" data-panel-toggle="vel" aria-pressed="true" aria-label="Show the floating velocity plot"></button></div>
+        <button type="button" class="qontic-app-toggle qontic-app-toggle--wide" id="resetPanels">Reset plot width</button>
+        <div class="toggle-row" data-level-min="standard"><span>Runs in the data plot</span><button class="toggle" type="button" data-toggle="scatter" aria-pressed="true" aria-label="Show individual runs in the data plot"></button></div>
+        <button type="button" class="qontic-app-toggle qontic-app-toggle--wide" id="resetAll" title="Back to what a first-time visitor sees: Basic level, stage 1, every setting and display option at its default, the plots and legends as on a first visit. Removes the settings in the address (share link).">Reset all settings</button>
+      </div>
+    </div>
+    <section class="results-panel qontic-panel" data-results-panel aria-label="Results">
+      <div class="results-head"><strong>Results</strong><button type="button" data-results-collapse aria-label="Collapse results" aria-expanded="true" aria-controls="resultsBody">−</button></div>
+      <div class="results-body" id="resultsBody">
+        <span id="runsLabel">Runs at these planes</span><output data-result="runs">—</output>
+        <span data-times-row data-level-min="standard" hidden title="Times after the packet centre leaves the slits, for an electron with the wavelength set in Advanced (v = h/mλ). The app itself has no mass: only these times depend on it." data-level-min="standard">Times (electron)</span><output data-times-row hidden data-result="times" data-level-min="standard">—</output>
+        <span id="cellRunsLabel" class="wv-removed" data-recx-row hidden data-level-min="standard">Runs at this Δ</span><output class="wv-removed" data-result="cellRuns" data-level-min="standard" data-recx-row hidden>—</output>
+        <span data-stage-rows="map" title="Weak → strong position, distances behind the slits." id="pairLabel" data-level-min="standard">Plane pair</span><output data-stage-rows="map" data-result="pair" data-level-min="standard">—</output>
+        <span data-stage-rows="many map">Selected strip, detected at</span><output data-stage-rows="many map" data-result="strip">—</output>
+        <span data-stage-rows="many map" data-level-min="standard">Runs in the strip</span><output data-stage-rows="many map" data-result="inStrip" data-level-min="standard">—</output>
+        <span data-stage-rows="many map" data-level-min="standard">Mean pointer reading</span><output data-stage-rows="many map" data-result="meanY" data-level-min="standard">—</output>
+        <span data-stage-rows="many map" title="Slope of the arrow, v_y/v_x (dimensionless; v_x is the same everywhere). One standard error.">Measured slope v<sub>y</sub>/v<sub>x</sub></span><output data-stage-rows="many map" data-result="vMeas">—</output>
+        <span data-stage-rows="many map" data-prediction="expected" id="expLabel" title="What this pointer gives with infinitely many runs, including its disturbance of the wave.">Prediction for this pointer</span><output data-stage-rows="many map" data-prediction="expected" data-result="vExp">—</output>
+        <span data-stage-rows="many map" data-prediction="current" title="j/|ψ|² at the strong plane, averaged over the strip: the limit of a very wide pointer. It coincides with the line above for a weak pointer." id="curLabel">Ideal weak pointer, j/|ψ|²</span><output data-stage-rows="many map" data-prediction="current" data-result="vCur">—</output>
+        <span class="wv-removed" data-stage-rows="many map" data-prediction="fixedTime" title="Measurement at fixed times using the transverse position only, weak limit: j/|ψ|² averaged over the planes the packet spans, then over the strip (the dotted curve)." data-level-min="expert">Fixed time, transverse only</span><output class="wv-removed" data-stage-rows="many map" data-prediction="fixedTime" data-result="vFt" data-level-min="expert">—</output>
+        <span data-stage-rows="map" data-level-min="standard">Plane pairs mapped</span><output data-stage-rows="map" data-result="planes" data-level-min="standard">—</output>
+      </div>
+    </section>
+  </aside>
+
+  <div class="visualization qontic-stage qontic-panel">
+    <div class="canvas-host">
+      <div class="canvas-main">
+        <canvas id="stage" role="img" aria-label="Weak velocity measurement behind the slits. Without a mouse: choose a strip with the Selected strip slider (stages 2 and 3; Standard level and up); change the geometry in the Advanced tab."></canvas>
+        <div class="map-toggles" hidden aria-label="Field map display">
+          <button type="button" class="map-toggle" data-maptoggle="arrows" aria-pressed="true">Measured arrows</button>
+          <button type="button" class="map-toggle" data-maptoggle="lines" aria-pressed="true">Lines through the arrows</button>
+          <button type="button" class="map-toggle" data-maptoggle="bohm" aria-pressed="false" title="Flow lines of j/|ψ|² computed from ψ, from the same starts. In pilot-wave theory these are the particles' trajectories.">j/|ψ|² flow lines (trajectories in pilot-wave)</button>
+        </div>
+        <div class="fp-dock" aria-label="Closed plots">
+          <button type="button" data-fp-open="scatter" hidden title="Show the data plot beside the drawing">Data plot</button>
+          <button type="button" data-fp-open="vel" hidden title="Show the velocity plot beside the drawing">Velocity plot</button>
+        </div>
+      </div>
+      <div class="col-split" role="separator" aria-orientation="vertical" aria-label="Drag to change the width of the plots" tabindex="0" title="Drag to change the width of the plots (arrow keys also work)"></div>
+      <div class="side-col">
+        <div class="float-panel" data-fp="scatter" aria-label="Data plot">
+          <div class="fp-head"><span class="fp-title">Runs: pointer Y vs y_f</span><button type="button" class="fp-mode" data-fp-act="legend" aria-pressed="true" aria-label="Legend of the data plot" title="Show or hide this plot's legend">Key</button><button type="button" class="fp-mode" data-fp-act="shift" data-level-min="expert" aria-pressed="false" title="Magnify the signal: detected position minus mean pointer reading, in each strip (same sign as the velocity)">y<sub>f</sub> − Y</button><button type="button" data-fp-act="min" aria-label="Minimize the data plot" title="Minimize">–</button><button type="button" data-fp-act="close" aria-label="Close the data plot" title="Close (reopen from the button on the drawing or the Display tab)">×</button></div>
+          <canvas class="fp-canvas" id="dataCanvas" aria-label="Pointer reading against detected position for each run"></canvas>
+        </div>
+        <div class="float-panel" data-fp="vel" aria-label="Velocity plot">
+          <div class="fp-head"><span class="fp-title">Velocity: slope v_y/v_x</span><button type="button" class="fp-mode" data-fp-act="legend" aria-pressed="true" aria-label="Legend of the velocity plot" title="Show or hide this plot's legend">Key</button><button type="button" data-fp-act="min" aria-label="Minimize the velocity plot" title="Minimize">–</button><button type="button" data-fp-act="close" aria-label="Close the velocity plot" title="Close (reopen from the button on the drawing or the Display tab)">×</button></div>
+          <canvas class="fp-canvas" id="velocityCanvas" aria-label="Measured velocity against detected position"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="story" id="story" aria-live="polite">
+      <div id="setupStep" class="story-step">
+        <p class="story-title">The setup</p>
+        <ol class="setup-list">
+          <li>Particles go through the double slit one at a time, as in the <a href="../double-slit-analytical/index.html">double-slit app</a>.</li>
+          <li>At the <b class="k-weak">weak plane</b> each particle is coupled to a separate pointer. The pointer moves by the particle's transverse position, but its own starting position is spread out, so one reading says almost nothing.</li>
+          <li>A short gap later, at the <b class="k-strong">strong plane</b>, a detector records where the particle is.</li>
+          <li>Each run gives two numbers: the pointer reading and the detected position. Nothing else is recorded.</li>
+        </ol>
+        <p class="setup-plain"><b>The idea.</b> Keep only the runs in which the particle was detected in one narrow strip: this is <i>post-selection</i>. Average their pointer readings. Detected position minus that mean pointer reading, divided by the time between the planes, is taken as the velocity there. For a very wide pointer the mean reading tends to the real part of the <i>weak value</i> of the position at the weak plane. Whether it tells where those particles were is one of the points on which the views differ (Rationale tab).</p>
+        <div class="story-buttons"><button type="button" class="qontic-app-toggle" id="setupGo">Start: one run at a time</button></div>
+      </div>
+      <div class="mobile-run" aria-label="Run controls">
+        <button type="button" id="mobileRun" aria-pressed="false">▶ Start</button>
+        <button type="button" id="mobileReset">↺ Reset</button>
+        <button type="button" id="mobileControls">Controls ↓</button>
+      </div>
+      <div id="liveStep" class="story-step hidden">
+        <p class="story-live" id="liveLine"></p>
+        <div class="story-buttons" id="nextSteps"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="hidden" data-panel="quiz" id="quizPanel" aria-label="Quiz"></section>
+<section class="details-panel qontic-panel qontic-reading-panel hidden" data-panel="physics">
+  <div class="in-brief"><h2>In brief</h2>
+  <ul>
+    <li><b>Standard quantum mechanics</b> (any upper-level course): the double-slit wave, the probability density |ψ|², the probability current j and the Born rule for detection.</li>
+    <li><b>Beyond the textbook:</b> a weak measurement couples a pointer so loosely that one reading says little; averaging the pointer over runs that end in the same detected strip gives a velocity. With a weak pointer and many runs it approaches j/|ψ|².</li>
+    <li><b>Where views differ:</b> all three predict the same arrows and lines; they differ on whether the lines describe paths (Rationale tab).</li>
+    <li><b>Three stages:</b> one run, many runs at one pair of planes, and a map of the field from twelve pairs of planes, each pair measured with fresh particles.</li>
+  </ul></div>
+
+  <h2>The wave</h2>
+  <p>The wave is that of the <a href="../double-slit-analytical/index.html">analytical double-slit app</a> (and, with more slits, the analytical N-slit app: Advanced → Number of slits, 1–8, equally spaced, same Gaussian apertures), with the same default settings (wavelength 50 nm, Gaussian slits of width σ = 30 nm, 300 nm apart, screen 1000 nm behind the slits). The Advanced tab changes the geometry and the beam within the same ranges and limits as that app. Behind the slits the transverse wave is a sum of two complex Gaussians and evolves exactly in the paraxial approximation: the distance x from the slits plays the role of time, τ = x/v<sub>x</sub>, and the forward velocity v<sub>x</sub> = ħk/m is the same everywhere. The simulation uses the same coefficients as that app; a test checks that the two waves agree.</p>
+
+  <h2>The weak measurement</h2>
+  <p>At the weak plane the particle is coupled to a pointer, a separate system with coordinate Y. Before the coupling the pointer's wave is a Gaussian of spread σ<sub>p</sub> centred on zero. The coupling shifts it by the particle's transverse position y:</p>
+  <p class="formula">ψ(y) φ(Y) &nbsp;→&nbsp; ψ(y) φ(Y − y).</p>
+  <p>Y is the pointer's coordinate, not the particle's. The pointer starts with a preparation spread σ<sub>p</sub>; Y is the coordinate recorded at readout. With the default σ<sub>p</sub> = 200 nm this is comparable to the whole interference pattern, so one reading tells almost nothing. In exchange the particle's wave is barely disturbed. A small σ<sub>p</sub> gives a precise reading and a strong disturbance: try 10 nm.</p>
+
+  <h2>The strong measurement and post-selection</h2>
+  <p>After a gap Δx the particle's transverse position is measured precisely, giving y<sub>f</sub>. The joint probability of the two readings is computed exactly:</p>
+  <p class="formula">P(Y, y<sub>f</sub>) = |χ<sub>Y</sub>(y<sub>f</sub>, t₁ + τ)|², &nbsp; χ<sub>Y</sub>(y, t₁) = ψ(y, t₁) φ(Y − y),</p>
+  <p>where t₁ is the time of the weak coupling and χ<sub>Y</sub> evolves freely for τ = gap/v<sub>x</sub>, the time between the two measurements. Each run samples one pair (Y, y<sub>f</sub>) from this distribution. Post-selection keeps the runs whose y<sub>f</sub> falls in a narrow strip (<span data-strip-width>20 nm</span> by default; strips remain at most 20 nm wide when the screen changes) and averages their pointer readings. Following Wiseman,<sup><a href="#ref-1">1</a></sup> the velocity at y<sub>f</sub> is defined as</p>
+  <p class="formula">v<sub>y</sub>(y<sub>f</sub>) = [ y<sub>f</sub> − E(Y | y<sub>f</sub>) ] / τ.</p>
+  <p>The simulation shows it as the direction v<sub>y</sub>/v<sub>x</sub>, the slope of the arrow. Each arrow is the measured vector itself: it runs from the mean pointer reading, at the weak position, to the mean detected position of the same runs, at the strong position (where the gap is too short on screen, the tail is extended back along the same direction). Its tip marks the strip's mean detected position; the drawing is stretched across the beam unless Equal scales is on, so its drawn angle is steeper than its slope. Its standard error is the sample standard deviation of the paired differences y<sub>f</sub> − Y in the strip, divided by √N and by Δτ. This includes the correlation between the two readings. With a wide pointer it is approximately σ<sub>p</sub>/(√N Δτ). The default collects one million runs per pair of planes; each arrow uses only the runs detected in its strip, so the precision varies across the pattern.</p>
+
+  <h2>What it converges to</h2>
+  <p>As σ<sub>p</sub> grows, E(Y | y<sub>f</sub>) tends to the real part of the weak value of the earlier position,<sup><a href="#ref-2">2</a></sup> and v<sub>y</sub> tends to</p>
+  <p class="formula">v<sub>y</sub> = Im(∂<sub>y</sub>ψ / ψ) ħ/m = j / |ψ|²,</p>
+  <p>the probability current divided by the density at the strong plane. In Griffiths' notation the transverse current is j = (ħ/m) Im(ψ* ∂ψ/∂y), so j/|ψ|² = (ħ/m) Im(∂<sub>y</sub>ψ/ψ); E(Y | y<sub>f</sub>) is the mean pointer reading over the runs detected at y<sub>f</sub>, a conditional expectation value. The weak value itself is complex; the pointer's mean position returns only its real part, and the imaginary part, which is not zero here, plays no role. The particle moves freely between the two planes, so y(τ) = y(τ + Δτ) − p Δτ/m, with Δτ the flight time between the planes, holds as an operator identity, and in the limit of a very wide pointer the result is exact for any gap, not only for Δx → 0.</p>
+  <p>With a finite pointer the gap matters. A longer gap gives a larger signal, but also a larger bias, because the pointer's disturbance has longer to act. A shorter gap reduces the bias but not the noise: the displacement shrinks with the gap while the pointer's spread does not, so the error of each arrow grows as 1/Δx, and a gap of 20 nm needs about six times the runs of a 50 nm gap for the same precision. The lines through the arrows inherit this noise, most where the velocity changes steeply and few runs land, as near the dark fringes. At σ<sub>p</sub> = 50 nm and a 100 nm gap the bias reaches about a tenth of the largest velocity; at 200 nm it stays near 1%. The blue curve in the velocity plot is the prediction for the chosen pointer and gap, with infinitely many runs; the dashed curve is the weak limit j/|ψ|². Below about 50 nm they separate visibly.</p>
+  <p>The Results panel compares strip averages: both predictions are averaged over the same strip, weighted by the density. Next to a node of the pattern the strip average can differ from the value of j/|ψ|² at the strip centre by several percent, because the velocity changes quickly there. In a dark fringe |ψ|² is small (in the default geometry about a fifth of the peak at the strong plane; it vanishes only where the two slits' waves have equal size and opposite phase) and j/|ψ|² changes steeply there; few runs land there, the error bars are large, and the plots show a sharp peak. The finite σ<sub>p</sub> is not the only reason the curves differ near nodes.</p>
+
+  <h2>Why the field does not depend on time</h2>
+  <p>In this model the wave factorizes as Ψ = F(x − v<sub>x</sub>t) φ(y; x) e<sup>i(kx − ωt)</sup>: a Gaussian longitudinal envelope F (σ = 50 nm, as in the double-slit app) that only translates, times a transverse wave φ that depends on the plane x. F cancels in Im(∂<sub>y</sub>ψ/ψ), so the velocity at a point is the same whenever a packet passes it, and runs need not be timed from their release. The same holds for a steady, nearly monochromatic beam, such as the single-photon source of Kocsis et al. It fails for packets short enough that their spread of wavelengths matters: they stretch as they travel, the velocity at a point then depends on time, and post-selection would also have to condition on the arrival time. The simulation therefore draws a continuous beam; runs are events at random times. The Show control draws the density, travelling crests, or the phase as colour.</p>
+
+  <h2>Planes, and measuring at times</h2>
+  <p>Each line in the drawing stands for a detector that covers the whole transverse range at a fixed distance from the slits. It records the transverse position of every particle that reaches it; the longitudinal position is not recorded. The points are drawn just beside the lines only so they can be seen. This is also how Kocsis et al. did it: a camera imaged one plane at a time, each photon was registered by the pixel it hit, and nothing was timed.<sup><a href="#ref-3">3</a></sup></p>
+  <p>Wiseman wrote the protocol with the two measurements at two times, a weak one at t and a strong one a short time τ later, in the limit τ → 0.<sup><a href="#ref-1">1</a></sup> At a fixed time the particle can be anywhere along its packet, so a measurement at an instant covers a range of planes, not one. Recorded with the full position, including the position along the beam, and post-selected on it, such measurements give the same field as the planes. If only the transverse position were used, each arrow would average the field over the packet's length; for a 150 nm packet, at the default planes, the slopes would change by up to about a quarter of the largest slope. That shortcut is neither the Kocsis experiment, which used planes, nor Wiseman's protocol, which uses the full position, so the app uses planes.</p>
+
+  <h2>What the measurement does to the wave</h2>
+  <p>The coupling entangles the particle with the pointer: after it, the state is ψ(y) φ(Y − y), not a product. For a given reading Y, the particle's wave is ψ(y) φ(Y − y), which is ψ cut down to a window of width σ<sub>p</sub> around Y; this conditional wave is what then reaches the strong plane, and it is what the joint probability P(Y, y<sub>f</sub>) is built from. In stage 1 the drawing shows, beyond the weak plane, the wave of the current run. With a 200 nm pointer the window is wider than the pattern and the wave looks almost unchanged; with 10 nm it is a narrow beam around the reading. Averaged over all readings, the density at the weak plane is unchanged, but downstream the interference between parts of the wave farther apart than about σ<sub>p</sub> is lost: the density matrix is multiplied by exp[−(y − y′)²/(8σ<sub>p</sub>²)]. Stage 2 draws that averaged density beyond the weak plane. It is a mixture, with no single wave, so no crests or phase are drawn there. A test checks it against the table of P(Y, y<sub>f</sub>).</p>
+
+  <h2>Stage 3, Map the field: the velocity field and its flow lines</h2>
+  <p>Stage 3 repeats the experiment at twelve pairs of planes from the slits to the screen, each with fresh runs. The arrows give a measured velocity field. Starting points divide the detected distribution at the first strong plane into equal-probability intervals. They are taken from a fine histogram, including when the screen accepts only part of the wave. Each line follows the measured arrows, interpolated between planes and strips. No particle is followed through all twelve pairs: joining the arrows is a step in the analysis. Amber ticks show where the reconstructed lines reach the screen; grey ticks show the ends of the exact j/|ψ|² flow lines from the same starts. The caption reports their root-mean-square difference and how many lines reach the screen. An open circle marks a line that stops where measured velocities are unavailable. This compares the reconstruction with the prepared-state flow; agreement is predicted by all three views.</p>
+  <p>The optional dashed lines are the flow lines of j/|ψ|² computed directly from ψ, from the same starts. They are the same curves as the pilot-wave trajectories of the double-slit app. Agreement between the two sets checks the measurement and its statistics.</p>
+  <p>A related measurement was done by Kocsis et al. with single photons.<sup><a href="#ref-3">3</a></sup> It differs from this one in two ways. They weakly measured the photon's transverse momentum, through its polarization in a birefringent crystal, rather than its position over a gap (the scheme here is Wiseman's<sup><a href="#ref-1">1</a></sup>). And photons are not massive Schrödinger particles; the paraxial wave equation for light has the same form, which is why the comparison works. They called the lines “average trajectories” of the photons, noted that trajectories measured this way reproduce those of Bohm's theory, and stressed that the reconstruction does not depend on a choice of interpretation. This app simulates the scheme Wiseman proposed for a massive particle,<sup><a href="#ref-1">1</a></sup> with an idealized apparatus; it does not reproduce an experiment.</p>
+  <p>Kocsis et al. detected about 31,000 photons per exposure and reconstructed the field from a series of imaging planes. They measured momentum through a weak polarization coupling, rather than inferring velocity from a small position difference over a gap. The statistical requirements of the two apparatuses therefore cannot be compared by counts alone. Their coupling was weak enough to leave the spatial interference nearly unchanged. Because the coupling commutes with free propagation, the crystal could remain fixed while different imaging planes were examined; this does not mean that a strong momentum measurement would preserve the later position statistics. For light, Bliokh et al. read the same kind of weak momentum measurement as a measurement of the Poynting vector of classical optics.<sup><a href="#ref-8">8</a></sup></p>
+
+  <h2>What the model assumes</h2>
+  <ul>
+    <li>Units with ħ = m = 1 inside the code; positions are shown in nm.</li>
+    <li>The coupling is impulsive and the pointer does not evolve between coupling and reading. Only the particle's transverse coordinate is coupled.</li>
+    <li><b>Why only the transverse position.</b> In the paraxial model the forward velocity is the same everywhere, v<sub>x</sub> = ħk/m, and the packet only translates. Only v<sub>y</sub> needs measuring; v<sub>x</sub> is known. Measuring at a plane gives the position along the beam for free (the plane's). Kocsis et al. likewise measured only the transverse momentum. Beyond this model (wide angles, or packets short enough to stretch as they travel) v<sub>x</sub> varies, and both coordinates would have to be measured weakly. Wiseman's protocol records both; here the reading along the beam would only add noise, because its mean is fixed by the speed.</li>
+    <li>The pointer reading Y is a pointer coordinate, drawn on the same scale as y. A 200 nm pointer reads outside the drawn range in about one run in eight; those readings are counted at the edge of the drawing, and all of them enter the averages.</li>
+    <li>A sharp pointer adds transverse momentum of spread ħ/(2σ<sub>p</sub>). Relative to forward momentum this is λ/(4πσ<sub>p</sub>). At the default λ = 50 nm it is about 0.4 for a 10 nm pointer, so the sharp-pointer demonstration is qualitative beyond the controlled paraxial range. The Gaussian solution remains exact within the reduced model.</li>
+    <li>The joint distribution is tabulated across the screen (±<span data-screen-half>400</span> nm), with finer cells for sharper pointers and wider screens. At each detected position, the pointer grid covers the conditional Gaussian envelopes to eight standard deviations. This includes readings outside the detector window. Tests check domain and grid convergence as well as sampled strip averages.</li>
+    <li>Particles that hit the wall are not counted; the experiment starts behind the slits.</li>
+    <li>The wave is drawn all the way to the screen although the strong measurement detects the particle earlier. The drawing shows the prepared wave for the whole arrangement; in each run the particle is detected at the strong plane, and nothing of that run continues beyond it.</li>
+  </ul>
+
+  <h2>For instructors</h2>
+  <details class="instructor-notes"><summary>Activity, questions and instructor notes</summary>
+  <p><b>The main point.</b> Each run gives a pointer reading Y and a detected position y<sub>f</sub>. Averaging Y over the runs detected in one strip, and comparing with y<sub>f</sub>, gives a velocity. With a weak pointer and enough runs it is j/|ψ|², and the lines through the arrows are its flow lines. A sharp pointer gives different arrows, because it disturbs the wave.</p>
+  <p><b>The common mistake.</b> Using one noisy pointer reading to establish a particle's path. The average of all pointer readings gives the prepared mean position. To reconstruct velocity, average readings over runs with the same final detected position. The signal is a few nanometres against a 200 nm initial pointer spread; the y<sub>f</sub> − Y button on the data plot (Expert level) magnifies it.</p>
+  <p><b>A sequence (about 25 minutes).</b> Everything up to the maps works at the Basic level, which a first-time visitor sees; links that set more (such as <code>runs</code>) open at Standard. Stage 1, five minutes: a few runs at 200 nm, then at 10 nm. Stage 2, ten minutes: before running, hide the two predictions in Display (this also hides their Results values) and ask students to predict the sign of v<sub>y</sub> in the strip 40–60 nm, just off the centre line; then run and compare. Stage 3, eight minutes: map with 200 nm, then repeat with 10 nm (Basic uses 1 million runs per plane pair; setting 10 million at Standard gives cleaner lines but takes several times longer).</p>
+  <p><b>Questions, with expected answers.</b></p>
+  <ol>
+    <li>Why does one reading with a 200 nm pointer tell little, and why is that useful? <i>Its spread is comparable to the whole pattern; in exchange the coupling barely disturbs the wave, so the averages describe the undisturbed experiment.</i></li>
+    <li>With the default settings (weak plane 500 nm, gap 50 nm), what is the sign of v<sub>y</sub> in the strip 40–60 nm, just above the centre line? <i>Negative, toward the centre: the prediction is −0.34. At 1 million runs about 1.3% of runs land there and the error is about ±0.035, so a class will see values between roughly −0.27 and −0.41. Most students expect "outward". (At 300–320 nm the slope is +0.25 ± 0.05, outward.)</i> Link: <code>?stage=many&amp;runs=1000000</code></li>
+    <li>Find the pointer spread at which the measured arrows depart visibly from j/|ψ|². <i>Below about 50 nm the blue and dashed curves separate; at 10 nm they differ by more than the error bars over most of the screen.</i> Link: <code>?stage=many&amp;sw=10</code></li>
+    <li>How many runs in one strip are needed for an error of 0.01 in the slope with a 200 nm pointer and a 50 nm gap? <i>The error is about σ<sub>p</sub>/(√N Δx) = 4/√N, so N ≈ 160 000 runs in the strip, about 12 million in total for the 40–60 nm strip, where about 1.3% of runs land.</i></li>
+    <li>Do lines reconstructed from many separate runs establish the path of one measured particle? <i>No. All three views predict the same reconstructed field. In pilot-wave theory its ideal weak-limit flow lines are guidance trajectories; that identification is not required to reconstruct the field.</i> Link: <code>?stage=map</code></li>
+  </ol>
+  <details class="student-tryout">
+    <summary>Trying this with students</summary>
+    <p>Start with a few students working individually for about 20 minutes. Ask them to explain what they are thinking while you observe. Give the questions before showing the instructor answers above.</p>
+    <ol>
+      <li>After one run: what are the two recorded numbers? Can you infer a path from them?</li>
+      <li>Before many runs: predict what will become more stable as the count grows. Explain what selecting a strip does.</li>
+      <li>After the field map: was any particle measured at all twelve pairs? Does agreement with the j/|ψ|² flow lines distinguish the three views?</li>
+    </ol>
+    <p>Note where students get stuck and which words or controls they misread. Repeat the same questions at the end in their own words. Use this first tryout to improve the explanation; it is not yet a test of learning effectiveness.</p>
+  </details>
+  <p><b>Levels.</b> The Level switch above Start offers Basic, Standard and Expert. Basic shows the pointer spread only; Standard adds the planes, the number of runs, the geometry and the display modes; Expert adds the map settings and the y<sub>f</sub> − Y view. A setting the level hides takes its default value; yours comes back when you return to a level that shows it. First-time visitors start at Basic; links that use Standard or Expert settings open at that level.</p>
+  <p><b>Links.</b> The share button copies the state: <code>level</code> (basic, standard, expert), <code>stage</code> (one, many, map), <code>sw</code> (pointer spread, nm), <code>x1</code> (weak plane), <code>gap</code>, <code>runs</code> (runs per pair of planes), <code>show</code> (density, crests, phase), the geometry (<code>wavelength</code>, <code>slitWidth</code>, <code>separation</code>, <code>wall</code>, <code>distance</code>, <code>screen</code>, <code>sourceWidth</code>, in nm) <code>bohm=1</code> for the flow-line overlay, <code>expected=0&amp;current=0</code> to hide both predictions and their Results values. <code>quiz=1</code> opens the Quiz tab (<code>quiz=N</code> at question N; the Simulation tab unlocks after the first answer). Values outside the allowed ranges are adjusted, and the app says so.</p>
+  <p><b>Quiz.</b> Seven predict-before-you-watch questions, written from the misreadings students reported: one run read as a velocity, post-selection on the wrong measurement, a noisy reading expected to give a noisy mean, the arrow expected to point outward, a sharp pointer expected to do better, the map read as the path of one particle, and agreement with j/|ψ|² read as support for one interpretation. Each opens the matching state in the simulation, all at the Basic level. A useful class opening: question 1 before any run, question 4 before stage 2.</p>
+
+  </details>
+
+  <h2>References</h2>
+  <ol class="references">
+    <li id="ref-1">H. M. Wiseman, “Grounding Bohmian mechanics in weak values and bayesianism,” <em>New Journal of Physics</em> <strong>9</strong>, 165 (2007), doi:10.1088/1367-2630/9/6/165.</li>
+    <li id="ref-2">Y. Aharonov, D. Z. Albert and L. Vaidman, “How the result of a measurement of a component of the spin of a spin-½ particle can turn out to be 100,” <em>Physical Review Letters</em> <strong>60</strong>, 1351–1354 (1988), doi:10.1103/PhysRevLett.60.1351.</li>
+    <li id="ref-3">S. Kocsis, B. Braverman, S. Ravets, M. J. Stevens, R. P. Mirin, L. K. Shalm and A. M. Steinberg, “Observing the average trajectories of single photons in a two-slit interferometer,” <em>Science</em> <strong>332</strong>, 1170–1173 (2011), doi:10.1126/science.1202218.</li>
+    <li id="ref-4">D. Dürr, S. Goldstein and N. Zanghì, “On the weak measurement of velocity in Bohmian mechanics,” <em>Journal of Statistical Physics</em> <strong>134</strong>, 1023–1032 (2009), doi:10.1007/s10955-008-9674-0.</li>
+    <li id="ref-5">C. Philippidis, C. Dewdney and B. J. Hiley, “Quantum interference and the quantum potential,” <em>Il Nuovo Cimento B</em> <strong>52</strong>, 15–28 (1979), doi:10.1007/BF02743566.</li>
+    <li id="ref-6">B.-G. Englert, M. O. Scully, G. Süssmann and H. Walther, “Surrealistic Bohm trajectories,” <em>Zeitschrift für Naturforschung A</em> <strong>47</strong>, 1175–1186 (1992), doi:10.1515/zna-1992-1201.</li>
+    <li id="ref-7">D. H. Mahler, L. Rozema, K. Fisher, L. Vermeyden, K. J. Resch, H. M. Wiseman and A. Steinberg, “Experimental nonlocal and surreal Bohmian trajectories,” <em>Science Advances</em> <strong>2</strong>, e1501466 (2016), doi:10.1126/sciadv.1501466.</li>
+    <li id="ref-8">K. Y. Bliokh, A. Y. Bekshaev, A. G. Kofman and F. Nori, “Photon trajectories, anomalous velocities and weak measurements: a classical interpretation,” <em>New Journal of Physics</em> <strong>15</strong>, 073022 (2013), doi:10.1088/1367-2630/15/7/073022.</li>
+    <li id="ref-9">L. Vaidman, “Past of a quantum particle,” <em>Physical Review A</em> <strong>87</strong>, 052104 (2013), doi:10.1103/PhysRevA.87.052104.</li>
+  </ol>
+</section>
+
+<section class="details-panel qontic-panel qontic-reading-panel hidden" data-panel="rationale">
+  <h2>What is measured</h2>
+  <p>The data are pairs of numbers: a pointer reading and a detected position. The velocity is an average over a post-selected set of runs, so it is not a property read off any single particle. The same data, and the same lines, follow from the Schrödinger equation alone. The views differ on what the lines are. Kocsis et al., who measured such lines for photons, call them “average trajectories”.<sup><a href="#ref-3">3</a></sup></p>
+
+  <h2>Three readings of the same lines</h2>
+  <div class="views">
+    <div>
+      <h3>Orthodox</h3>
+      <p>All the data are in the joint distribution P(Y, y<sub>f</sub>): the scatter plot. An arrow is a regression of Y on y<sub>f</sub>, and the weak value is a statistic of that distribution. Quantum mechanics predicts it and it can be measured, but it is not a property of any single particle; in other set-ups weak values can even lie outside the range of possible results.<sup><a href="#ref-2">2</a></sup> Each run gives a weak reading and a strong result at one pair of planes. No particle is followed through the whole sequence of plane pairs: joining the arrows is the analyst's step, and the line summarizes an ensemble. j/|ψ|² is a property of the prepared state, not of any particle.</p>
+    </div>
+    <div>
+      <h3>Pilot-wave</h3>
+      <p>Each particle has a position and moves with velocity j/|ψ|². For a weak pointer the procedure returns that velocity at the strong plane, and the lines coincide with the guidance trajectories of the double-slit app.<sup><a href="#ref-1">1</a>,<a href="#ref-5">5</a></sup> The pointer coupling also acts on the particle, so with a finite pointer and gap the agreement is only approximate, and with a sharp pointer it fails (try 10 nm). Within the theory the agreement is a consistency result, not a test of it. Turn on the flow-line overlay to compare.</p>
+    </div>
+    <div>
+      <h3>Many-worlds</h3>
+      <p>There is no additional particle position beyond the wave, and these lines are not individual particle trajectories. |ψ|² at a plane gives the weights the branches will have once a detector there records a position; the arrows summarize how that distribution changes from plane to plane, and their flow lines are a derived description. Each post-selected average is a conditional expectation relative to the branch in which the detector reports y<sub>f</sub>.</p>
+    </div>
+  </div>
+  <h2>A limit of the procedure</h2>
+  <p>In the ideal weak limit, the protocol returns j/|ψ|² for all empirically equivalent guidance laws. Pilot-wave variants that add to the velocity a term which does not change |ψ|² predict the same data, so the experiment cannot single out the standard guidance law. Wiseman himself argues that this operational, &ldquo;naively observable&rdquo; velocity is the most natural way to define the velocity field, and that if particles move deterministically it gives the standard guidance law; that is the sense of his paper's title.<sup><a href="#ref-1">1</a></sup> Dürr, Goldstein and Zanghì argue that within standard pilot-wave theory it is still a genuine measurement of the particle's velocity, and that it would not measure the velocity of such a variant.<sup><a href="#ref-4">4</a></sup></p>
+
+  <h2>What the lines do not settle</h2>
+  <p>Agreement between the measured lines and the flow lines of j/|ψ|² is predicted by all three views, so it does not decide between them. Nor does it say that the lines are where particles go in every arrangement: with which-way markers, Bohmian trajectories can disagree with what the marker records, the “surrealistic trajectories” of Englert et al.<sup><a href="#ref-6">6</a></sup> Mahler et al. reconstructed such trajectories with weak measurements and traced the disagreement to the nonlocality of the guidance law.<sup><a href="#ref-7">7</a></sup> Other readings of the same data do not involve trajectories at all. For light, Bliokh et al. read weak momentum measurements as measurements of the energy flow (Poynting vector) of classical optics.<sup><a href="#ref-8">8</a></sup> Vaidman uses weak traces, within standard quantum mechanics with pre- and post-selection, to say where a particle has been, without joining them into paths.<sup><a href="#ref-9">9</a></sup></p>
+
+  <h2>Why it belongs here</h2>
+  <p>The double-slit app draws the flow lines of j/|ψ|² from the theory. This app shows that the same field can be reconstructed from data that could be taken in a laboratory. Whether the lines are paths is what the three views dispute. It also shows the price: a weak pointer, post-selection and many runs per pair of planes, with only a fraction contributing to each arrow. The idea and the first version of these pictures are Anssi Kuha's.</p>
+</section>
+</main>
+<script type="module" src="js/app.js?v=0.13.1"></script>
+</body>
+</html>
