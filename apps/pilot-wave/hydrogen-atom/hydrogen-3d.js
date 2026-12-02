@@ -430,7 +430,7 @@ const INFO={
 // ════════════════════════════════════════════════════════════════
 let orbIdx=3,superKey='none';
 let selectedN=ORBITALS[3].n; // n-shell shown in sub-grid (defaults to n=2) 
-let nPart=12,simSpeed=1.0,trailLen=800,dtStep=0.04;
+let nPart=2,simSpeed=1.0,trailLen=800,dtStep=0.04;
 const BASE_SPEED=20;
 let running=true;
 // Reading of the display: 'pw' (pilot wave: |ψ|² plus electron positions) or 'cpn' (orthodox: |ψ|² only).
@@ -491,7 +491,7 @@ let preferSliceFallback=false;
 let spinTerm     = true;
 let spinEnabled  = false;           // master gate — false → exactly original behaviour
 let spinMode     = 'product';       // 'product': orbital × spin-state  |  'jstate': spin-orbit eigenstate
-let spinTheta    = Math.PI/2;       // spin polar angle  (π/2 = equatorial, breaks azimuthal symmetry)
+let spinTheta    = 0;               // spin polar angle  (0 = spin up along z, the default; π/2 = equatorial, breaks azimuthal symmetry)
 let spinPhi      = 0;               // spin azimuthal angle
 let spinComps    = [];              // spinor components [{n,l,m, upRe,upIm,dnRe,dnIm},...]
 let voxelRhoUp   = null;           // Float32Array[VRES³] — |ψ↑|²  (allocated only when spinEnabled)
@@ -539,7 +539,7 @@ function densityAt(x,y,z,time){
 // Sign colouring is meaningful only when ψ is real up to one global phase:
 // a stationary combination of real orbitals (m = 0 states, or p_x).
 function psiRealUpToPhase(){
-  if(spinEnabled&&spinComps.length) return false;
+  if(spinEnabled&&spinComps.length&&!singleChannel()) return false;
   if(densityEvolves()) return false;
   return REAL_SUPERS.has(superKey)||comps.every(c=>c.m===0);
 }
@@ -1207,6 +1207,75 @@ function sampledSpinColor(x,y,z,density){
   ];
 }
 
+// ── Exposure of the density volume ─────────────────────────────────────────────
+// A compact state (1s above all) puts little light along any line of sight and was drawn very
+// dim, hard to see without the electrons (Orthodox view). The colours are multiplied by a gain
+// chosen so that the brightest line of sight reaches the same level in every state. The opacity
+// per step is not changed, so what hides what (nodes, shells) is as before. The gain is fixed
+// for a state: it does not follow the density in time, so a density that sloshes still gets
+// brighter and dimmer as it should.
+// Light theme: brighter is paler on a light background, so the density is drawn as ink instead.
+// The brightness a line of sight has in the dark theme (with the same gain) becomes the amount
+// of ink: opacity and darkness grow with it, so the light picture is the negative of the dark
+// one and shows the same nodes and shells. What happens along the ray is not changed.
+const VOL_TARGET_LUM=0.62, VOL_MAX_GAIN=4, VOL_INK_ALPHA=0.92;
+let volExposure=1, volExposureKey='';
+function updateVolExposure(){
+  const key=[superKey,orbIdx,spinColouring(),spinMode,spinTheta,spinPhi,densOp,isoOp,VRES,lightTheme,showPhase,densityPalette].join('|');
+  if(key===volExposureKey) return volExposure;
+  volExposure=1;
+  if(!voxelVals||voxelMaxV<=1e-30) return volExposure;   // grid not ready: ask again next frame
+  volExposureKey=key;
+  if(showPhase) return volExposure;
+  const N=VRES, rm=rMax();
+  let best=0, at=0;
+  for(let i=0;i<voxelVals.length;i++) if(voxelVals[i]>best){best=voxelVals[i];at=i;}
+  // Voxel index -> position (same layout as sampleVoxel: x fastest? resolved by probing below).
+  const pos=k=>-rm+2*rm*k/(N-1);
+  const cands=[[at%N,Math.floor(at/N)%N,Math.floor(at/(N*N))],[Math.floor(at/(N*N)),Math.floor(at/N)%N,at%N]].map(([a,b,c])=>[pos(a),pos(b),pos(c)]);
+  const here=cands.reduce((m,c)=>sampleVoxel(c[0],c[1],c[2])>sampleVoxel(m[0],m[1],m[2])?c:m);
+  const STEPS=220, bigDist=rm*3, step=bigDist*2/STEPS, base=27/STEPS*densOp, clip=0.008+isoOp*0.65;
+  const spinCol=spinColouring()&&voxelRhoUp;
+  let peak=0;
+  for(const dir of [[1,0,0],[0,1,0],[0,0,1]]){
+    let accL=0, accA=0;
+    for(let k=0;k<STEPS&&accA<0.97;k++){
+      const d=-bigDist+k*step;
+      const x=here[0]*(1-dir[0])+dir[0]*d, y=here[1]*(1-dir[1])+dir[1]*d, z=here[2]*(1-dir[2])+dir[2]*d;
+      if(Math.abs(x)>rm||Math.abs(y)>rm||Math.abs(z)>rm) continue;
+      const raw=sampleVoxel(x,y,z);
+      if(raw<1e-30) continue;
+      const v=Math.pow(raw/voxelMaxV,DENS_GAMMA);
+      if(v<clip) continue;
+      let r,g,b;
+      if(spinCol) [r,g,b]=sampledSpinColor(x,y,z,raw); else [r,g,b]=palColor(v,densityPalette);
+      const sa=v*base*(1-accA);   // as in the GPU shader
+      accL+=(0.2126*r+0.7152*g+0.0722*b)/255*sa; accA+=sa;
+    }
+    peak=Math.max(peak,accL);
+  }
+  if(peak>1e-4) volExposure=Math.max(1,Math.min(VOL_MAX_GAIN,VOL_TARGET_LUM/peak));
+  return volExposure;
+}
+
+// Ink colours of the light theme: pale end and dense end, from the density palette.
+function volInk(){
+  const lum=c=>0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+  let dark=palColor(0.25,densityPalette), mid=palColor(0.55,densityPalette);
+  const k=lum(dark)>70?70/lum(dark):1;   // palettes whose low end is not dark enough for a light background
+  dark=dark.map(v=>v*k);
+  return {mid,dark};
+}
+// One finished line of sight in the light theme -> straight colour and opacity (see updateVolExposure).
+// accR.. are the accumulated colours (0-255, gain included).
+function inkPixel(accR,accG,accB,accA,spin,ink){
+  if(accA<=1e-5) return [0,0,0,0];
+  const light=spin?Math.max(accR,accG,accB)/255:(0.2126*accR+0.7152*accG+0.0722*accB)/255/VOL_TARGET_LUM;
+  const a=Math.min(1,light)*VOL_INK_ALPHA;
+  if(spin){const m=Math.max(accR,accG,accB,1)/153; return [accR/m,accG/m,accB/m,a];}
+  return [ink.mid[0]+(ink.dark[0]-ink.mid[0])*a,ink.mid[1]+(ink.dark[1]-ink.mid[1])*a,ink.mid[2]+(ink.dark[2]-ink.mid[2])*a,a];
+}
+
 function renderVolume(cam,preview=false){
   // proj() maps world point P to screen as:
   //   sx = W/2 + dot(P, right) * sc
@@ -1234,6 +1303,8 @@ function renderVolume(cam,preview=false){
   // Per-step base opacity: normalise so that integrated look is independent of STEPS.
   // Calibrated at STEPS=90 → baseDens=0.30; scales as 90/STEPS for larger step counts.
   const baseDens=27/STEPS;
+  const gain=showPhase?1:updateVolExposure();
+  const inked=lightTheme&&!showPhase, ink=inked?volInk():null, inkSpin=!!(spinColouring()&&voxelRhoUp);
 
   for(let py=0;py<rh;py++){
     for(let px=0;px<rw;px++){
@@ -1260,7 +1331,7 @@ function renderVolume(cam,preview=false){
         const v=Math.pow(raw/voxelMaxV,DENS_GAMMA); // same exponent as slices/projections
         if(v<0.008+isoOp*0.65) continue;      // isoOp=0: show all; isoOp=1: show top ~35%
         let cr,cg,cb,ca;
-        if(spinEnabled&&voxelRhoUp){
+        if(spinColouring()&&voxelRhoUp){
           [cr,cg,cb]=sampledSpinColor(wx,wy,wz,raw);ca=v;
         }else if(showPhase){
           const[re,im]=sampleVoxelReIm(wx,wy,wz);
@@ -1274,8 +1345,10 @@ function renderVolume(cam,preview=false){
           const c=volColor(v);cr=c.r;cg=c.g;cb=c.b;ca=c.a;
         }
         const sa=ca*baseDens*densOp*(1-accA); // densOp: per-step absorption (low=ray penetrates deeper)
-        accR+=cr*sa; accG+=cg*sa; accB+=cb*sa; accA+=sa;
+        accR+=cr*sa*gain; accG+=cg*sa*gain; accB+=cb*sa*gain; accA+=sa;
       }
+      if(inked) [accR,accG,accB,accA]=inkPixel(accR,accG,accB,accA,inkSpin,ink);
+      else accA=Math.max(accA,Math.min(1,Math.max(accR,accG,accB)/255));
 
       const idx=(py*rw+px)*4;
       img.data[idx  ]=Math.min(255,accR)|0;
@@ -1366,6 +1439,10 @@ uniform float u_t;
 uniform float u_en;
 uniform float u_volmode; // 0=isosurface lobes  1=density volume  2=phase volume
 uniform float u_densOp;  // opacity multiplier passed from JS densOp
+uniform float u_ink;     // 1: light theme, draw the density as ink (0.62 = VOL_TARGET_LUM, 0.92 = VOL_INK_ALPHA)
+uniform vec3 u_inkMid;
+uniform vec3 u_inkDark;
+uniform float u_gain;    // colour gain of the density volume (exposure, see updateVolExposure)
 uniform float u_isoOp;   // fog-clip threshold passed from JS isoOp
 // Spin dual-channel uniforms (u_spinMode=0 → original behaviour unchanged)
 uniform float u_spinMode;    // 0=no spin  1=dual channel
@@ -1430,9 +1507,20 @@ void main(){
       }else{
         col=texture(u_densTex,vec2(v,0.5)).rgb;
       }
-      acc.rgb+=col*sa;
+      acc.rgb+=col*sa*u_gain;
       acc.a+=sa;
     }
+    if(u_ink>0.5){
+      if(acc.a<=1e-5){outColor=vec4(0.0);return;}
+      float mx=max(acc.r,max(acc.g,acc.b));
+      float light=u_spinMode>0.5?mx:dot(acc.rgb,vec3(0.2126,0.7152,0.0722))/0.62;
+      float a=min(1.0,light)*0.92;
+      vec3 c=u_spinMode>0.5?acc.rgb/max(mx,0.004)*0.6:mix(u_inkMid,u_inkDark,a);
+      outColor=vec4(c,a);
+      return;
+    }
+    acc.rgb=min(acc.rgb,vec3(1.0));
+    acc.a=max(acc.a,max(acc.r,max(acc.g,acc.b)));
     outColor=acc;
     return;
   }
@@ -1541,7 +1629,7 @@ void main(){
   gl2.bindVertexArray(null);
 
   // Uniform locations
-  ['u_vol','u_res','u_thresh','u_sc','u_rm','u_cf','u_cr','u_cu','u_phase','u_t','u_en','u_volmode','u_phaseTex','u_densTex','u_densOp','u_isoOp','u_spinMode','u_sign','u_spinUpCol','u_spinDnCol']
+  ['u_vol','u_res','u_thresh','u_sc','u_rm','u_cf','u_cr','u_cu','u_phase','u_t','u_en','u_volmode','u_phaseTex','u_densTex','u_densOp','u_gain','u_ink','u_inkMid','u_inkDark','u_isoOp','u_spinMode','u_sign','u_spinUpCol','u_spinDnCol']
     .forEach(n=>{lobeUnif[n]=gl2.getUniformLocation(lobeProg,n);});
 
   // Create RGBA8 3D texture (R=density, G=Re(ψ) in [0,1], B=Im(ψ) in [0,1]).
@@ -1656,12 +1744,17 @@ function renderLobesGL(cam, volmode=0){
   gl2.uniform1f(lobeUnif['u_phase'],showPhase?1.0:0.0);
   gl2.uniform1f(lobeUnif['u_volmode'],volmode);
   gl2.uniform1f(lobeUnif['u_densOp'],densOp);
+  gl2.uniform1f(lobeUnif['u_gain'],updateVolExposure());
+  { const inked=lightTheme&&!showPhase, ink=volInk();
+    gl2.uniform1f(lobeUnif['u_ink'],inked?1.0:0.0);
+    gl2.uniform3f(lobeUnif['u_inkMid'],ink.mid[0]/255,ink.mid[1]/255,ink.mid[2]/255);
+    gl2.uniform3f(lobeUnif['u_inkDark'],ink.dark[0]/255,ink.dark[1]/255,ink.dark[2]/255); }
   gl2.uniform1f(lobeUnif['u_isoOp'],isoOp);
   const pureEn=0;   // global phase e^{−iEt} not shown (see psiForPhase)
   gl2.uniform1f(lobeUnif['u_t'],t);
   gl2.uniform1f(lobeUnif['u_en'],pureEn);
   // Spin uniforms
-  gl2.uniform1f(lobeUnif['u_spinMode'],(spinEnabled&&spinComps.length&&!showPhase)?1.0:0.0);
+  gl2.uniform1f(lobeUnif['u_spinMode'],(spinColouring()&&!showPhase)?1.0:0.0);
   gl2.uniform1f(lobeUnif['u_sign'],psiRealUpToPhase()?1.0:0.0);
   gl2.uniform3f(lobeUnif['u_spinUpCol'],spinUpColor.r/255,spinUpColor.g/255,spinUpColor.b/255);
   gl2.uniform3f(lobeUnif['u_spinDnCol'],spinDnColor.r/255,spinDnColor.g/255,spinDnColor.b/255);
@@ -1741,7 +1834,7 @@ function renderLobes(cam, preview=false){
 
       // Use the same color quantities as the WebGL2 renderer.
       let cr,cg,cb;
-      if(spinEnabled&&voxelRhoUp){
+      if(spinColouring()&&voxelRhoUp){
         [cr,cg,cb]=sampledSpinColor(hx,hy,hz,thresh);
       }else if(showPhase){
         const[rp,ip]=psiForPhase(hx,hy,hz);
@@ -1987,8 +2080,8 @@ function renderFrame(){
     : comps.reduce((s,c)=>s+(c.cRe**2+c.cIm**2)*exactR(c.n,c.l),0)/comps.reduce((s,c)=>s+c.cRe**2+c.cIm**2,0)
       +(superKey==='ss'?-64/(81*Math.SQRT2)*Math.cos(3*t/8):0);
   document.getElementById('stRmean').textContent=rMean.toFixed(2)+' a\u2080';
-  if(spinEnabled&&spinComps.length) document.getElementById('stNLM').textContent=spinKetText(spinComps);
-  document.getElementById('stNLMLabel').textContent=spinEnabled&&spinComps.length?'State':'n, l, m';
+  if(spinorText()) document.getElementById('stNLM').textContent=spinKetText(spinComps);
+  document.getElementById('stNLMLabel').textContent=spinorText()?'State':'n, l, m';
   document.getElementById('stT').textContent=(t*24.1888).toFixed(0);
 }
 
@@ -2440,7 +2533,7 @@ function runAnalyticalChecks(){
     const ok=maxErr<0.02;
     lines.push(`${ok?PASS:FAIL} m≠0 azimuthal v: max err ${(maxErr*100).toFixed(2)}% (expect <2%) ${ok?'':'— FD grid too coarse near axis?'}`);
   } else if(!spinEnabled && comps.length===1 && comps[0].m===0){
-    lines.push(`${WARN} m = 0 eigenstate: without the spin term v should be 0 everywhere. Turn on the spin term (Advanced) to test the spin velocity.`);
+    lines.push(`${WARN} m = 0 eigenstate: without the spin term v should be 0 everywhere. Turn on the spin term (Advanced tab, Expert level) to test the spin velocity.`);
   }
 
   // ── Test 2: 1s product spin — |v| = sin∠(r̂, n̂) ─────────────
@@ -2699,8 +2792,8 @@ function toggleProjections(){
 // Phase is an independent OVERLAY that combines with Volume, Slices, or Lobes.
 function toggleViz(which){
   if(which==='phase'){
-    // Phase overlay is incompatible with spin (gauge-ambiguous for spinors)
-    if(spinEnabled){return;}
+    // Phase overlay is not defined for a two-component spinor; a one-channel spinor has the phase of its orbital.
+    if(spinorText()){return;}
     showPhase=!showPhase;
     // Phase overlay makes no sense in Cloud mode — switch to Volume
     if(showPhase&&showCloud){
@@ -2753,8 +2846,9 @@ function _syncVizUI(){
   // Grey out Phase tab when spin is active
   const phBtn=document.getElementById('vtPhase');
   phBtn.dataset.title??=phBtn.title;
-  phBtn.disabled=spinEnabled;
-  phBtn.title=spinEnabled?'Phase overlay unavailable in spin mode (gauge-ambiguous for spinors)':phBtn.dataset.title;
+  if(spinorText()&&showPhase) showPhase=false;
+  phBtn.disabled=spinorText();
+  phBtn.title=spinorText()?'Phase overlay unavailable for a two-component spinor (the phase of each component is not a single phase)':phBtn.dataset.title;
   updateLegend();
   updateCaption();
 }
@@ -2763,6 +2857,31 @@ function _syncVizUI(){
 //  SPIN UI (toggle, mode, colour pickers)
 // ════════════════════════════════════════════════════════════════
 // The state is a spinor that the button must not destroy: a spin preset or a j-state.
+// Spin colouring (cyan for ρ↑, magenta for ρ↓) is used only when both spin channels are populated.
+// A spinor with one channel, such as the default spin up along z, has the density of the spinless
+// state and is drawn with the same palette, so the picture does not change with the guidance law
+// or the view.
+function spinColouring(){
+  return spinEnabled&&spinComps.length>0
+    &&spinComps.some(c=>Math.hypot(c.upRe,c.upIm)>1e-9)&&spinComps.some(c=>Math.hypot(c.dnRe,c.dnIm)>1e-9);
+}
+
+// A spinor with one populated channel on an orbital or scalar superposition (the default: ψ ⊗ ↑).
+// Its density, phase and sign are those of ψ, so descriptions, Phase and signed lobes are as for
+// the spinless state; only the guidance law differs.
+function singleChannel(){
+  return spinEnabled&&spinComps.length>0&&!spinColouring()&&spinMode==='product'&&!SPIN_SUPERS[superKey];
+}
+// States that are described as spinors (two channels, spinor presets, j-states).
+function spinorText(){return spinEnabled&&spinComps.length>0&&!singleChannel();}
+// State descriptions state facts of the Standard law ("the velocity is zero", "circles at 1/(r sinθ)").
+// With the spin term, as in the Orthodox view, those sentences are left out; the caption gives the law.
+function describeState(text){
+  return (interp==='pw'&&guidanceLaw()==='spin')
+    ? (text||'').split(/(?<=\.)\s+/).filter(x=>!/pilot-wave|pilot wave|guidance|spin term|velocity|electrons? (still )?(move|circle|circulate|stay|ride)/i.test(x)).join(' ')
+    : forReading(text);
+}
+
 function spinorStateSelected(){
   return spinEnabled&&(Boolean(SPIN_SUPERS[superKey])||(spinMode==='jstate'&&superKey==='none'));
 }
@@ -2774,6 +2893,15 @@ function clearSpin(){
   spinMode='product';
   spinTerm=true;
   toggleSpin();
+}
+
+// The Guidance law buttons (Core): 'standard' is v = Im(∇ψ/ψ); 'spin' adds the Pauli spin term.
+function guidanceLaw(){return spinEnabled&&spinTerm?'spin':'standard';}
+function setGuidanceLaw(law){
+  // toggleSpin() either switches the spinor on/off or, for a spinor state, flips only the term.
+  for(let i=0;i<2&&guidanceLaw()!==law;i++) toggleSpin();
+  _syncSpinUI();
+  updateInfo();
 }
 
 function toggleSpin(){
@@ -2794,7 +2922,7 @@ function toggleSpin(){
     if(spinMode==='jstate') _refreshJStateDropdown();
     else buildSpinComps();
     // Phase mode is incompatible with spin
-    if(showPhase){showPhase=false;}
+    if(showPhase&&spinColouring()){showPhase=false;}
   }else{
     spinComps=[];
     if(superKey==='none') buildComps();
@@ -2845,7 +2973,14 @@ function _syncSpinUI(){
   btn.title=spinorStateSelected()
     ? 'Switch the Pauli spin term in the guidance law on or off. The spinor state stays the same, so you can compare the two laws.'
     : 'Add the Pauli spin term to the guidance law. It changes the trajectories, not |ψ|². See Physics § 4.';
-  document.getElementById('stSpin').textContent=!spinEnabled?'Off':spinTerm?'On':'Off (spinor kept)';
+  document.getElementById('stSpin').textContent=!spinEnabled?'Standard (no spin term)':spinTerm?'With spin term':'Standard (spinor kept)';
+  document.getElementById('stSpin').parentElement.hidden=interp!=='pw';
+  document.getElementById('spinSection')?.toggleAttribute('hidden',!spinEnabled);
+  for(const [id,law] of [['lawStandard','standard'],['lawSpin','spin']]){
+    const lawBtn=document.getElementById(id); if(!lawBtn) continue;
+    const on=guidanceLaw()===law;
+    lawBtn.classList.toggle('active',on); lawBtn.setAttribute('aria-pressed',String(on));
+  }
   const sec=document.getElementById('spinSubSection');
   if(sec)sec.style.display=spinEnabled?'block':'none';
   const pr=document.getElementById('spinProductRow');
@@ -2941,14 +3076,16 @@ function updateLegend(){
   const div=document.getElementById('legend');
   const curPal=PAL_META.find(p=>p.key===densityPalette)||PAL_META[0];
   const curPhasePal=PHASE_PAL_META.find(p=>p.key===phasePalette)||PHASE_PAL_META[0];
-  const palRow=(lbl)=>`<button id="density-palette-button" class="lrow-btn" onclick="openLegPalPop(event)" title="Change palette"><span class="lsw" style="background:${curPal.grad}"></span>${lbl}</button>`;
+  // Light theme, Volume: the swatch shows the ink actually drawn (pale = little density, dark = dense).
+  const inkGrad=()=>{const k=volInk(),c=v=>`rgb(${v.map(Math.round).join(',')})`;return `linear-gradient(90deg,#f0f4ff,${c(k.mid)},${c(k.dark)})`;};
+  const palRow=(lbl,grad=null)=>`<button id="density-palette-button" class="lrow-btn" onclick="openLegPalPop(event)" title="Change palette"><span class="lsw" style="background:${grad||curPal.grad}"></span>${lbl}</button>`;
   const phaseRow=(lbl)=>`<button id="phase-palette-button" class="lrow-btn" onclick="openLegPhasePalPop(event)" title="Change phase palette"><span class="lsw" style="background:${curPhasePal.grad}"></span>${lbl}</button>`;
   const volRows   = showPhase
     ? phaseRow(phaseLegendText())
-    : spinEnabled ? '<div class="lrow">Spin density volume</div>' : palRow('|ψ|² volume');
+    : spinColouring() ? '<div class="lrow">Spin density volume</div>' : palRow('|ψ|² volume',lightTheme?inkGrad():null);
   const lobeRows  = showPhase
     ? phaseRow(phaseLegendText())
-    : spinEnabled ? '<div class="lrow">Spin density isosurface</div>' : (psiRealUpToPhase()
+    : spinColouring() ? '<div class="lrow">Spin density isosurface</div>' : (psiRealUpToPhase()
         ? `<div class="lrow"><span class="lsw" style="background:#e16e14"></span>ψ &gt; 0 lobe</div><div class="lrow"><span class="lsw" style="background:linear-gradient(90deg,#1010c0,#4060e0,#8090ff)"></span>ψ &lt; 0 lobe</div>`
         : `<div class="lrow"><span class="lsw" style="background:#e16e14"></span>|ψ|² surface (ψ is complex: use Phase for arg ψ)</div>`);
   const contourRow=isoOp>0?`<div class="lrow"><span class="lsw" style="background:transparent;border:1.5px solid rgba(0,220,255,.8);border-radius:2px"></span>Density contour</div>`:'';
@@ -2959,7 +3096,7 @@ function updateLegend(){
   const palOpts=PAL_META.map(p=>`<button type="button" aria-pressed="${p.key===densityPalette}" class="pal-opt${p.key===densityPalette?' selected':''}" onclick="setPaletteByKey('${p.key}');document.getElementById('density-palette-button').focus()"><span class="pal-swatch" style="background:${p.grad}"></span>${p.label}</button>`).join('');
   const phaseOpts=PHASE_PAL_META.map(p=>`<button type="button" aria-pressed="${p.key===phasePalette}" class="pal-opt${p.key===phasePalette?' selected':''}" onclick="setPhasePaletteByKey('${p.key}');document.getElementById('phase-palette-button').focus()"><span class="pal-swatch" style="background:${p.grad}"></span>${p.label}</button>`).join('');
   // Spin channel rows
-  const spinRows=spinEnabled&&spinComps.length&&!showSlice?`
+  const spinRows=spinColouring()&&!showSlice?`
     <div class="lrow spin-lrow">
       <button class="lrow-btn" onclick="document.getElementById('spinUpPicker').click()" title="Change spin-↑ colour"><span class="lsw" id="spinUpSwatch" style="background:${spinUpColor.hex}"></span>Spin ↑ (ρ<sub>↑</sub>)</button>
       <input type="color" id="spinUpPicker" tabindex="-1" aria-label="Spin up color" style="opacity:0;position:absolute;width:0;height:0" value="${spinUpColor.hex}" oninput="setSpinUpColor(this.value)">
@@ -3075,8 +3212,8 @@ function selectPureOrbital(index){
 }
 
 function updateQuickPresets(){
-  document.querySelectorAll('[data-orbital-index], #beatPreset').forEach(button=>{
-    const active=button.id==='beatPreset' ? superKey==='sp' : superKey==='none'&&Number(button.dataset.orbitalIndex)===orbIdx;
+  document.querySelectorAll('[data-orbital-index], [data-super], #beatPreset').forEach(button=>{
+    const active=button.id==='beatPreset' ? superKey==='sp' : button.dataset.super ? superKey===button.dataset.super : superKey==='none'&&Number(button.dataset.orbitalIndex)===orbIdx;
     button.classList.toggle('active',active);
     button.setAttribute('aria-pressed',String(active));
   });
@@ -3084,6 +3221,13 @@ function updateQuickPresets(){
 
 document.querySelectorAll('[data-orbital-index]').forEach(button=>{
   button.addEventListener('click',()=>selectPureOrbital(Number(button.dataset.orbitalIndex)));
+});
+document.querySelectorAll('[data-super]').forEach(button=>{
+  button.addEventListener('click',()=>{
+    const dropdown=document.getElementById('superSel');
+    dropdown.value=button.dataset.super;
+    dropdown.dispatchEvent(new Event('change'));
+  });
 });
 document.getElementById('beatPreset').addEventListener('click',()=>{
   const dropdown=document.getElementById('superSel');
@@ -3117,6 +3261,11 @@ document.getElementById('superSel').onchange=function(){
   if(showCloud){initCloudParts();}else{particles=sampleParticles(nPart);}
   syncSlicePlaneToState();
   fitZoom();
+  // The n row shows the highest n in the selected state (3d_xy is an n = 3 state).
+  if(comps.length){
+    selectedN=superKey!=='none'?comps.reduce((a,c)=>Math.max(a,c.n),1):ORBITALS[orbIdx].n;
+    document.querySelectorAll('.nbtn').forEach(button=>{const on=button.textContent===`n=${selectedN}`;button.classList.toggle('active',on);button.setAttribute('aria-pressed',String(on));});
+  }
   refreshOrbGrid();
 
   // Per-preset lobe threshold
@@ -3130,7 +3279,7 @@ document.getElementById('superSel').onchange=function(){
   if(superKey==='none') updateInfo();
   else{
     document.getElementById('infoKet').textContent=this.options[this.selectedIndex].text;
-    document.getElementById('infoDesc').textContent=predictPending?'Make your prediction first.':forReading(SUPER_DESC[superKey]||'');
+    document.getElementById('infoDesc').textContent=predictPending?'Make your prediction first.':describeState(SUPER_DESC[superKey]||'');
   }
   // Sync spin UI heading when a spin preset is selected
   _syncSpinUI();
@@ -3153,6 +3302,9 @@ function setInterpretation(value){
     : 'The spin term is part of the pilot-wave guidance law; switch to Pilot Wave to use it.';
   document.querySelector('.hydrogen-predict')?.toggleAttribute('hidden',interp!=='pw');
   document.getElementById('atomsRow')?.toggleAttribute('hidden',interp!=='pw');
+  document.getElementById('lawRow')?.toggleAttribute('hidden',interp!=='pw');
+  document.getElementById('new-electrons')?.toggleAttribute('hidden',interp!=='pw');
+  _syncSpinUI();
   if(showCloud) initCloudParts();
   if(superKey==='none') updateInfo();
   else document.getElementById('infoDesc').textContent=forReading(SUPER_DESC[superKey]||'');
@@ -3173,7 +3325,7 @@ function spinAxisText(){
   else if(near(th,Math.PI/2)&&near(ph,Math.PI)) axis='−x';
   else if(near(th,Math.PI/2)&&near(ph,3*Math.PI/2)) axis='−y';
   else axis=`θ = ${th.toFixed(2)}, φ = ${ph.toFixed(2)}`;
-  return ` Spin along ${axis}; for 1s the electrons circle that axis (Advanced: θ, φ).`;
+  return ` Spin along ${axis}`+(ORBITALS[orbIdx].label==='1s'?'; the electrons circle that axis':'')+(document.body.dataset.qonticLevel==='expert'?' (Advanced tab: θ, φ).':'.');
 }
 function updateCaption(){
   const el=document.getElementById('viewCaption'); if(!el) return;
@@ -3199,9 +3351,12 @@ function updateCaption(){
     else if(comps.some(c=>c.m!==0)) text+=' Each sample also moves along its pilot-wave path about z.';
   }else{
     text='Pilot wave: each dot is the electron of a separate atom, started at a position drawn from |ψ|²; trails are their paths.';
-    if(spin&&spinTerm) text+=' The spin term is on, so the electrons move even where |ψ|² does not change.'+spinAxisText();
+    if(spin&&spinTerm) text+=(evolving?' Guidance law with the spin term: it changes the paths, not |ψ|².'
+      : psiRealUpToPhase()?' Guidance law with the spin term: the electrons move although |ψ|² does not change. With the Standard law (no spin term) they would be at rest here.'
+      : ' Guidance law with the spin term: the paths differ from those of the Standard law; |ψ|² is the same.')+spinAxisText();
     else if(spin) text+=' Spin term off: the same spinor, guided by the convective current Im(Ψ†∇Ψ)/ρ only.';
-    else if(psiRealUpToPhase()) text+=' ψ is real here, so with the standard guidance law the velocity is zero and the electrons stay put (Physics § 3; § 4 for the spin term).';
+    else if(psiRealUpToPhase()) text+=' Standard guidance law (no spin term): ψ is real here, so the velocity is zero and the electrons stay put. With the spin term they move (Physics § 3 and § 4).';
+    else text+=' Standard guidance law (no spin term).';
   }
   el.textContent=text;
 }
@@ -3217,7 +3372,7 @@ function updateInfo(){
     document.getElementById('infoKet').textContent=sel.options[sel.selectedIndex].text;
     let d=SUPER_DESC[superKey]||'';
     if(SPIN_SUPERS[superKey]&&!spinTerm) d+=' Spin term off: the electrons follow the guidance law without it.';
-    document.getElementById('infoDesc').textContent=predictPending?'Make your prediction first.':forReading(d);
+    document.getElementById('infoDesc').textContent=predictPending?'Make your prediction first.':describeState(d);
     updateCaption();
     return;
   }
@@ -3226,11 +3381,10 @@ function updateInfo(){
     ? document.getElementById('jStateSel').selectedOptions[0]?.textContent
     : `|${o.n}, ${o.l}, ${fmtM(o.m)}⟩`;
   if(predictPending){document.getElementById('infoDesc').textContent='Make your prediction first.';updateCaption();return;}
-  document.getElementById('infoDesc').textContent=(spinEnabled&&interp!=='pw')
-    ? 'Spinor state: the density shown is |ψ↑|² + |ψ↓|².'
-    : forReading(spinEnabled
-    ? (spinTerm?'Pilot-wave guidance includes the Pauli spin term.':'Spinor state; pilot-wave guidance without the spin term.')
-    : INFO[o.label]||'');
+  document.getElementById('infoDesc').textContent=spinorText()
+    ? (interp!=='pw' ? 'Spinor state: the density shown is |ψ↑|² + |ψ↓|².'
+        : (spinTerm?'Spinor state; pilot-wave guidance includes the Pauli spin term.':'Spinor state; pilot-wave guidance without the spin term.'))
+    : describeState(INFO[o.label]||'');
   updateCaption();
 }
 updateInfo();
@@ -3314,6 +3468,7 @@ const hydrogenSimulation={
   setTheme(theme){
     lightTheme=theme==='light';
     document.body.classList.toggle('light',lightTheme);
+    cachedVolCanvas=null; updateLegend();
   },
   getCanvasScale:()=>Math.min(W,H)*0.47/rMax()*camDist,
 };
@@ -3343,6 +3498,8 @@ function resetCamera(){
 document.getElementById('zoom-in').onclick=()=>zoomCamera(1.2);
 document.getElementById('zoom-out').onclick=()=>zoomCamera(1/1.2);
 document.getElementById('reset-camera').onclick=resetCamera;
+// New electrons: other starting positions drawn from |ψ|² at the present time; the clock is not reset.
+document.getElementById('new-electrons').onclick=()=>{ if(showCloud) initCloudParts(); else particles=sampleParticles(nPart,t); };
 document.getElementById('camera-plane').onchange=function(){
   if(this.value) snapCamTo(this.value);
   this.value='';
@@ -3460,7 +3617,7 @@ function applyShareParams(){
       document.getElementById('jStateSel').value=String(idx); setJState(idx);
     }
   }
-  if(q.get('phase')==='1'&&!showPhase&&!spinEnabled) toggleViz('phase');
+  if(q.get('phase')==='1'&&!showPhase&&!spinorText()) toggleViz('phase');
   if(q.get('term')==='0'&&spinorStateSelected()&&spinTerm) toggleSpin();
   const cam=(q.get('cam')||'').split(',').map(Number);
   if(cam.length===3&&cam.every(Number.isFinite)){
@@ -3482,4 +3639,9 @@ syncDisplayToggle('axesBtn',showAxes);
 syncDisplayToggle('insetBtn',showInset);
 syncDisplayToggle('projBtn',showProjections);
 applyShareParams();
+// Default guidance law: with the spin term, spin up along z, so the electrons move in every state.
+// A link that names a state (orb or sup) keeps what it says: no spin parameter means the Standard law, as in
+// older links. Other parameters (electrons, view, level…) do not change the default.
+if(!['orb','sup','spin'].some(k=>new URLSearchParams(location.search).has(k))) setGuidanceLaw('spin');
+_syncSpinUI();
 requestAnimationFrame(loop);

@@ -4,7 +4,9 @@ import { mountQonticMedia } from '../../../shared/qontic-media.js?v=2';
 import { mountDistanceScale } from '../../../shared/qontic-overlays.js';
 import { mountQonticShortcuts } from '../../../shared/qontic-shortcuts.js';
 import { mountQonticQuiz } from '../../../shared/qontic-quiz.js?v=10';
-import { APP_RELEASE } from './release.js?v=1.2.18';
+import { mountQonticLevels } from '../../../shared/qontic-levels.js?v=3';
+import { mountQonticDefaults } from '../../../shared/qontic-defaults.js?v=2';
+import { APP_RELEASE } from './release.js?v=1.3.2';
 
 const controls = document.querySelector('qontic-controls');
 const canvas = document.getElementById('c');
@@ -91,7 +93,7 @@ mountQonticMedia({
   controls,
   scaleControl: scale,
   filename: 'hydrogen-atom',
-  getShareUrl: () => hydrogenShareUrl(),
+  getShareUrl: () => { const u = new URL(hydrogenShareUrl()); u.searchParams.set('level', levels.level()); return u.href; },
   axesControl: { getVisible: () => showAxes, setVisible: visible => { if (visible !== showAxes) toggleAxes(); } },
   getCanvases: () => [canvas, scale.canvas],
   beginRecording() {
@@ -102,6 +104,133 @@ mountQonticMedia({
   endRecording(wasRunning) { setRunning(wasRunning); },
 });
 
+// Touch devices: shorter default trails, so 50 electrons stay smooth.
+if (matchMedia('(pointer: coarse)').matches) {
+  const trail = document.getElementById('sTR');
+  trail.value = 400;
+  trail.dispatchEvent(new Event('input'));
+}
+
+// Levels of detail (Basic · Standard · Expert), as in N-Slits.
+//   Basic:    the four suggested states, the two guidance laws, the number of electrons, the two views.
+//   Standard: every orbital and superposition, trajectory settings, P(r) and projections.
+//   Expert:   the spin direction and j-states for the spin term, the spinor presets, diagnostics.
+// A setting hidden by the level returns to its default; the user's own choice is kept
+// and comes back when the level shows the setting again.
+const BASIC_STATES = new Set(['orb:0', 'sup:px', 'orb:3', 'sup:sp']);   // 1s, 2pₓ, 2p₊₁, 1s + 2p₀
+const stateKey = () => (superKey !== 'none' ? `sup:${superKey}` : `orb:${orbIdx}`);
+function stateAllowed(key, level) {
+  if (level === 'expert') return true;
+  if (key.startsWith('sup:spin_')) return false;
+  return level === 'standard' || BASIC_STATES.has(key);
+}
+function setState(key) {
+  const [kind, id] = key.split(':');
+  if (kind === 'sup') {
+    const menu = document.getElementById('superSel');
+    menu.value = id;
+    menu.dispatchEvent(new Event('change'));
+  } else selectPureOrbital(Number(id));
+}
+const slider = (id) => {
+  const input = document.getElementById(id);
+  return { get: () => Number(input.value), set: (v) => { input.value = v; input.dispatchEvent(new Event('input')); }, value: Number(input.value) };
+};
+// The state has three tiers, so it is handled here, before the shared helper applies the
+// other settings: a state the new level hides is replaced by 2p₊₁ and comes back when the
+// level shows it again, unless the user has chosen another state in the meantime.
+let keptState = null;
+controls.addEventListener('qontic:level', ({ detail }) => {
+  const key = stateKey();
+  if (!stateAllowed(key, detail.level)) {
+    keptState = key;
+    setState('orb:3');
+  } else if (keptState && stateAllowed(keptState, detail.level)) {
+    const kept = keptState;
+    keptState = null;
+    if (key === 'orb:3' && kept !== key) setState(kept);
+  }
+});
+const spinIsDefault = () => !spinEnabled || (spinMode === 'product' && Math.abs(spinTheta) < 1e-6 && Math.abs(spinPhi) < 1e-6);
+// Spin direction sliders: on a spinor preset or a j-state the direction is not in use, so the slider is
+// moved without rebuilding the spinor (its input handler would turn the preset into a product state).
+const spinAngle = (id) => {
+  const input = document.getElementById(id);
+  return {
+    get: () => Number(input.value),
+    set: (v) => {
+      if (stateKey().startsWith('sup:spin_') || spinMode === 'jstate') {
+        input.value = v;
+        if (id === 'sSpinTheta') spinTheta = v / 100; else spinPhi = v / 100;
+        document.getElementById(id === 'sSpinTheta' ? 'vSpinTheta' : 'vSpinPhi').textContent = `${(v / 100).toFixed(2)}rad`;
+      } else { input.value = v; input.dispatchEvent(new Event('input')); }
+    },
+  };
+};
+// Moving the spin direction can change the state from one channel to two: refresh the texts.
+for (const id of ['sSpinTheta', 'sSpinPhi']) document.getElementById(id).addEventListener('input', () => { _syncSpinUI(); _syncVizUI(); updateInfo(); });
+const levelOfState = () => (stateKey().startsWith('sup:spin_') || !spinIsDefault() ? 'expert' : BASIC_STATES.has(stateKey()) ? 'basic' : 'standard');
+// A link that names a level lower than its state needs is corrected before the levels are mounted,
+// so that the level's defaults do not overwrite the state the link asked for.
+{
+  const url = new URL(location.href), ORDER = ['basic', 'standard', 'expert'], asked = url.searchParams.get('level');
+  if (ORDER.includes(asked) && ORDER.indexOf(levelOfState()) > ORDER.indexOf(asked)) {
+    url.searchParams.set('level', levelOfState());
+    history.replaceState(history.state, '', url);
+  }
+}
+const levels = mountQonticLevels({
+  controls,
+  storageKey: 'qontic-hydrogen-atom',
+  rememberLinkLevel: false,   // a level that comes from a link is for that visit only
+  settings: [
+    // The guidance law itself (Standard / With spin) is a Core control at every level. Expert adds the
+    // spin direction and the j-states; below Expert the spin is up along z.
+    { id: 'spin-mode', min: 'expert', get: () => spinMode,
+      set: (mode) => { if (spinMode === mode) return; const radio = document.getElementById(mode === 'jstate' ? 'spinModeJst' : 'spinModeProd'); if (radio) radio.checked = true; setSpinMode(mode); }, value: 'product' },
+    { id: 'spin-theta', min: 'expert', ...spinAngle('sSpinTheta'), value: 0 },
+    { id: 'spin-phi', min: 'expert', ...spinAngle('sSpinPhi'), value: 0 },
+    // Touch screens use shorter trails by default (set below, after this mount).
+    { id: 'trail', min: 'standard', ...slider('sTR'), value: matchMedia('(pointer: coarse)').matches ? 400 : 800 },
+    { id: 'step', min: 'standard', ...slider('sDT') },
+    { id: 'radial', min: 'standard', get: () => showInset, set: (on) => { if (showInset !== on) toggleInset(); }, value: false },
+    { id: 'projections', min: 'standard', get: () => showProjections, set: (on) => { if (showProjections !== on) toggleProjections(); }, value: false },
+  ],
+  // A link to a state or a guidance law that a lower level hides opens at the level that shows it.
+  minimumLevel: levelOfState,
+  onChange(level) {
+    // Spinor presets are an Expert choice: not selectable below it (disabled also covers browsers that show hidden options).
+    const group = document.getElementById('spinPresetGroup');
+    group.hidden = group.disabled = level !== 'expert';
+    // The level may have changed the state or the spin direction: redraw what describes them.
+    _syncSpinUI(); _syncVizUI(); updateInfo();
+  },
+});
+
+// A link that names a level below what its state needs still opens at the level that shows the state.
+if (levels.rank(levelOfState()) > levels.rank(levels.level())) levels.set(levelOfState(), { remember: false });
+
+// Restore default settings: the plain address is the default state. The remembered level is
+// forgotten too, so the next person at a shared computer starts at Basic.
+mountQonticDefaults({ host: document.getElementById('sidebar'), clear: () => levels.forget(),
+  title: 'Put every setting of this simulation back to its starting value, and the level back to Basic.' });
+
+// Phones show two lines of the caption under the atom; a tap opens or closes the rest.
+{
+  const story = document.querySelector('.hydrogen-story');
+  story.addEventListener('click', () => { if (matchMedia('(max-width: 600px)').matches) story.classList.toggle('open'); });
+}
+
+// Wide screens: the readouts (energy, n l m, mean radius, time) sit in the row under the atom,
+// next to the camera buttons, so the control panel needs no scrollbar. Narrow screens keep them
+// in their own panel after the controls.
+{
+  const readouts = document.querySelector('.hydrogen-diagnostics'), home = readouts.parentElement;
+  const row = document.querySelector('.hydrogen-stage-actions'), wide = matchMedia('(min-width: 1001px)');
+  const place = () => { (wide.matches ? row : home).append(readouts); readouts.classList.toggle('inline', wide.matches); };
+  wide.addEventListener('change', place); place();
+}
+
 // Sidebar fade when more content is below (laptops with short screens).
 {
   const side = document.querySelector('.hydrogen-sidebar');
@@ -111,12 +240,6 @@ mountQonticMedia({
   [...side.children].forEach(child => new ResizeObserver(mark).observe(child));
   window.addEventListener('resize', mark);
   mark();
-}
-// Touch devices: shorter default trails, so 50 electrons stay smooth.
-if (matchMedia('(pointer: coarse)').matches) {
-  const trail = document.getElementById('sTR');
-  trail.value = 400;
-  trail.dispatchEvent(new Event('input'));
 }
 
 mountQonticShortcuts({
@@ -174,8 +297,6 @@ const superposition = key => () => {
 const A = {
   still: { id: 'still', label: 'They stay still' },
   circleZ: { id: 'circleZ', label: 'They circle the z axis' },
-  anti: { id: 'anti', label: 'They circle the z axis anticlockwise (seen from +z)' },
-  clock: { id: 'clock', label: 'They circle the z axis clockwise (seen from +z)' },
   upDown: { id: 'upDown', label: 'They move back and forth, mostly along z, without circling' },
   radial: { id: 'radial', label: 'Each moves in and out along its own radius' },
 };
@@ -184,7 +305,7 @@ mountQonticQuiz({
   panel: document.getElementById('quiz'),
   tab: document.querySelector('button[data-view="quiz"]'),
   simulationTab: document.querySelector('button[data-view="simulation"]'),
-  intro: 'Questions 1–5 use pilot-wave theory with the standard guidance law v = (ħ/mₑ) Im(∇ψ/ψ), without the spin term of Physics § 4. Each dot in the simulation is the electron of a separate atom.',
+  intro: 'Questions 1–5 use pilot-wave theory with the standard guidance law v = (ħ/mₑ) Im(∇ψ/ψ), without the spin term of Physics § 4. The Simulation tab opens with the spin term, so its electrons move differently (in 1s they circle); the quiz switches to the standard law, and “With spin term” in the Core tab switches back. Each dot in the simulation is the electron of a separate atom.',
   shuffle: true,
   score: true,
   shareLink: true,
@@ -196,10 +317,10 @@ mountQonticQuiz({
       plain: 'Nothing moves them: ψ is real here, apart from an overall phase that is the same everywhere, and the guidance law needs a phase that changes from place to place.',
       explain: 'v = Im(∇ψ/ψ) = 0 for a real ψ, so each electron stays where it started. With the spin term of Physics § 4 they would move; the statistics are the same either way.' },
     { question: `${PW} The 2p₊₁ state (m = +1). How do the electrons move?`,
-      answer: 'anti', caption: '2p₊₁: |ψ|² in the xy plane; the z axis points out of the page.',
-      answers: [A.still, A.anti, A.clock, A.upDown],
+      answer: 'circleZ', caption: '2p₊₁: |ψ|² in the xy plane; the z axis points out of the page.',
+      answers: [A.still, A.circleZ, A.upDown, A.radial],
       prepare: prepare(orbital('2p₊₁')), draw: c => drawDensity(c, 'xy'),
-      plain: 'The phase of ψ winds once around the z axis, and the electrons go round the way it winds: anticlockwise seen from +z.',
+      plain: 'The phase of ψ winds once around the z axis, and the electrons go round the way it winds. For m = +1 that is anticlockwise seen from +z; the picture of |ψ|² alone does not show the direction.',
       explain: 'ψ ∝ exp(iφ), so v points along increasing φ with vᵩ = 1/(r sinθ) in atomic units: each electron circles z at fixed height and radius, faster near the axis. In 2p₋₁ they go the other way.' },
     { question: `${PW} The orbital 2p_x, the dumbbell along x from chemistry. How do the electrons move?`,
       answer: 'still', caption: '2p_x: |ψ|² in the xy plane.',
@@ -249,5 +370,9 @@ mountQonticQuiz({
       plain: 'The density itself oscillates: that is a prediction of quantum mechanics, whatever one says about the electron.',
       explain: 'There are no jumps: the state stays a superposition, and an energy measurement gives 1s or 2p₀ with probability ½ at any time. Moving electrons are the pilot-wave reading. The watch view uses the Orthodox reading, so you see only |ψ|².' },
   ],
-  onWatch: () => setRunning(true),
+  onWatch: () => {
+    // A quiz state that the current level does not list is shown at the level that lists it.
+    if (levels.rank(levelOfState()) > levels.rank(levels.level())) levels.set(levelOfState(), { remember: false });
+    setRunning(true);
+  },
 });

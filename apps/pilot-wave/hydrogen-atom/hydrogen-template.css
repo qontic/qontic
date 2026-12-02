@@ -123,6 +123,8 @@ body[data-view="physics"] :is(.qontic-media-toolbar, .qontic-media-menu-toggle) 
 #physics a { color: var(--accent, #4fd1e8); text-decoration: underline; }
 .display-settings { display: grid; gap: 6px; }
 .reading-label { margin-bottom: 4px; }
+.law-row { margin-bottom: 10px; }
+.law-row .qontic-app-toggle-group { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .predict-in-stage { padding: 6px 10px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-panel); }
 .hydrogen-stage-actions .qontic-app-toggle { display: inline-flex; align-items: center; justify-content: center; }
 @media (max-width: 600px) {
@@ -145,9 +147,16 @@ body[data-view="physics"] :is(.qontic-media-toolbar, .qontic-media-menu-toggle) 
 .slice-select{width:auto;padding:2px 5px;font-size:11px}
 /* Phones: keep the atom and the controls on one screen */
 @media (max-width: 600px) {
-  #simulation > .hydrogen-stage { height: auto; }
-  .hydrogen-stage .canvas-wrap { flex: none; height: min(84vw, 36dvh); min-height: 230px; }
+  #simulation > .hydrogen-stage { height: auto; position: relative; --h-canvas: max(230px, min(84vw, 36dvh)); }
+  .hydrogen-stage .canvas-wrap { flex: none; height: var(--h-canvas); min-height: 0; }
   .hydrogen-story.info { font-size: 12px; line-height: 1.4; }
+  /* Camera buttons sit on the canvas (bottom left) instead of taking a row of their own. */
+  .hydrogen-stage-actions { position: absolute; left: 13px; top: calc(7px + var(--h-canvas) - 46px); z-index: 2; }
+  .hydrogen-stage:has(.gpu-status-banner:not([hidden])) .hydrogen-stage-actions { position: static; }
+  .hydrogen-stage-actions .qontic-app-toggle { background: color-mix(in srgb, var(--bg-panel) 82%, transparent); }
+  /* The caption shows two lines; a tap opens the rest. */
+  .hydrogen-story.info:not(.open) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; cursor: pointer; padding-bottom: 0; }
+  .hydrogen-story.info:not(.open) .view-caption { display: inline; }
 }
 /* Touch screens: larger targets and text */
 @media (pointer: coarse) {
@@ -161,3 +170,18 @@ body[data-view="physics"] :is(.qontic-media-toolbar, .qontic-media-menu-toggle) 
   background:linear-gradient(rgba(8,21,32,0),rgb(8,21,32))}
 :is(body.light,body.qontic-light) .hydrogen-sidebar.more-below::after{background:linear-gradient(rgba(244,247,252,0),#f4f7fc)}
 .hydrogen-sidebar{scrollbar-width:thin}
+/* Narrow phones: keep the buttons on the canvas in one row */
+@media (max-width: 350px) {
+  .hydrogen-stage-actions .qontic-app-toggle { font-size: 12px; padding-inline: 5px; }
+  #zoom-in, #zoom-out { min-width: 34px; }
+}
+
+/* Readouts in the row under the atom (wide screens; see hydrogen-template.js) */
+.hydrogen-diagnostics.inline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-left: auto; padding: 0; border: 0; background: none; box-shadow: none; min-width: 0; }
+.hydrogen-diagnostics.inline::before, .hydrogen-diagnostics.inline::after { content: none; }
+.hydrogen-diagnostics.inline .diagnostics-heading { margin: 0; }
+.hydrogen-diagnostics.inline h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.hydrogen-diagnostics.inline .stat-grid { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.hydrogen-diagnostics.inline .stat { gap: 8px; align-items: baseline; padding: 4px 8px; white-space: nowrap; }
+.hydrogen-diagnostics.inline .stat-law { display: none; }   /* the switch and the caption name the law */
+.hydrogen-stage-actions:has(.hydrogen-diagnostics.inline) #camera-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

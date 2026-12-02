@@ -1,5 +1,88 @@
 # Hydrogen Atom — changelog
 
+## 1.3.7 · 2026-12-02
+- Quiz, question 2 (2p₊₁): the choices no longer ask for the direction of rotation. Pablo knew the electrons circle z but not which way; |ψ|² is the same for m = +1 and −1, so the old question tested the sign convention. Choices now: still, circle the z axis, back and forth along z, in and out. The direction (anticlockwise seen from +z for m = +1) is in the explanation.
+
+## 1.3.6 · 2026-11-30
+Compact control panel, so that it needs no scrollbar (asked for by Pablo).
+- The level explanation above the Level switch is now a tooltip on each level button (shared controls: new `level-titles` attribute).
+- The paragraph under the Electrons slider is now the tooltip of the slider label; the caption under the atom still says that each dot is the electron of a separate atom. "More states: Standard level." is one line.
+- Wide screens: the readouts (energy, n l m, mean radius, time) sit in the row under the atom, next to the camera buttons, in place of the "Drag or use arrow keys" hint (kept for screen readers). The guidance-law readout is not repeated there: the switch and the caption name the law. Narrow screens and phones keep the readout panel after the controls.
+- Control panel height on the Core tab: about 435 px (was about 820 with the readouts), so no scrollbar down to a window about 600 px high. The Display tab (about 585 px) and the open "More orbitals" list (about 615 px) fit at 768 px but still scroll in a shorter window.
+
+## 1.3.5 · 2026-11-30
+- "New electrons" button under the atom (on the canvas on phones), Pilot Wave view only: draws new starting positions from |ψ|² at the present time without resetting the clock. With two electrons on screen it is the way to see other paths. Asked for by Pablo.
+
+## 1.3.4 · 2026-11-30
+- Default number of electrons drawn: 2 (was 12), decided by Pablo. Links that carry `electrons=` keep their number; the slider still goes from 1 to 50.
+
+## 1.3.3 · 2026-11-30
+Four decisions by Pablo after the review of 1.3.1.
+- Restore default settings also returns to Basic: the remembered level is forgotten, so the next student at a shared computer does not inherit Expert. Tooltip says so. (Shared: `levels.forget()` in qontic-levels.js, `title` option in qontic-defaults.js; the template now recommends this for every app with levels.)
+- Phones: the camera buttons sit on the canvas (bottom left) and the caption shows two lines, opening on a tap. The control panel starts 115 px higher; at 390×844 the guidance-law switch and the four Basic states are on the first screen.
+- Light theme, Volume display: the density is drawn as ink. The brightness a line of sight has in the dark theme becomes opacity and darkness, so the light picture is the negative of the dark one, with the same nodes and shells, in every palette. Contrast of the densest part against the background: 1s 7.6 (was 2.8), 3s 5.9, 2pₓ 4.7. The legend swatch shows the ink. Dark theme unchanged. Slices, Lobes and Cloud unchanged.
+- Quiz introduction says that the Simulation tab opens with the spin term (1s electrons circle), that the quiz switches to the standard law, and how to switch back.
+- Fix: the exposure gain could stay at 1 for a state if it was first asked for before the density grid was ready.
+
+## 1.3.2 · 2026-11-30
+Fixes from the ten-student review of 1.3.1. The switch, levels, quiz and numbers were sound; the texts had not been updated for the spin-term default.
+- Buttons renamed "Without spin term | With spin term" (two buttons named "Standard" stood on one panel, and "With spin" read as "the electron has spin"). The row is labelled "Guidance law · how the electrons move".
+- State descriptions are back under the default law ("Ground state. Most probable radius 1 a₀.", "Three concentric shells."), in both views. Sentences that hold only for the standard law (velocity zero, circling at 1/(r sin θ)) are shown only with that law, so 2pₓ no longer says "the velocity is zero" while the electrons move.
+- Caption names the law in every case; for a real stationary state with the spin term it adds "With the Standard law (no spin term) they would be at rest here"; the false "|ψ|² does not change" on 1s + 2p₀ is gone; "(Advanced tab: θ, φ)" appears only at Expert; "the electrons circle that axis" only for 1s.
+- Orthodox view no longer depends on the law: "n, l, m" row and plain description for the default spin state; the guidance-law readout is hidden there.
+- Phase colouring and signed (orange/blue) lobes work again with the default law: a spinor with one channel has the phase and sign of its orbital. They stay unavailable for two-channel spinors.
+- Readout "Guidance law: With spin term / Standard (no spin term)" replaces "Spin term: On / Off".
+- Levels: a spinor preset keeps its state through a level change (the spin-direction restore rebuilt it as a product state); a link with a level below what its spin direction or j-state needs opens at the level that shows it; legend, readouts and captions refresh after a level change.
+- Default law: only a link that names a state (orb or sup) without a spin parameter opens with the standard law; ?electrons=…, ?view=… or ?level=… alone keep the default.
+- The n row is right after returning from a superposition to "None (pure state)".
+- Physics § 4 rewritten for the buttons; it says the default was chosen for the picture, not as a claim about which law is right; "same predictions for every measurement". Tooltip: "Holland argued it follows from the Dirac equation".
+- Level line shortened and hidden on phones. Restore default settings: tooltip no longer says the theme is kept (it is not stored by this app).
+
+## 1.3.1 · 2026-11-30
+Visibility of the density, above all in the Orthodox view, where there are no electrons to look at (reported by Pablo: 1s was barely visible).
+- Exposure of the Volume display: the colours are multiplied by a gain, fixed for each state, so that the brightest line of sight reaches the same level in every state (1s: ×1.8; 3s: ×1.5; 2p₊₁: ×1.1; 3d_xy: ×1.0). The opacity is unchanged, so nodes and shells show as before, and a density that changes in time still brightens and dims. Dark theme only.
+- Spin colouring (cyan ρ↑, magenta ρ↓) is used only when both spin channels are populated. With the default spin up along z the density is drawn with the usual palette, so it looks the same with either guidance law and in both views; 1.3.0 showed it in flat cyan with a spin legend, also in the Orthodox view.
+
+## 1.3.0 · 2026-11-30
+The guidance law is a visible choice, and the app opens with the spin term (decided by Pablo, so that the electrons move in every state).
+- Core tab, every level, Pilot Wave view: "Guidance law: Standard | With spin". Standard is v = Im(∇ψ/ψ); With spin adds the Pauli spin term. It replaces the Spin term button of the Advanced tab.
+- Default: With spin, spin up along z (the spin-direction default changes from θ = π/2 to θ = 0). In 1s each electron circles the z axis with angular speed 1/r; with the Standard law it is at rest.
+- Levels: the law is available at Basic; Expert adds the spin direction (θ, φ), the j-states and the spinor presets. Below Expert the spin is up along z.
+- Captions name the law in use and say when the Standard law would give rest.
+- Links: a link that carries a state keeps what it says (no spin parameter = Standard law, as in older links); the plain address opens with the spin term. Share links round-trip.
+- Quiz unchanged: every pilot-wave question uses the Standard law and says so; after "Watch it" the switch shows Standard.
+- "Spin term" readout shown at every level. Physics § 4 describes the buttons and the default.
+
+## 1.2.23 · 2026-11-30
+- "Restore default settings" button at the foot of the control panel (new optional shared module, shared/qontic-defaults.js). It returns to the state of a first visit: 2p₊₁, Pilot Wave view, 12 electrons, default display and camera. The level and the theme are kept.
+
+## 1.2.22 · 2026-11-29
+Levels, from the ten-student review (approved by Pablo).
+- One line above the level switch says what each level adds.
+- The two views are shown as two buttons labelled "View" (as in N-Slits); the caption "Reading of the display", which sat above the level switch, is gone.
+- Basic states are now 1s, 2pₓ, 2p₊₁ and 1s + 2p₀: 2pₓ, the orbital drawn in chemistry, replaces 2p₀ (2p₀ is at Standard). A line under them says where the other states are.
+- Quiz: "Watch it in the simulation" raises the level when the question's state is not listed at the current level.
+- A level that comes from a link (or is raised for a link or a quiz) is for that visit only; the level chosen with the switch is the one remembered.
+- Physics text says which controls are at the Expert level.
+- Shared levels helper 2: optional rememberLinkLevel and set(level, { remember }) (defaults unchanged for other apps).
+
+## 1.2.21 · 2026-11-29
+- The n row follows the selected superposition or real orbital (with 3d_xy selected, n=2 stayed highlighted).
+
+## 1.2.20 · 2026-11-29
+Fixes from the ten-student review of the levels.
+- Touch screens keep the 400-step default trail after a level change (1.2.19 restored 800).
+- A link that names a level lower than its state needs (for example a 3s state with level=basic) opens at the level that shows the state.
+
+## 1.2.19 · 2026-11-29
+Levels of detail, as in N-Slits (shared level switch above Start; no other new control).
+- Basic (first visit): the four suggested states, the number of electrons, the Orthodox and Pilot Wave views, and the Display tab.
+- Standard: adds "More orbitals and superpositions", the Advanced tab with the trajectory settings, and the P(r) and Projections buttons.
+- Expert: adds the Pauli spin term, the three spinor presets, and the Verify, Sweep and Checks diagnostics.
+- A setting hidden by the level returns to its default (state 2p₊₁, spin term off, default trail and time step, P(r) and projections off); the user's own choice comes back when the level shows it again.
+- The level is remembered and is part of the share link. A link to a state or guidance law that a lower level hides opens at the level that shows it.
+- Physics text, quiz and physics engine unchanged.
+
 ## 1.2.18 · 2026-11-19
 - Axes on/off moved to the tool buttons at the top right (new axes icon next to the distance scale); the Axes button in the Display tab is gone.
 - Removed the Stop button and the "Controls ↓" link under the canvas: Start/Stop is in the controls panel, and the link only jumped to it on narrow screens.

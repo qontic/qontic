@@ -17,10 +17,11 @@
 //                                               // value: the default used below that level
 //   minimumLevel: () => 'basic',                // optional: lowest level the opening link needs
 //   onChange: (level) => {},                    // after defaults are applied
+//   rememberLinkLevel: true,                    // false: a level from the link is not stored
 //   keepAcrossLoads: false,                     // true for apps that also keep their settings
 //                                               // between visits; otherwise saved values last one page load
-// }) -> { level(), set(level), rank(level) }
-export function mountQonticLevels({ controls, storageKey, levels = ['basic', 'standard', 'expert'], settings = [], minimumLevel = null, onChange = () => {}, keepAcrossLoads = false }) {
+// }) -> { level(), set(level, { remember = true }), rank(level) }
+export function mountQonticLevels({ controls, storageKey, levels = ['basic', 'standard', 'expert'], settings = [], minimumLevel = null, onChange = () => {}, keepAcrossLoads = false, rememberLinkLevel = true }) {
   const rank = (l) => Math.max(0, levels.indexOf(l));
   const LEVEL_KEY = `${storageKey}-level`, SAVED_KEY = `${storageKey}-level-saved`;
   const read = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -30,12 +31,12 @@ export function mountQonticLevels({ controls, storageKey, levels = ['basic', 'st
   const same = (a, b) => (typeof a === 'number' && typeof b === 'number' ? Math.abs(a - b) < 1e-9 : JSON.stringify(a) === JSON.stringify(b));
   let current = null;
 
-  function apply(level) {
+  function apply(level, { remember = true } = {}) {
     if (!levels.includes(level)) level = levels[0];
     current = level;
     if (controls.getAttribute('level') !== level) controls.setAttribute('level', level);
     document.body.dataset.qonticLevel = level;
-    write(LEVEL_KEY, level);
+    if (remember) write(LEVEL_KEY, level);
     for (const s of settings) {
       if (rank(s.min) > rank(level)) {
         const v = s.get();
@@ -56,6 +57,10 @@ export function mountQonticLevels({ controls, storageKey, levels = ['basic', 'st
   let start = levels.includes(fromLink) ? fromLink : levels.includes(read(LEVEL_KEY)) ? read(LEVEL_KEY) : levels[0];
   // A link that uses higher-level settings opens at the level that shows them.
   if (!levels.includes(fromLink) && minimumLevel) { const need = minimumLevel(); if (rank(need) > rank(start)) start = need; }
-  apply(start);
-  return { level: () => current, set: apply, rank };
+  // rememberLinkLevel: false keeps a level that came from the link (or was raised for it) out of
+  // storage, so the next visit starts again from the level the user last chose with the switch.
+  apply(start, { remember: rememberLinkLevel || start === read(LEVEL_KEY) || (!levels.includes(fromLink) && !levels.includes(read(LEVEL_KEY)) && start === levels[0]) });
+  // forget(): drop the remembered level (used by Restore default settings before it reloads).
+  const forget = () => { try { localStorage.removeItem(LEVEL_KEY); localStorage.removeItem(SAVED_KEY); } catch (e) { /* storage unavailable */ } };
+  return { level: () => current, set: apply, rank, forget };
 }

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="../../../shared/qontic-shell.css">
   <link rel="stylesheet" href="../../../shared/qontic-app.css">
   <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=10">
-  <link rel="stylesheet" href="hydrogen-template.css?v=17">
+  <link rel="stylesheet" href="hydrogen-template.css?v=20">
 </head>
 
 <body>
@@ -24,21 +24,32 @@
     <section class="qontic-workspace" id="simulation" aria-label="Hydrogen simulation">
       <div class="qontic-sidebar hydrogen-sidebar">
       <aside class="qontic-panel qontic-control-panel" id="sidebar" aria-label="Simulation controls">
-        <div class="slabel reading-label">Reading of the display (tap or click to switch)</div>
         <qontic-controls running="true" speed="1" speed-min="0.1" speed-max="10" speed-step="0.1"
-          show-reset="true" show-autorun="false" interpretations="cpn,pw" interpretation="pw" active-tab="core"></qontic-controls>
+          show-reset="true" show-autorun="false" interpretations="cpn,pw" interpretation="pw" active-tab="core"
+          levels="basic:Basic,standard:Standard,expert:Expert" level="basic"
+          level-titles="basic:Basic: four states and the guidance law.;standard:Standard adds all orbitals and superpositions, trajectory settings and P(r).;expert:Expert adds the spin direction, spinor states and numerical checks." tab-levels="advanced:standard" interpretation-style="segmented"></qontic-controls>
         <div class="qontic-control-body">
           <div data-control-pane="core">
+      <div id="lawRow" class="law-row">
+        <div class="slabel">Guidance law · how the electrons move</div>
+        <div class="qontic-app-toggle-group" role="group" aria-label="Pilot-wave guidance law">
+          <button type="button" class="qontic-app-toggle" id="lawStandard" aria-pressed="false" onclick="setGuidanceLaw('standard')"
+            title="The standard guidance law, v = Im(∇ψ/ψ): the one in most texts. Electrons are at rest wherever ψ is real, as in 1s.">Without spin term</button>
+          <button type="button" class="qontic-app-toggle" id="lawSpin" aria-pressed="false" onclick="setGuidanceLaw('spin')"
+            title="Adds the Pauli spin term to the guidance law (Holland argued it follows from the Dirac equation). Same |ψ|² and same predictions; different paths: in 1s the electrons circle the spin axis instead of resting. See Physics § 4.">With spin term</button>
+        </div>
+      </div>
       <section class="quick-start" aria-label="Suggested states">
         <div class="slabel">Explore a state</div>
         <div class="quick-orbitals">
           <button type="button" class="qontic-app-toggle" data-orbital-index="0">1s</button>
-          <button type="button" class="qontic-app-toggle" data-orbital-index="2">2p₀</button>
+          <button type="button" class="qontic-app-toggle" data-super="px" title="The 2p orbital drawn in chemistry, with lobes along x">2pₓ</button>
           <button type="button" class="qontic-app-toggle active" data-orbital-index="3" aria-pressed="true">2p₊₁</button>
           <button type="button" class="qontic-app-toggle" id="beatPreset">1s + 2p₀</button>
         </div>
       </section>
-      <details class="options-group">
+      <p class="hydrogen-prompt" data-level-max="basic">More states: Standard level.</p>
+      <details class="options-group" data-level-min="standard">
         <summary>More orbitals and superpositions</summary>
       <div>
         <div class="slabel">Orbital |n, l, m⟩</div>
@@ -64,7 +75,7 @@
             <option value="dx2y2">3d_x²−y²</option>
             <option value="dz2">3d_z² [= 3d₀]</option>
           </optgroup>
-          <optgroup label="With the Pauli spin term (pilot-wave)">
+          <optgroup id="spinPresetGroup" label="With the Pauli spin term (pilot-wave)">
             <option value="spin_ss">1s↑ + 2s↓ [stationary density]</option>
             <option value="spin_sp">1s↑ + 2p₀↓ [stationary density]</option>
             <option value="spin_circ">2p₊₁↑ + 3d₊₁↓ [stationary density]</option>
@@ -75,19 +86,18 @@
       <!-- Pauli–Bohm Spin Section -->
       <div id="atomsRow">
         <div class="slabel">Simulation</div>
-        <div class="crow"><label for="sNP" title="Number of electrons drawn. Starting positions are drawn from |ψ|².">Electrons</label>
-          <input type=range id="sNP" min=1 max=50 value=12 step=1>
-          <span class="crow-val" id="vNP">12</span>
+        <div class="crow"><label for="sNP" title="Number of electrons drawn. Each belongs to its own hydrogen atom, prepared in the same state; the atoms are drawn on top of one another and do not interact. A real hydrogen atom has one electron. Starting positions are drawn from |ψ|².">Electrons</label>
+          <input type=range id="sNP" min=1 max=50 value=2 step=1>
+          <span class="crow-val" id="vNP">2</span>
         </div>
-        <p class="hydrogen-prompt">Each electron belongs to its own hydrogen atom, all prepared in the same state and drawn on top of one another. They do not interact. A real hydrogen atom has one electron; the dots are many separate atoms.</p>
       </div>
           </div>
           <div data-control-pane="advanced" hidden>
       <div class="display-settings">
-      <div id="spinSection">
+      <div id="spinSection" data-level-min="expert">
         <div class="slabel spin-slabel">
-          <span>Pilot-wave guidance law</span>
-          <button class="qontic-app-toggle" id="spinToggleBtn" aria-pressed="false" onclick="toggleSpin()"
+          <span>Spin state for the spin term</span>
+          <button class="qontic-app-toggle" id="spinToggleBtn" hidden aria-pressed="false" onclick="toggleSpin()"
             title="Add the Pauli spin term to the guidance law. It changes the trajectories, not |ψ|². See Physics § 4.">Spin term</button>
         </div>
         <div id="spinSubSection" style="display:none">
@@ -102,9 +112,9 @@
           <div id="spinProductRow" class="crow" style="display:none">
             <label for="sSpinTheta"
               title="Polar angle θ of the spin direction vector |n̂⟩. θ = π/2 puts the spin in the xy plane, which breaks the symmetry about z.">θ</label>
-            <input type="range" id="sSpinTheta" min="0" max="314" value="157" step="1"
+            <input type="range" id="sSpinTheta" min="0" max="314" value="0" step="1"
               oninput="spinTheta=this.value/100;document.getElementById('vSpinTheta').textContent=(this.value/100).toFixed(2)+'rad';buildSpinComps&&buildSpinComps();volumeDirty=true;lobeTexDirty=true;updateCaption();">
-            <span class="crow-val" id="vSpinTheta">1.57rad</span>
+            <span class="crow-val" id="vSpinTheta">0.00rad</span>
           </div>
           <div id="spinProductRow2" class="crow" style="display:none">
             <label for="sSpinPhi" title="Azimuthal angle φ of the spin direction vector.">φ</label>
@@ -194,9 +204,9 @@
           <span class="crow-val" id="vPS">3</span>
         </div>
         <div style="display:flex;gap:5px;margin-top:4px">
-          <button class="qontic-app-toggle" id="insetBtn" aria-pressed="false" onclick="toggleInset()"
+          <button class="qontic-app-toggle" id="insetBtn" data-level-min="standard" aria-pressed="false" onclick="toggleInset()"
             title="Radial probability P(r) = r²|R_nl|²" style="flex:1">P(r)</button>
-          <button class="qontic-app-toggle" id="projBtn" aria-pressed="false" onclick="toggleProjections()"
+          <button class="qontic-app-toggle" id="projBtn" data-level-min="standard" aria-pressed="false" onclick="toggleProjections()"
             title="Density integrated along each axis: XZ, XY and YZ panels" style="flex:1">Projections</button>
         </div>
       </div>
@@ -208,7 +218,7 @@
         <section class="qontic-panel hydrogen-diagnostics" aria-labelledby="diagnostics-title">
           <div class="diagnostics-heading">
             <h2 id="diagnostics-title">State and diagnostics</h2>
-            <div class="qontic-app-toggle-group diagnostics-actions">
+            <div class="qontic-app-toggle-group diagnostics-actions" data-level-min="expert">
             <button class="qontic-app-toggle" id="verifyBtn" onclick="runAnalyticalChecks()"
               title="Run analytical spot-checks of the velocity field against known exact formulas">Verify</button>
             <button class="qontic-app-toggle" id="sweepBtn" onclick="runSweep()"
@@ -220,9 +230,9 @@
         <div class="stat-grid" id="stGrid">
           <div class="stat"><span class="stat-label" id="stELabel">Energy</span><span class="stat-val" id="stE">—</span></div>
           <div class="stat"><span class="stat-label" id="stNLMLabel">n, l, m</span><span class="stat-val" id="stNLM">—</span></div>
-          <div class="stat"><span class="stat-label">Spin term</span><span class="stat-val" id="stSpin">Off</span></div>
-          <div class="stat"><span class="stat-label" title="Exact mean distance from the proton, (3n² − l(l+1))/2 Bohr radii for an eigenstate">⟨r⟩ (mean radius)</span><span class="stat-val" id="stRmean">—</span></div>
-          <div class="stat"><span class="stat-label">Sim time (attoseconds)</span><span class="stat-val" id="stT">—</span></div>
+          <div class="stat stat-law"><span class="stat-label">Guidance law</span><span class="stat-val" id="stSpin">Off</span></div>
+          <div class="stat"><span class="stat-label" title="Mean distance from the proton; exact value (3n² − l(l+1))/2 Bohr radii for an eigenstate">Mean radius ⟨r⟩</span><span class="stat-val" id="stRmean">—</span></div>
+          <div class="stat"><span class="stat-label" title="Simulation time in attoseconds">Time (as)</span><span class="stat-val" id="stT">—</span></div>
           <div id="expertRows" style="display:contents">
             <div class="stat expert-stat"><span class="stat-label" title="⟨r⟩ summed over the rendering voxel grid; flagged when it differs from the exact value by more than 2%">⟨r⟩ voxel grid</span><span class="stat-val"
                 id="stRc">—</span></div>
@@ -266,6 +276,7 @@
             <button type="button" class="qontic-app-toggle" id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button>
             <button type="button" class="qontic-app-toggle" id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
             <button type="button" class="qontic-app-toggle" id="reset-camera">Reset camera</button>
+            <button type="button" class="qontic-app-toggle" id="new-electrons" title="Draw new starting positions for the electrons from |ψ|². The clock keeps running.">New electrons</button>
             <select id="camera-plane" aria-label="Projection view" hidden>
               <option value="">View plane</option>
               <option value="xz">XZ (side)</option>
@@ -284,7 +295,7 @@
             <h2>1 &mdash; What you are looking at</h2>
             <p>The density displays (Volume, Slices, Lobes, Cloud) show |ψ|&sup2; for the chosen hydrogen state.</p>
             <p>The moving dots and their trails show <em>pilot-wave (de Broglie&ndash;Bohm) theory</em>. Each dot is the electron of a separate hydrogen atom prepared in the same state. Its starting position is drawn at random from |ψ|&sup2;, and it then moves with the guidance velocity of section 3.</p>
-            <p>The density |ψ|&sup2; is the same in every formulation of quantum mechanics: it gives the probability of finding the electron in a region if its position is measured. The button next to Reset switches between two readings of the display. <b>Orthodox</b> shows only |ψ|&sup2;: in the standard (Dirac&ndash;von Neumann) reading an electron has a definite position only when its position is measured, so there are no dots or trails, and the Cloud view shows possible outcomes of position measurements on many atoms. The probability current j = (ħ/m<sub>e</sub>) Im(ψ*&nabla;ψ) is also standard quantum mechanics (it circulates about z when m &ne; 0); reading j/|ψ|&sup2; as the velocity of an electron that always has a position is the pilot-wave step. <b>Pilot Wave</b> adds the electrons and their trajectories. No measurement takes place in this app, so the two readings agree on everything it shows. Many-worlds and spontaneous-collapse (GRW) theories are not offered separately: an isolated atom does not branch, and a GRW collapse of a single atom happens about once in 3&times;10<sup>8</sup> years (rate 10<sup>&minus;16</sup> s<sup>&minus;1</sup>, reference 10), so both would draw the same picture as Orthodox. They read it differently: in many-worlds |ψ|&sup2; gives the weights of the branches in a later measurement; in the mass-density version of GRW it is how the electron's matter is spread. Switching does not reset the clock.</p>
+            <p>The density |ψ|&sup2; is the same in every formulation of quantum mechanics: it gives the probability of finding the electron in a region if its position is measured. The View buttons in the controls switch between two readings of the display. <b>Orthodox</b> shows only |ψ|&sup2;: in the standard (Dirac&ndash;von Neumann) reading an electron has a definite position only when its position is measured, so there are no dots or trails, and the Cloud view shows possible outcomes of position measurements on many atoms. The probability current j = (ħ/m<sub>e</sub>) Im(ψ*&nabla;ψ) is also standard quantum mechanics (it circulates about z when m &ne; 0); reading j/|ψ|&sup2; as the velocity of an electron that always has a position is the pilot-wave step. <b>Pilot Wave</b> adds the electrons and their trajectories. No measurement takes place in this app, so the two readings agree on everything it shows. Many-worlds and spontaneous-collapse (GRW) theories are not offered separately: an isolated atom does not branch, and a GRW collapse of a single atom happens about once in 3&times;10<sup>8</sup> years (rate 10<sup>&minus;16</sup> s<sup>&minus;1</sup>, reference 10), so both would draw the same picture as Orthodox. They read it differently: in many-worlds |ψ|&sup2; gives the weights of the branches in a later measurement; in the mass-density version of GRW it is how the electron's matter is spread. Switching does not reset the clock.</p>
             <p>Units are atomic units (a&#x2080; = ħ = m<sub>e</sub> = e = 1): lengths in Bohr radii, a&#x2080; = 52.9&nbsp;pm; one atomic unit of time is 24.2 attoseconds (as). The clock shows attoseconds; 1 fs = 1000 as.</p>
           </section>
 
@@ -314,23 +325,23 @@
           </section>
 
           <section class="tp-sec">
-            <h2>4 &mdash; The optional spin term</h2>
-            <p>For a spin-&frac12; electron the wave function is a two-component spinor Ψ = (ψ<sub>&uarr;</sub>, ψ<sub>&darr;</sub>)<sup>T</sup> with density ρ = |ψ<sub>&uarr;</sub>|&sup2; + |ψ<sub>&darr;</sub>|&sup2;. The continuity equation fixes the probability current only up to a divergence-free term, so a pilot-wave theory has to choose its guidance law. The <b>Spin term</b> button (Advanced) switches between two choices. On an orbital it adds a spin direction together with the spin term. On a spin preset (1s↑ + 2s↓ …) or a j-state it changes only the guidance law and keeps the state, so you can watch the same spinor under both laws:</p>
-            <div class="tp-eq"><b>v</b> = Im(Ψ<sup>&dagger;</sup>&nabla;Ψ) / ρ &nbsp;&nbsp;(convective; spin off)</div>
+            <h2>4 &mdash; The spin term</h2>
+            <p>For a spin-&frac12; electron the wave function is a two-component spinor Ψ = (ψ<sub>&uarr;</sub>, ψ<sub>&darr;</sub>)<sup>T</sup> with density ρ = |ψ<sub>&uarr;</sub>|&sup2; + |ψ<sub>&darr;</sub>|&sup2;. The continuity equation fixes the probability current only up to a divergence-free term, so a pilot-wave theory has to choose its guidance law. The <b>Guidance law</b> buttons (Core tab) switch between two choices: <b>Without spin term</b> (the standard law of section 3) and <b>With spin term</b>. The app opens with the spin term and the spin up along z. That default was chosen for the picture, so that the electrons move in every state; it is not a claim that this law is the right one. With the standard law the electrons are at rest wherever ψ is real. The spin direction and the j-states are in the Advanced tab at the Expert level, shown while the spin term is on. On an orbital the buttons add or remove a spin state together with the spin term. On a spin preset (1s↑ + 2s↓ …) or a j-state they change only the guidance law and keep the state, so you can watch the same spinor under both laws:</p>
+            <div class="tp-eq"><b>v</b> = Im(Ψ<sup>&dagger;</sup>&nabla;Ψ) / ρ &nbsp;&nbsp;(standard law, without the spin term)</div>
             <div class="tp-eq"><b>v</b> = Im(Ψ<sup>&dagger;</sup>&nabla;Ψ) / ρ &nbsp;+&nbsp; (&nabla;&times;<b>S</b>) / (2ρ) &nbsp;&nbsp;(with the spin term)</div>
             <p>where <b>S</b> = Ψ<sup>&dagger;</sup><b>σ</b>Ψ is the spin density and <b>σ</b> the Pauli matrices. Holland argued that the second law is the one fixed by the nonrelativistic limit of the Dirac current; Colijn and Vrscay computed hydrogen trajectories with it (references 4&ndash;7).</p>
-            <p class="tp-highlight">The added current ½&nabla;&times;<b>S</b> = ρ·(&nabla;&times;<b>S</b>)/(2ρ) has zero divergence (the added velocity itself does not), so both laws move |ψ|&sup2; in exactly the same way and predict the same position statistics. They give different trajectories. With the spin term, a 2p<sub>0</sub> or 1s electron moves even though |ψ|&sup2; is stationary. Whether the 1s electron is at rest therefore depends on which guidance law pilot-wave theory adopts; no position measurement distinguishes the two.</p>
+            <p class="tp-highlight">The added current ½&nabla;&times;<b>S</b> = ρ·(&nabla;&times;<b>S</b>)/(2ρ) has zero divergence (the added velocity itself does not), so both laws move |ψ|&sup2; in exactly the same way and give the same predictions for every measurement. They give different trajectories. With the spin term, a 2p<sub>0</sub> or 1s electron moves even though |ψ|&sup2; is stationary. Whether the 1s electron is at rest therefore depends on which guidance law pilot-wave theory adopts; no position measurement distinguishes the two.</p>
             <h3>1s with a fixed spin direction</h3>
             <p>For 1s &otimes; |<b>n&#x0302;</b>&rang;, <b>S</b> = ρ <b>n&#x0302;</b>, so &nabla;&times;<b>S</b> = &nabla;ρ &times; <b>n&#x0302;</b> with &nabla;ρ = &minus;2ρ <b>r&#x0302;</b>:</p>
             <div class="tp-eq"><b>v</b> = <b>n&#x0302;</b> &times; <b>r&#x0302;</b> &nbsp;&nbsp; |<b>v</b>| = sin &ang;(<b>r&#x0302;</b>, <b>n&#x0302;</b>)</div>
-            <p>The electron circles the spin axis with angular speed 1/r (ħ/(m<sub>e</sub>a&#x2080;r) in SI units), as found by Colijn and Vrscay. The Verify button (State and diagnostics) compares the app's velocity field with this formula.</p>
+            <p>The electron circles the spin axis with angular speed 1/r (ħ/(m<sub>e</sub>a&#x2080;r) in SI units), as found by Colijn and Vrscay. The Verify button (State and diagnostics, Expert level) compares the app's velocity field with this formula.</p>
           </section>
 
           <section class="tp-sec">
             <h2>5 &mdash; Spin states in this app</h2>
             <h3>Product mode</h3>
             <p>Ψ = ψ<sub>n,l,m</sub>(<b>r</b>) &otimes; |<b>n&#x0302;</b>&rang;, with |<b>n&#x0302;</b>&rang; = cos(θ/2)|&uarr;&rang; + e<sup>iφ</sup>sin(θ/2)|&darr;&rang;. The θ and φ sliders set the spin direction. Orbital and spin are not entangled.</p>
-            <h3>j-state mode</h3>
+            <h3>j-state mode (Expert level)</h3>
             <p>With spin&ndash;orbit coupling the eigenstates are labelled by total angular momentum j = l &plusmn; &frac12; and its projection m<sub>j</sub>. They are built with Clebsch&ndash;Gordan coefficients, for example</p>
             <div class="tp-eq">|j=3/2, m<sub>j</sub>=+1/2&rang; = &radic;(2/3)|m=0&rang;|&uarr;&rang; + &radic;(1/3)|m=+1&rang;|&darr;&rang;</div>
             <p>The list offers every (j, m<sub>j</sub>) for the selected (n, l). The app keeps the nonrelativistic Coulomb energies and does not compute fine-structure splittings. For l = 0 the j-states are pure |&uarr;&rang; or |&darr;&rang;, the same as product mode with θ = 0 or π.</p>
@@ -345,7 +356,7 @@
               <li>Eigenstates use the exact rotation about z. Superpositions and the spin term use fourth-order Runge&ndash;Kutta with finite-difference gradients (h = 0.07 a&#x2080;). Speeds above 25 a.u., which occur only very near nodes of ψ, are capped.</li>
               <li>Cloud samples are exact draws from |ψ|&sup2;. When the density changes in time the cloud is redrawn each frame, so its dots are not trajectories. With the spin term the cloud's dots follow trajectories (step 0.12 a.u.), and their number is limited to 500.</li>
               <li>Lobes are drawn where |ψ|&sup2; equals a set fraction of its peak (Display: Lobe level), not as the surface that encloses 90% of the probability often drawn in chemistry books, so their size depends on that setting.</li>
-              <li>The Checks panel compares ⟨r⟩ summed over the rendering grid with the exact value ⟨r⟩ = (3n&sup2; − l(l+1))/2 for an eigenstate. In 1s + 2s, ⟨r⟩ oscillates in time (the 1s&ndash;2s cross term is nonzero); in 1s + 2p<sub>0</sub> it does not.</li>
+              <li>The Checks panel (Expert level) compares ⟨r⟩ summed over the rendering grid with the exact value ⟨r⟩ = (3n&sup2; − l(l+1))/2 for an eigenstate. In 1s + 2s, ⟨r⟩ oscillates in time (the 1s&ndash;2s cross term is nonzero); in 1s + 2p<sub>0</sub> it does not.</li>
             </ul>
           </section>
 
@@ -376,7 +387,7 @@
     </div>
     <pre id="diagnostic-results-text" tabindex="0" aria-label="Diagnostic output" aria-live="polite"></pre>
   </dialog>
-  <script src="hydrogen-3d.js?v=27"></script>
-  <script type="module" src="hydrogen-template.js?v=24"></script>
+  <script src="hydrogen-3d.js?v=37"></script>
+  <script type="module" src="hydrogen-template.js?v=37"></script>
 </body>
 </html>

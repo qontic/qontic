@@ -40,7 +40,7 @@ const installLevelStyle = order => {
 };
 
 class QonticControls extends HTMLElement {
-  static observedAttributes = ["interpretation", "interpretations", "running", "auto-run", "speed", "active-tab", "accent", "theme", "show-interpretation", "show-autorun", "show-reset", "show-rerun", "show-speed", "speed-min", "speed-max", "speed-step", "disabled", "show-tabs", "show-appearance", "show-advanced", "show-expert", "extra-tabs", "show-engine", "levels", "level", "tab-levels", "interpretation-style"];
+  static observedAttributes = ["interpretation", "interpretations", "running", "auto-run", "speed", "active-tab", "accent", "theme", "show-interpretation", "show-autorun", "show-reset", "show-rerun", "show-speed", "speed-min", "speed-max", "speed-step", "disabled", "show-tabs", "show-appearance", "show-advanced", "show-expert", "extra-tabs", "show-engine", "levels", "level", "level-titles", "tab-levels", "interpretation-style"];
 
   constructor() {
     super();
@@ -223,7 +223,10 @@ class QonticControls extends HTMLElement {
     let level = null, rank = () => Infinity;
     if (levels.length) {
       level = levels.some(([id]) => id === this.getAttribute("level")) ? this.getAttribute("level") : levels[0][0];
-      const html = levels.map(([id, label]) => `<button type="button" role="radio" data-level="${id}">${label}</button>`).join("");
+      // level-titles="basic:What Basic shows;standard:What Standard adds" gives each button a tooltip.
+      const tips = Object.fromEntries((this.getAttribute("level-titles") || "").split(";").map(t => { const i = t.indexOf(":"); return i < 0 ? ["", ""] : [t.slice(0, i).trim(), t.slice(i + 1).trim()]; }));
+      const esc = text => text.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      const html = levels.map(([id, label]) => `<button type="button" role="radio" data-level="${id}"${tips[id] ? ` title="${esc(tips[id])}"` : ""}>${label}</button>`).join("");
       if (levelBox.dataset.html !== html) { levelBox.innerHTML = `<span>Level</span>${html}`; levelBox.dataset.html = html; }
       levelBox.querySelectorAll("[data-level]").forEach(b => { const on = b.dataset.level === level; b.classList.toggle("active", on); b.setAttribute("aria-checked", String(on)); b.tabIndex = on ? 0 : -1; });
       const order = levels.map(([id]) => id);
