@@ -3,8 +3,9 @@ import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountCoordinateTools, mountDistanceScale } from '../../../../shared/qontic-overlays.js?v=6';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { mountQonticLevels } from '../../../../shared/qontic-levels.js?v=1';
-import { APP_RELEASE } from './release.js?v=0.13.1';
+import { mountQonticLevels } from '../../../../shared/qontic-levels.js?v=3';
+import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
+import { APP_RELEASE } from './release.js?v=0.13.3';
 import * as M from './weak-model.js?v=0.13.1';
 import { mountWeakQuiz } from './quiz.js?v=0.13.1';
 import { maximumCoreSafeSeparation, sourceTransverse } from '../../double-slit-analytical/js/source-packet-model.js?cache=20261101';
@@ -590,13 +591,13 @@ split.addEventListener('keydown', (e) => {
   e.preventDefault(); savePanels();
 });
 $('#resetPanels').addEventListener('click', () => { setColWidth(defaultColWidth()); savePanels(); });
-// Reset all settings: clear everything this app keeps in the browser (level,
-// plots, legends, scale bar, grid...) and reload without the share-link settings,
-// so the page is what a first-time visitor sees.
-$('#resetAll').addEventListener('click', () => {
-  stop();
-  try { Object.keys(localStorage).filter((k) => k.startsWith('qontic-weak-velocity')).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* storage unavailable */ }
-  location.replace(location.pathname);
+// Restore default settings (shared button at the foot of the control panel): clear everything
+// this app keeps in the browser (level, plots, legends, scale bar, grid...) and reload at the
+// plain address, so the page is what a first-time visitor sees, Basic level included.
+mountQonticDefaults({
+  host: document.querySelector('.controls'),
+  clear: () => { stop(); try { Object.keys(localStorage).filter((k) => k.startsWith('qontic-weak-velocity')).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* storage unavailable */ } },
+  title: 'Back to what a first-time visitor sees: Basic level, stage 1, every setting and display option at its default.',
 });
 new ResizeObserver(() => { if (colWidth !== null) setColWidth(colWidth); }).observe(host);
 const plotBox = (W, H) => ({ x: 58, y: 8, w: Math.max(40, W - 72), h: Math.max(40, H - 54) });
@@ -1746,6 +1747,7 @@ function linkLevel() {
 }
 const levelsApi = mountQonticLevels({
   controls: controlsEl, storageKey: 'qontic-weak-velocity', settings: levelSettings, minimumLevel: linkLevel,
+  rememberLinkLevel: false,   // a level that came with a link is for that visit only
   onChange: (level) => {
     syncSteps();
     showNext();

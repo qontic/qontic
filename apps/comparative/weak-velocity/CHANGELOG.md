@@ -1,5 +1,12 @@
 # Weak Velocity in the Double Slit — changelog
 
+## 0.13.3 — 2026-12-02
+Brought up to the App Standard after the audit of 2 December. No change to the model or the numbers.
+- "Restore default settings" is the shared button at the foot of the control panel (was the app's own "Reset all settings" in the Display tab). Same effect: everything the app keeps in the browser is cleared and the page reloads at Basic, stage 1.
+- Each level button says in a tooltip what it shows.
+- A level that comes with a link is for that visit only; the next plain visit opens at the level the reader chose last (or Basic).
+- Rationale: "pilot-wave trajectories" instead of "Bohmian trajectories" in the prose. The three reference titles that contain "Bohmian" are unchanged.
+
 ## 0.13.2 — 2026-11-29
 - Header no longer 4 px wider than the window (8 px between 560 and 760 px): its edge now matches the app's page padding (14 px, 10 px on narrow screens) instead of the template's 18 px. Layout only.
 

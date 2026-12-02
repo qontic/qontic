@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.8">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
 <link rel="stylesheet" href="../../../shared/qontic-quiz.css?v=13">
-<link rel="stylesheet" href="css/wv.css?v=0.13.2">
+<link rel="stylesheet" href="css/wv.css?v=0.13.3">
 </head>
 <body class="wv-app">
 <main class="shell">
@@ -24,7 +24,7 @@
 <section class="lab qontic-workspace" data-panel="sim">
   <aside class="controls qontic-sidebar qontic-panel qontic-control-panel">
     <section class="always-controls" aria-label="Simulation controls">
-      <qontic-controls levels="basic:Basic,standard:Standard,expert:Expert" level="basic" tab-levels="advanced:standard" show-interpretation="false" running="false" auto-run="false" show-autorun="false" show-reset="true" speed="1" speed-min="0.25" speed-max="4" speed-step="0.25" active-tab="core" show-advanced="true"></qontic-controls>
+      <qontic-controls levels="basic:Basic,standard:Standard,expert:Expert" level="basic" tab-levels="advanced:standard" level-titles="basic:Basic: the three stages and the pointer spread.;standard:Standard adds the planes, the number of runs, the geometry and the display modes.;expert:Expert adds the map settings and the y_f − Y view." show-interpretation="false" running="false" auto-run="false" show-autorun="false" show-reset="true" speed="1" speed-min="0.25" speed-max="4" speed-step="0.25" active-tab="core" show-advanced="true"></qontic-controls>
     </section>
     <div class="control-tab-body qontic-control-body">
       <div class="control-pane" data-control-pane="core">
@@ -109,7 +109,6 @@
         <div class="toggle-row"><span>Velocity plot</span><button class="toggle" type="button" data-panel-toggle="vel" aria-pressed="true" aria-label="Show the floating velocity plot"></button></div>
         <button type="button" class="qontic-app-toggle qontic-app-toggle--wide" id="resetPanels">Reset plot width</button>
         <div class="toggle-row" data-level-min="standard"><span>Runs in the data plot</span><button class="toggle" type="button" data-toggle="scatter" aria-pressed="true" aria-label="Show individual runs in the data plot"></button></div>
-        <button type="button" class="qontic-app-toggle qontic-app-toggle--wide" id="resetAll" title="Back to what a first-time visitor sees: Basic level, stage 1, every setting and display option at its default, the plots and legends as on a first visit. Removes the settings in the address (share link).">Reset all settings</button>
       </div>
     </div>
     <section class="results-panel qontic-panel" data-results-panel aria-label="Results">
@@ -308,12 +307,12 @@
   <p>In the ideal weak limit, the protocol returns j/|ψ|² for all empirically equivalent guidance laws. Pilot-wave variants that add to the velocity a term which does not change |ψ|² predict the same data, so the experiment cannot single out the standard guidance law. Wiseman himself argues that this operational, &ldquo;naively observable&rdquo; velocity is the most natural way to define the velocity field, and that if particles move deterministically it gives the standard guidance law; that is the sense of his paper's title.<sup><a href="#ref-1">1</a></sup> Dürr, Goldstein and Zanghì argue that within standard pilot-wave theory it is still a genuine measurement of the particle's velocity, and that it would not measure the velocity of such a variant.<sup><a href="#ref-4">4</a></sup></p>
 
   <h2>What the lines do not settle</h2>
-  <p>Agreement between the measured lines and the flow lines of j/|ψ|² is predicted by all three views, so it does not decide between them. Nor does it say that the lines are where particles go in every arrangement: with which-way markers, Bohmian trajectories can disagree with what the marker records, the “surrealistic trajectories” of Englert et al.<sup><a href="#ref-6">6</a></sup> Mahler et al. reconstructed such trajectories with weak measurements and traced the disagreement to the nonlocality of the guidance law.<sup><a href="#ref-7">7</a></sup> Other readings of the same data do not involve trajectories at all. For light, Bliokh et al. read weak momentum measurements as measurements of the energy flow (Poynting vector) of classical optics.<sup><a href="#ref-8">8</a></sup> Vaidman uses weak traces, within standard quantum mechanics with pre- and post-selection, to say where a particle has been, without joining them into paths.<sup><a href="#ref-9">9</a></sup></p>
+  <p>Agreement between the measured lines and the flow lines of j/|ψ|² is predicted by all three views, so it does not decide between them. Nor does it say that the lines are where particles go in every arrangement: with which-way markers, pilot-wave trajectories can disagree with what the marker records, the “surrealistic trajectories” of Englert et al.<sup><a href="#ref-6">6</a></sup> Mahler et al. reconstructed such trajectories with weak measurements and traced the disagreement to the nonlocality of the guidance law.<sup><a href="#ref-7">7</a></sup> Other readings of the same data do not involve trajectories at all. For light, Bliokh et al. read weak momentum measurements as measurements of the energy flow (Poynting vector) of classical optics.<sup><a href="#ref-8">8</a></sup> Vaidman uses weak traces, within standard quantum mechanics with pre- and post-selection, to say where a particle has been, without joining them into paths.<sup><a href="#ref-9">9</a></sup></p>
 
   <h2>Why it belongs here</h2>
   <p>The double-slit app draws the flow lines of j/|ψ|² from the theory. This app shows that the same field can be reconstructed from data that could be taken in a laboratory. Whether the lines are paths is what the three views dispute. It also shows the price: a weak pointer, post-selection and many runs per pair of planes, with only a fraction contributing to each arrow. The idea and the first version of these pictures are Anssi Kuha's.</p>
 </section>
 </main>
-<script type="module" src="js/app.js?v=0.13.1"></script>
+<script type="module" src="js/app.js?v=0.13.3"></script>
 </body>
 </html>
