@@ -25,7 +25,7 @@ def slugify(value):
 
 
 def is_gpu_item(item):
-    if item.get("gpu") is True:
+    if item.get("gpu") is True or item.get("requires"):
         return True
     fields = [item.get("title", ""), item.get("description", "")]
     tags = item.get("tags", [])
@@ -64,6 +64,7 @@ def load_resources(warnings, errors):
             item["url"] = url
             item["path"] = str(folder).replace("\\", "/")
             item["gpu"] = is_gpu_item(item)
+            item["badges"] = resource_badges(item)
             resources.append(item)
     order = {"comparative": 0, "pilot-wave": 1, "foundations": 2}
     resources.sort(key=lambda item: (item.get("type", ""), order.get(item.get("category", ""), 99), item.get("title", "")))
@@ -167,9 +168,15 @@ def validate_references(resources, modules, collections, errors):
         for module_id in resource_module_ids(item):
             if module_id and module_id not in module_ids:
                 errors.append(f"Resource '{item['id']}' references unknown module '{module_id}'")
+        # companionOf: a guided notebook listed under its app as one entry on the home page.
+        if item.get("companionOf") and item["companionOf"] not in resource_ids:
+            errors.append(f"Resource '{item['id']}' is companionOf unknown resource '{item['companionOf']}'")
     for module in modules:
         attached = {resource["id"] for resource in resources if module["id"] in resource_module_ids(resource)}
         for resource_id in [*module.get("recommendedResources", []), *module.get("resourceNotes", {})]:
+            if resource_id not in resource_ids:
+                # A draft that exists on the dev site only: the public site has no such resource, so skip it.
+                continue
             if resource_id not in attached:
                 errors.append(f"Module '{module['id']}' recommends or describes unattached resource '{resource_id}'")
         for related_id in module.get("relatedModules", []):
@@ -214,16 +221,40 @@ def resource_type_label(resource):
     return labels.get(resource.get("type"), str(resource.get("type", "Resource")).replace("-", " ").title())
 
 
+VIEW_LABELS = {
+    "orthodox": "Orthodox",
+    "pilot-wave": "Pilot Wave",
+    "many-worlds": "Many Worlds",
+    "spontaneous-collapse": "Spontaneous Collapse",
+}
+
+
+def resource_badges(resource):
+    """Badges shown with every resource: type, views covered, level, browser requirement."""
+    badges = [resource_type_label(resource)]
+    views = [VIEW_LABELS.get(view, str(view).replace("-", " ").title()) for view in resource.get("interpretations") or []]
+    if len(views) == 1:
+        badges.append(f"{views[0]} only")
+    elif views:
+        badges.append(" · ".join(views))
+    if resource.get("level"):
+        badges.append(str(resource["level"]).capitalize())
+    if resource.get("requires"):
+        badges.append(f"Requires {resource['requires']}")
+    return badges
+
+
+def is_published(resource):
+    return str(resource.get("status", "published")).lower() == "published"
+
+
 def render_resource_list(resources, notes=None):
     notes = notes or {}
     if not resources:
         return '<p class="empty">Resources for this module are being prepared.</p>'
     groups = []
     for resource in resources:
-        tags = [resource_type_label(resource)]
-        if resource.get("category"):
-            tags.append(str(resource["category"]).replace("-", " ").title())
-        tag_html = "".join(f'<span class="tag">{html.escape(tag)}</span>' for tag in tags)
+        tag_html = "".join(f'<span class="tag">{html.escape(tag)}</span>' for tag in resource_badges(resource))
         status = str(resource.get("status", "published")).lower()
         if status != "published":
             tag_html += f'<span class="tag status {html.escape(status, quote=True)}">{html.escape(status.title())}</span>'
@@ -276,7 +307,14 @@ def generate_module_pages(resources, modules):
         if related_links:
             related_html = '<section class="related"><h2>Related modules</h2><p>' + " · ".join(related_links) + '</p></section>'
         topic_html = "".join(f'<span class="topic">{html.escape(str(topic).replace("-", " ").title())}</span>' for topic in module.get("topics", []))
-        resource_html = render_resource_list(ordered_module_resources(by_module[module["id"]], module), module.get("resourceNotes")) + render_external_resource_list(module.get("externalResources", []))
+        ordered = ordered_module_resources(by_module[module["id"]], module)
+        published = [resource for resource in ordered if is_published(resource)]
+        in_development = [resource for resource in ordered if not is_published(resource)]
+        external = module.get("externalResources", [])
+        resource_html = (render_resource_list(published, module.get("resourceNotes")) if published or not external else "") + render_external_resource_list(external)
+        development_html = ""
+        if in_development:
+            development_html = '<section class="development"><h2>In development</h2><p class="section-note">Not released: these may change or contain errors.</p><div class="resource-list">' + render_resource_list(in_development, module.get("resourceNotes")) + '</div></section>'
         page = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -308,7 +346,7 @@ def generate_module_pages(resources, modules):
     .resource-row p {{ margin:0 0 .5rem; color:#44515f; font-size:.92rem; }} .tags {{ display:flex; gap:.3rem; flex-wrap:wrap; }}
     .resource-row .resource-guidance {{ color:#164e76; font-weight:600; font-size:.86rem; }}
     .open {{ color:white; background:var(--blue2); padding:.45rem .7rem; border-radius:5px; text-decoration:none; font-weight:700; white-space:nowrap; }}
-    .empty {{ color:var(--muted); font-style:italic; padding:1rem; }} .related {{ margin-top:2rem; }} .related a {{ color:var(--blue2); }}
+    .empty {{ color:var(--muted); font-style:italic; padding:1rem; }} .related, .development {{ margin-top:2rem; }} .section-note {{ margin:.2rem 0 .5rem; color:var(--muted); font-size:.9rem; }} .related a {{ color:var(--blue2); }}
     footer {{ text-align:center; padding:1.2rem; border-top:1px solid var(--border); background:#eef2f7; color:var(--muted); font-size:.85rem; }}
     @media(max-width:650px) {{ .resource-row {{ grid-template-columns:1fr; }} .open {{ justify-self:start; }} }}
   </style>
@@ -318,6 +356,7 @@ def generate_module_pages(resources, modules):
 <main>
   <div class="topics">{topic_html}</div>
   <section><h2>Resources</h2><div class="resource-list">{resource_html}</div></section>
+  {development_html}
   {related_html}
 </main>
 <footer>Q-Ontic Lab · Rice University · Comments or problems? <a href="mailto:qonticlab@rice.edu">qonticlab@rice.edu</a></footer>
@@ -325,6 +364,20 @@ def generate_module_pages(resources, modules):
 </html>
 '''
         (output_dir / "index.html").write_text(page, encoding="utf-8")
+        # A module merged into this one keeps its old address as a redirect.
+        for alias in module.get("aliases", []):
+            if alias in module_lookup:
+                continue
+            alias_dir = MODULE_ROOT / alias
+            alias_dir.mkdir(parents=True, exist_ok=True)
+            target = f'../{html.escape(module["id"], quote=True)}/'
+            (alias_dir / "index.html").write_text(
+                f'<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><meta name="robots" content="noindex" />'
+                f'<meta http-equiv="refresh" content="0; url={target}" /><link rel="canonical" href="{target}" />'
+                f'<title>{html.escape(module.get("title", "Module"))} — Q-Ontic Lab</title></head>'
+                f'<body><p>This module is now part of <a href="{target}">{html.escape(module.get("title", "Module"))}</a>.</p></body></html>\n',
+                encoding="utf-8",
+            )
 
 
 def main():

@@ -1,10 +1,13 @@
 {
   "id": "particle-box-3d-notebook",
-  "title": "3D Box eigenstates — Notebook",
+  "title": "Particle in a 3D Box",
+  "requires": "WebGPU",
+  "level": "intermediate",
+  "interpretations": ["pilot-wave"],
   "type": "notebook",
   "category": "pilot-wave",
   "module": "potential-well",
-  "description": "Eigenstates and Bohmian trajectories of a particle in a box. Spin included.",
+  "description": "Eigenstates of a particle in a box, with pilot-wave trajectories. Spin included.",
   "tags": ["Notebook", "Pilot-wave", "GPU", "3D", "Spin", "Box eigenstates"],
   "entry": "index.html",
   "status": "published"

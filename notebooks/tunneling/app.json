@@ -1,6 +1,6 @@
 {
   "id": "tunneling-pilot-wave-notebook",
-  "title": "Pilot-Wave Tunneling — Notebook",
+  "title": "Tunneling: Step by Step",
   "type": "notebook",
   "category": "pilot-wave",
   "module": "quantum-tunneling",
@@ -12,7 +12,7 @@
     "pilot-wave"
   ],
   "level": "intermediate",
-  "description": "Tunneling with pilot-wave theory. Bohmian trajectories and wave-packet dynamics are shown.",
+  "description": "A guided walk through three cases, above the barrier, tunneling and a large ensemble, with pilot-wave trajectories and the equations.",
   "tags": [
     "Notebook",
     "Pilot-wave",
@@ -22,5 +22,6 @@
     "Tunneling"
   ],
   "entry": "index.html",
-  "status": "published"
+  "status": "published",
+  "companionOf": "tunneling-pilot-wave-webgl2-simulation"
 }

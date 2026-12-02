@@ -5,5 +5,10 @@
   "topics": ["wave-mechanics", "potential-barriers"],
   "interpretations": ["orthodox", "pilot-wave", "many-worlds"],
   "order": 30,
-  "relatedModules": ["free-particle"]
+  "relatedModules": ["free-particle"],
+  "recommendedResources": ["tunneling-pilot-wave-webgl2-simulation", "tunneling-pilot-wave-notebook"],
+  "resourceNotes": {
+    "tunneling-pilot-wave-webgl2-simulation": "Start here: the simulation, with all its controls.",
+    "tunneling-pilot-wave-notebook": "Then the notebook: the same physics in three guided steps, with the equations."
+  }
 }

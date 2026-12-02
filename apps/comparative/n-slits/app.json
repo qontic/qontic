@@ -15,7 +15,7 @@
     "pilot-wave",
     "many-worlds"
   ],
-  "level": "intermediate",
+  "level": "introductory",
   "description": "The double slit and beyond: 1 to 8 slits, which-slit detectors, slits closed during a run, three views (Orthodox, Pilot Wave, Many Worlds), three levels (Basic, Standard, Expert), and two engines for the same geometry: the analytical paraxial model and the Schrödinger equation on a grid (WebGL2).",
   "tags": [
     "Multiview",

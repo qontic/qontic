@@ -1,10 +1,12 @@
 {
   "id": "delayed-choice-notebook",
-  "title": "Delayed-Choice — Notebook",
+  "title": "Delayed Choice",
+  "level": "advanced",
+  "interpretations": ["orthodox", "pilot-wave"],
   "type": "notebook",
   "category": "foundations",
-  "module": "delayed-choice",
-  "description": "Bohmian resolution of the Delayed Choice paradox.",
+  "module": "measurement",
+  "description": "The delayed-choice interferometer: a collapse description compared with pilot-wave trajectories.",
   "tags": ["Notebook", "Pilot-wave", "GPU", "2D", "Spin", "Delayed choice", "Interferometry"],
   "entry": "index.html",
   "status": "published"

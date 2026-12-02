@@ -1,13 +1,19 @@
 {
   "id": "stern-gerlach-pilot-wave-notebook",
-  "title": "Stern-Gerlach — Notebook",
+  "title": "Stern–Gerlach",
   "type": "notebook",
   "category": "pilot-wave",
   "module": "stern-gerlach",
-  "topics": ["spin", "measurement", "stern-gerlach"],
-  "interpretations": ["pilot-wave"],
+  "topics": [
+    "spin",
+    "measurement",
+    "stern-gerlach"
+  ],
+  "interpretations": [
+    "pilot-wave"
+  ],
   "level": "intermediate",
-  "description": "Stern-Gerlach with pilot-wave theory.",
+  "description": "The Stern–Gerlach experiment followed with pilot-wave trajectories.",
   "tags": [
     "Notebook",
     "Pilot-wave",
@@ -17,5 +23,6 @@
     "Stern-Gerlach"
   ],
   "entry": "index.html",
-  "status": "published"
+  "status": "published",
+  "companionOf": "apps-pilot-wave-stern-gerlach-close-up"
 }

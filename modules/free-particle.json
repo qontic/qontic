@@ -2,8 +2,14 @@
   "id": "free-particle",
   "title": "Free Particle and Wave Packets",
   "summary": "Explore free quantum motion, wave-packet spreading, and alternative representations of particle dynamics.",
-  "topics": ["wave-mechanics"],
-  "interpretations": ["orthodox", "pilot-wave", "many-worlds"],
+  "topics": [
+    "wave-mechanics"
+  ],
+  "interpretations": [
+    "orthodox",
+    "pilot-wave",
+    "many-worlds"
+  ],
   "order": 10,
   "externalResources": [
     {
@@ -13,5 +19,12 @@
       "url": "https://www.youtube.com/watch?v=nHqtb2V3TKw"
     }
   ],
-  "relatedModules": ["double-slit", "quantum-tunneling"]
+  "relatedModules": [
+    "double-slit",
+    "quantum-tunneling"
+  ],
+  "recommendedResources": [
+    "free-particle-gaussian-comparative-simulation",
+    "free-particle-pilot-wave-2d-notebook"
+  ]
 }

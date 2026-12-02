@@ -1,6 +1,6 @@
 {
   "id": "tunneling-pilot-wave-webgl2-simulation",
-  "title": "Pilot-Wave Tunneling — WebGL2",
+  "title": "Tunneling",
   "type": "app",
   "category": "pilot-wave",
   "module": "quantum-tunneling",
@@ -12,7 +12,7 @@
     "pilot-wave"
   ],
   "level": "intermediate",
-  "description": "Pilot-wave tunneling simulation showing guided trajectories and wave-packet dynamics.",
+  "description": "A wave packet meeting a potential barrier, with the trajectories of pilot-wave theory.",
   "tags": [
     "Pilot-wave",
     "Tunneling",

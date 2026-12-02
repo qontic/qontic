@@ -123,7 +123,7 @@ const recordingState = {
   pendingFileName: "",
 };
 
-mountQonticShell({ title: "Quantum Tunneling", purpose: "Explore the wave packet and pilot-wave paths through a finite potential barrier.", badge: "Pilot Wave", navigation: "breadcrumbs", compactHeader: true, homeHref: "../../../index.html", version: "Quantum Tunneling · 2026-09-28" });
+mountQonticShell({ title: "Tunneling", purpose: "Explore the wave packet and pilot-wave paths through a finite potential barrier.", badge: "Pilot Wave", navigation: "breadcrumbs", compactHeader: true, homeHref: "../../../index.html", version: "Quantum Tunneling · 2026-09-28" });
 const commonControls = document.querySelector("qontic-controls");
 const panes = Object.fromEntries([...document.querySelectorAll("[data-control-pane]")].map(node => [node.dataset.controlPane, node]));
 let controls = panes.core;

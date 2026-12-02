@@ -1,9 +1,10 @@
 {
   "id": "apps-pilot-wave-stern-gerlach-close-up",
-  "title": "Stern–Gerlach Close-Up — WebGPU",
+  "title": "Stern–Gerlach Close-Up",
+  "requires": "WebGPU",
   "type": "app",
   "category": "pilot-wave",
-  "description": "Follow a Pauli spinor and pilot-wave trajectories as a magnetic-field gradient separates the packet. Requires WebGPU.",
+  "description": "Follow a Pauli spinor as a magnetic-field gradient separates the packet, in the Orthodox and Pilot Wave views.",
   "tags": [
     "Pilot-wave",
     "WebGPU",
@@ -17,6 +18,7 @@
     "measurement"
   ],
   "interpretations": [
+    "orthodox",
     "pilot-wave"
   ],
   "level": "advanced"

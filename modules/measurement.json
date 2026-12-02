@@ -1,7 +1,7 @@
 {
   "id": "measurement",
   "title": "Quantum Measurement",
-  "summary": "Explore measurement interactions, outcomes, records, collapse, trajectories, and branching.",
+  "summary": "What happens in a measurement: interactions, outcomes and records, including which-way and delayed-choice experiments.",
   "topics": [
     "measurement",
     "quantum-foundations"
@@ -16,13 +16,21 @@
     "double-slit",
     "stern-gerlach"
   ],
+  "aliases": [
+    "delayed-choice"
+  ],
   "recommendedResources": [
     "mach-zehnder-atom-simulation",
-    "weak-position-measurement-simulation"
+    "weak-position-measurement-simulation",
+    "quantum-measurement-barrier-simulation",
+    "delayed-choice-notebook",
+    "weak-velocity-double-slit"
   ],
   "resourceNotes": {
-    "mach-zehnder-atom-simulation": "Start here: predict interference and which-way outcomes.",
+    "mach-zehnder-atom-simulation": "Start here: predict interference and which-way outcomes, with the second beam splitter in place or removed.",
     "weak-position-measurement-simulation": "Next: follow the system, pointer and readout interactions.",
-    "quantum-measurement-barrier-simulation": "A different example: detector coupling near a tunneling barrier."
+    "quantum-measurement-barrier-simulation": "A different example: detector coupling near a tunneling barrier.",
+    "delayed-choice-notebook": "Further study: the delayed-choice experiment, collapse description and pilot-wave trajectories.",
+    "weak-velocity-double-slit": "Further study: weak measurements behind the double slit (also listed under Double Slit)."
   }
 }

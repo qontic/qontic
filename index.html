@@ -33,20 +33,69 @@
     .section-header p { margin:.2rem 0 0; color:var(--muted); font-size:.92rem; }
     .section-header a { color:var(--blue2); text-decoration:none; font-weight:600; }
     .module-list { background:white; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
-    .module-row { display:grid; grid-template-columns:minmax(170px, 1fr) minmax(260px, 2fr) auto; gap:1rem; align-items:center; padding:.9rem 1rem; border-bottom:1px solid var(--border); text-decoration:none; color:inherit; }
+    .module-row { display:grid; grid-template-columns:minmax(170px, 1fr) minmax(260px, 2fr) minmax(9.5rem, auto); gap:1rem; align-items:center; padding:.9rem 1rem; border-bottom:1px solid var(--border); text-decoration:none; color:inherit; }
     .module-row:last-child { border-bottom:0; }
     .module-row:hover { background:#f1f6fb; }
     .module-title { color:var(--blue); font-weight:700; }
     .module-summary { color:#44515f; font-size:.92rem; }
-    .module-count { color:var(--muted); font-size:.82rem; white-space:nowrap; }
+    .module-count { color:var(--muted); font-size:.82rem; white-space:nowrap; text-align:right; }
     .status-badge { display:inline-block; margin-right:.4rem; padding:.12rem .45rem; border-radius:999px; background:#fff0c2; color:#7a5200; border:1px solid #e5bd55; font-size:.72rem; font-weight:700; text-transform:capitalize; }
     .status-badge.review { background:#e8f1ff; color:#174f91; border-color:#9bbce4; }
+    .badges { display:flex; flex-wrap:wrap; gap:.3rem; margin-top:.35rem; }
+    .badge { display:inline-block; background:#e8eef6; color:#34495e; border-radius:999px; padding:.12rem .5rem; font-size:.72rem; }
     .module-arrow { color:var(--blue2); font-weight:700; margin-left:.35rem; }
+    #homepage .desc { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; }
+    .badge.start { background:#dff3e4; color:#1d6b35; font-weight:700; margin-left:.45rem; }
+    .module-row:has(+ .companion-row) { border-bottom:0; padding-bottom:.45rem; }
+    .companion-row { padding-top:.3rem; padding-bottom:.7rem; }
+    .companion-row .module-title { font-weight:600; font-size:.92rem; padding-left:1.1rem; }
+    .companion-row .module-summary { font-size:.86rem; }
+    .section-more { font-size:.84rem; margin:.15rem 0 0; }
+    .arrange .spacer { flex:1; }
+    .arrange { gap:.5rem 1.1rem; }
+    .arrange .group { display:inline-flex; flex-wrap:wrap; align-items:center; gap:.35rem; }
+    /* Cards: every topic and title on one screen */
+    .topic-cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap:.9rem; }
+    .topic-card { margin:0; background:white; border:1px solid var(--border); border-radius:8px; padding:.8rem 1rem .7rem; }
+    .topic-card h2 { margin:0 0 .4rem; color:var(--blue); font-size:1.02rem; }
+    .topic-card .card-line { display:flex; flex-wrap:wrap; align-items:baseline; gap:.1rem .45rem; padding:.16rem 0; font-size:.93rem; }
+    .topic-card a { color:var(--blue2); text-decoration:none; font-weight:600; }
+    .topic-card a:hover { text-decoration:underline; }
+    .topic-card .kind { color:var(--muted); font-size:.76rem; }
+    .topic-card a.companion { font-weight:400; font-size:.8rem; }
+    .topic-card .card-more { margin:.45rem 0 0; padding-top:.4rem; border-top:1px solid var(--border); font-size:.76rem; color:var(--muted); }
+    .topic-card .card-more a { font-weight:400; }
+    /* List: one line per resource */
+    .compact .module-row { grid-template-columns:minmax(150px, .8fr) minmax(0, 2fr) auto; padding:.45rem 1rem; }
+    .compact .module-summary { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; line-clamp:2; overflow:hidden; font-size:.85rem; line-height:1.35; }
+    .compact .module-title { font-weight:600; }
+    .compact .badges { margin-top:0; justify-content:flex-end; }
+    .compact .section-header h2 { font-size:1.1rem; }
+    .compact .collection-section { margin-bottom:1.3rem; }
+    .compact .companion-row { padding-top:.2rem; padding-bottom:.42rem; }
+    /* Table of views */
+    .view-table-wrap { background:white; border:1px solid var(--border); border-radius:8px; overflow-x:auto; }
+    .view-table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    .view-table th, .view-table td { padding:.38rem .7rem; text-align:center; border-bottom:1px solid var(--border); white-space:nowrap; }
+    .view-table th:first-child, .view-table td:first-child { text-align:left; white-space:normal; min-width:13rem; }
+    .view-table thead th { color:var(--muted); font-size:.78rem; font-weight:700; }
+    .view-table tr.group td { background:#f1f6fb; color:var(--blue); font-weight:700; text-align:left; }
+    .view-table td a { color:var(--blue2); text-decoration:none; font-weight:600; }
+    .view-table td a:hover { text-decoration:underline; }
+    .view-table .yes { color:#1d6b35; font-weight:700; }
+    .view-table .kind { color:var(--muted); font-size:.78rem; }
+    .arrange { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin:0 0 1.4rem; font-size:.9rem; color:var(--muted); }
+    .arrange button { border:1px solid var(--border); background:white; color:var(--blue); border-radius:999px; padding:.3rem .8rem; font:inherit; font-size:.86rem; cursor:pointer; }
+    .arrange button[aria-pressed="true"] { background:var(--blue); color:white; border-color:var(--blue); }
     .empty { color:var(--muted); font-style:italic; padding:1rem; }
     footer { margin-top:2rem; padding:1.3rem 1rem; text-align:center; color:#52606d; background:#eef2f7; border-top:1px solid var(--border); font-size:.88rem; }
     footer p { margin:.25rem 0; }
     footer a { color:var(--blue2); text-decoration:none; }
     @media(max-width:700px) {
+      .compact .module-row { grid-template-columns:1fr; gap:.15rem; }
+      .compact .module-count { text-align:left; }
+      .compact .badges { justify-content:flex-start; }
+      .arrange .spacer { display:none; }
       header h1 { font-size:1.9rem; }
       .search-wrap { position:static; width:min(100%,320px); margin:1rem auto 0; }
       .module-row { grid-template-columns:1fr auto; gap:.3rem .75rem; }
@@ -175,23 +224,19 @@
 <header>
   <h1>Q-Ontic Lab</h1>
   <p>Interactive quantum simulations and notebooks for comparing different views of quantum mechanics.</p>
-  <div class="search-wrap"><input id="search" type="search" placeholder="Search modules…" aria-label="Search Q-Ontic resources" /></div>
+  <div class="search-wrap"><input id="search" type="search" placeholder="Search…" aria-label="Search Q-Ontic resources" /></div>
 </header>
 <main>
   <section class="intro">
-    <p>Browse by physics module, or view the complete lists of simulations and notebooks. Learn about our <a href="?tab=mission">mission</a>.</p>
+    <p>Simulations and guided notebooks, by topic. Switch to List for descriptions. Learn about our <a href="?tab=mission">mission</a>.</p>
   </section>
   <nav class="tabs" role="tablist" aria-label="Q-Ontic sections">
-    <button class="tab-button" id="tab-modules" role="tab" aria-selected="true" aria-controls="panel-modules" data-tab="modules">Modules</button>
-    <button class="tab-button" id="tab-apps" role="tab" aria-selected="false" aria-controls="panel-apps" data-tab="apps">Apps</button>
-    <button class="tab-button" id="tab-notebooks" role="tab" aria-selected="false" aria-controls="panel-notebooks" data-tab="notebooks">Notebooks</button>
+    <button class="tab-button" id="tab-modules" role="tab" aria-selected="true" aria-controls="panel-modules" data-tab="modules">Topics</button>
     <button class="tab-button" id="tab-videos" role="tab" aria-selected="false" aria-controls="panel-videos" data-tab="videos">Videos</button>
     <button class="tab-button" id="tab-mission" role="tab" aria-selected="false" aria-controls="panel-mission" data-tab="mission">Mission</button>
     <button class="tab-button" id="tab-team" role="tab" aria-selected="false" aria-controls="panel-team" data-tab="team">Team</button>
   </nav>
-  <div id="panel-modules" class="tab-panel" role="tabpanel" aria-labelledby="tab-modules"><div id="homepage"></div></div>
-  <div id="panel-apps" class="tab-panel" role="tabpanel" aria-labelledby="tab-apps" hidden></div>
-  <div id="panel-notebooks" class="tab-panel" role="tabpanel" aria-labelledby="tab-notebooks" hidden></div>
+  <div id="panel-modules" class="tab-panel" role="tabpanel" aria-labelledby="tab-modules"><div class="arrange" id="arrange" role="group" aria-label="Arrange the resources"></div><div id="homepage"></div></div>
   <div id="panel-videos" class="tab-panel" role="tabpanel" aria-labelledby="tab-videos" hidden></div>
   <div id="panel-mission" class="tab-panel info-panel" role="tabpanel" aria-labelledby="tab-mission" hidden></div>
   <div id="panel-team" class="tab-panel info-panel" role="tabpanel" aria-labelledby="tab-team" hidden></div>
@@ -201,6 +246,9 @@
   <p><a href="?tab=mission">Mission</a> &nbsp;|&nbsp; <a href="?tab=team">Team</a> &nbsp;|&nbsp; <a href="https://www.youtube.com/@QonticLab">Videos</a> &nbsp;|&nbsp; Source code: <a href="https://github.com/qontic/qontic">GitHub</a> &nbsp;|&nbsp; Contact: <a href="mailto:qonticlab@rice.edu">qonticlab@rice.edu</a></p>
 </footer>
 <script>
+  // The address as the page was opened, before the tab code tidies it (old ?tab=apps links).
+  const openedWith = new URLSearchParams(window.location.search);
+
   function esc(value) {
     return String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
   }
@@ -214,21 +262,32 @@
     return status === "published" ? "" : `<span class="status-badge ${esc(status)}">${esc(status)}</span>`;
   }
 
-  function renderResourcePanel(resources, type, title, rootId) {
-    const items = resources.filter(resource => resource.type === type).sort((a, b) => a.title.localeCompare(b.title));
-    const rows = items.map(resource => {
-      const search = [resource.title, resource.description, resource.category, ...(resource.topics || []), ...(resource.tags || [])].join(" ").toLowerCase();
-      const kind = type === "app" ? "Open app" : "Open notebook";
-      return `<a class="module-row catalog-row" href="${esc(resource.url)}" data-search="${esc(search)}">
-        <span class="module-title">${esc(resource.title)}</span>
-        <span class="module-summary">${esc(resource.description || "")}</span>
-        <span class="module-count">${statusBadge(resource)}${kind} <span class="module-arrow">→</span></span>
+  function isPublished(resource) {
+    return String(resource?.status || "published").toLowerCase() === "published";
+  }
+
+  // Badges (views covered, level, browser requirement) come from the catalog build; the type is implied by the list.
+  function badgeHtml(resource, { withType = false } = {}) {
+    const badges = (resource.badges || []).slice(withType ? 0 : 1);
+    return badges.length ? `<span class="badges">${badges.map(badge => `<span class="badge">${esc(badge)}</span>`).join("")}</span>` : "";
+  }
+
+  function resourceRow(resource, { withType = false, start = false, companion = false } = {}) {
+    if (companion) {
+      const search = [resource.title, resource.description, ...(resource.badges || [])].join(" ").toLowerCase();
+      return `<a class="module-row companion-row catalog-row" href="${esc(resource.url)}" data-search="${esc(search)}">
+        <span class="module-title">↳ Guided notebook</span>
+        <span class="module-summary">${esc(resource.title)}: the same simulation, step by step.</span>
+        <span class="module-count">${statusBadge(resource)}Open notebook <span class="module-arrow">→</span></span>
       </a>`;
-    }).join("");
-    document.getElementById(rootId).innerHTML = `<section class="collection-section">
-      <div class="section-header"><h2>${esc(title)}</h2><p>${items.length} available</p></div>
-      <div class="module-list">${rows || '<p class="empty">No resources yet.</p>'}</div>
-    </section>`;
+    }
+    const search = [resource.title, resource.description, resource.category, ...(resource.badges || []), ...(resource.topics || []), ...(resource.tags || [])].join(" ").toLowerCase();
+    const kind = resource.type === "app" ? "Open app" : resource.type === "notebook" ? "Open notebook" : "Open";
+    return `<a class="module-row catalog-row" href="${esc(resource.url)}" data-search="${esc(search)}">
+      <span class="module-title">${esc(resource.title)}${start ? '<span class="badge start">Start here</span>' : ""}</span>
+      <span class="module-summary"><span class="desc" title="${esc(resource.description || "")}">${esc(resource.description || "")}</span>${badgeHtml(resource, { withType })}</span>
+      <span class="module-count">${statusBadge(resource)}${kind} <span class="module-arrow">→</span></span>
+    </a>`;
   }
 
   function renderVideoPanel(modules) {
@@ -249,39 +308,147 @@
     </section>`;
   }
 
-  function render(data) {
-    const homepage = (data.collections || []).find(c => c.id === "homepage");
+  // The site can be arranged in several ways over the same resources. An arrangement is a
+  // collection: sections, each listing modules (all their resources) or single resources.
+  //   topic  - collections/homepage.json (the default)
+  //   view - one table (renderViewTable); level - built here from each resource's level
+  //   a course - any file in courses/ (see collections/README.md), opened with ?by=<its id>
+  const LEVEL_SECTIONS = [["introductory", "Introductory"], ["intermediate", "Intermediate"], ["advanced", "Advanced"]];
+
+  function arrangements(data) {
+    const all = data.resources || [];
+    const items = list => list.map(resource => ({ type: "resource", id: resource.id }));
+    const byTitle = (a, b) => a.title.localeCompare(b.title);
+    const list = [
+      { id: "topic", label: "Topic", collection: (data.collections || []).find(c => c.id === "homepage") },
+      { id: "view", label: "View", collection: { sections: [] } },   // drawn as one table, see renderViewTable
+      { id: "level", label: "Level", collection: { sections: LEVEL_SECTIONS.map(([id, title]) => ({ title, description: "", items: items(all.filter(r => r.level === id).sort(byTitle)) })) } },
+      ...(data.collections || []).filter(c => c.type === "course").map(c => ({ id: c.id, label: c.title, collection: c })),
+    ];
+    return list.filter(a => a.collection);
+  }
+
+  // One section of an arrangement -> its resources, with a guided notebook attached to its app
+  // when both are in the section (see collections/README.md).
+  function sectionEntries(section, data) {
     const modules = new Map((data.modules || []).map(m => [m.id, m]));
     const resources = new Map((data.resources || []).map(r => [r.id, r]));
-    const root = document.getElementById("homepage");
-
-    if (!homepage) {
-      root.innerHTML = '<p class="empty">Homepage collection not found.</p>';
-      return;
-    }
-
-    root.innerHTML = homepage.sections.map(section => {
-      const rows = (section.items || []).filter(item => item.type === "module").map(item => {
+    const ids = [], more = [];
+    (section.items || []).forEach(item => {
+      if (item.type === "module") {
         const module = modules.get(item.id);
-        if (!module) return "";
-        const moduleResources = (module.resources || []).map(id => resources.get(id)).filter(Boolean);
-        const count = moduleResources.length;
-        if (count === 0) return "";
-        const href = count === 1 ? moduleResources[0].url : `modules/${encodeURIComponent(module.id)}/`;
-        const search = [module.title, module.summary, ...(module.topics || []), ...moduleResources.map(r => r.title)].join(" ").toLowerCase();
-        return `<a class="module-row catalog-row" href="${esc(href)}" data-search="${esc(search)}">
-          <span class="module-title">${esc(module.title)}</span>
-          <span class="module-summary">${esc(module.summary || "")}</span>
-          <span class="module-count">${count === 1 ? statusBadge(moduleResources[0]) : ""}${resourceLabel(count)} <span class="module-arrow">→</span></span>
-        </a>`;
-      }).join("");
+        if (!module) return;
+        ids.push(...(module.resources || []));
+        if ((module.resources || []).some(id => resources.has(id))) more.push(module);
+      } else if (item.type === "resource") ids.push(item.id);
+    });
+    const list = [...new Set(ids)].map(id => resources.get(id)).filter(Boolean).filter(kindFilter);
+    const inSection = new Set(list.map(r => r.id));
+    const companions = new Map();
+    list.forEach(r => { if (r.companionOf && inSection.has(r.companionOf)) companions.set(r.companionOf, r); });
+    return { more, entries: list.filter(r => !(r.companionOf && inSection.has(r.companionOf))).map(r => ({ resource: r, companion: companions.get(r.id) || null })) };
+  }
 
-      if (!rows) return ""; // a section whose modules have nothing published (e.g. on the public site) is not shown
-      return `<section class="collection-section">
-        <div class="section-header"><h2>${esc(section.title)}</h2><p>${esc(section.description || "")}</p></div>
-        <div class="module-list">${rows}</div>
-      </section>`;
+  // Kind filter (All | Apps | Notebooks), set in render(). With Notebooks alone, a guided notebook is listed by itself.
+  let kindFilter = () => true;
+
+  const searchText = resource => [resource.title, resource.description, resource.category, ...(resource.badges || []), ...(resource.topics || []), ...(resource.tags || [])].join(" ").toLowerCase();
+  const hoverText = resource => [resource.description, (resource.badges || []).join(" · ")].filter(Boolean).join("\n");
+  const kindWord = resource => [resource.type === "notebook" ? "notebook" : "", isPublished(resource) ? "" : "draft"].filter(Boolean).join(", ");
+
+  // Cards (default): a card per topic with the titles only; the description shows on hover.
+  function renderCards(collection, data) {
+    const cards = (collection.sections || []).map(section => {
+      const { entries, more } = sectionEntries(section, data);
+      if (!entries.length) return ""; // nothing to show (e.g. only drafts, on the public site)
+      const lines = entries.map(({ resource, companion }) => `<div class="card-line catalog-row" data-search="${esc(searchText(resource) + (companion ? " " + searchText(companion) : ""))}">
+          <a class="catalog-link" href="${esc(resource.url)}" title="${esc(hoverText(resource))}" data-title="${esc(resource.title)}">${esc(resource.title)}</a>
+          ${section.startHere === resource.id ? '<span class="badge start">Start here</span>' : ""}
+          ${kindWord(resource) ? `<span class="kind">${kindWord(resource)}</span>` : ""}
+          ${companion ? `<a class="catalog-link companion" href="${esc(companion.url)}" title="${esc(companion.title + "\n" + hoverText(companion))}" data-title="${esc(companion.title)}">guided notebook</a>` : ""}
+        </div>`).join("");
+      return `<section class="topic-card collection-section"><h2>${esc(section.title)}</h2>${lines}
+        ${more.length ? `<p class="card-more">Videos and background: ${more.map(module => `<a href="modules/${encodeURIComponent(module.id)}/">${esc(more.length > 1 ? module.title : "open")}</a>`).join(" · ")}</p>` : ""}</section>`;
     }).join("");
+    return cards ? `<div class="topic-cards">${cards}</div>` : "";
+  }
+
+  // List: one line per resource, with kind, views and level.
+  function renderList(collection, data) {
+    return `<div class="compact">${(collection.sections || []).map(section => {
+      const { entries } = sectionEntries(section, data);
+      if (!entries.length) return "";
+      const row = (resource, lead, start) => `<a class="module-row catalog-row${lead ? " companion-row" : ""}" href="${esc(resource.url)}" title="${esc(resource.description || "")}" data-search="${esc(searchText(resource))}">
+          <span class="module-title">${lead}${esc(resource.title)}${start ? '<span class="badge start">Start here</span>' : ""}</span>
+          <span class="module-summary">${esc(resource.description || "")}</span>
+          <span class="module-count">${statusBadge(resource)}${badgeHtml(resource, { withType: true })}</span>
+        </a>`;
+      return `<section class="collection-section">
+        <div class="section-header"><h2>${esc(section.title)}</h2></div>
+        <div class="module-list">${entries.map(({ resource, companion }) => row(resource, "", section.startHere === resource.id) + (companion ? row(companion, "↳ ", false) : "")).join("")}</div>
+      </section>`;
+    }).join("")}</div>`;
+  }
+
+  // View: one table, topics as groups, a column per view.
+  const VIEW_COLUMNS = [["orthodox", "Orthodox"], ["pilot-wave", "Pilot Wave"], ["many-worlds", "Many Worlds"], ["spontaneous-collapse", "Spontaneous Collapse"]];
+  function renderViewTable(data) {
+    const topics = (data.collections || []).find(c => c.id === "homepage");
+    if (!topics) return "";
+    const seen = new Set();
+    const body = (topics.sections || []).map(section => {
+      const { entries } = sectionEntries(section, data);
+      const rows = entries.flatMap(({ resource, companion }) => [resource, companion]).filter(r => r && !seen.has(r.id)).map(resource => {
+        seen.add(resource.id);
+        const views = resource.interpretations || [];
+        const cells = views.length
+          ? VIEW_COLUMNS.map(([id, label]) => `<td>${views.includes(id) ? `<span class="yes" aria-label="${label}">✓</span>` : ""}</td>`).join("")
+          : `<td colspan="${VIEW_COLUMNS.length}" class="kind">two accounts of relativity</td>`;
+        return `<tr class="catalog-row" data-search="${esc(searchText(resource))}">
+          <td><a class="catalog-link" href="${esc(resource.url)}" title="${esc(resource.description || "")}" data-title="${esc(resource.title)}">${esc(resource.title)}</a> ${kindWord(resource) ? `<span class="kind">${kindWord(resource)}</span>` : ""}</td>
+          ${cells}<td>${esc(resource.level ? resource.level[0].toUpperCase() + resource.level.slice(1) : "")}</td></tr>`;
+      }).join("");
+      return rows ? `<tr class="group"><td colspan="${VIEW_COLUMNS.length + 2}">${esc(section.title)}</td></tr>${rows}` : "";
+    }).join("");
+    return `<section class="collection-section"><div class="view-table-wrap"><table class="view-table">
+      <thead><tr><th>Resource</th>${VIEW_COLUMNS.map(([, label]) => `<th>${label}</th>`).join("")}<th>Level</th></tr></thead>
+      <tbody>${body}</tbody></table></div></section>`;
+  }
+
+  function render(data) {
+    const root = document.getElementById("homepage"), bar = document.getElementById("arrange");
+    const list = arrangements(data);
+    if (!list.length) { root.innerHTML = '<p class="empty">Homepage collection not found.</p>'; return; }
+    const LAYOUT_KEY = "qontic-home-layout";
+    const savedLayout = () => { try { return localStorage.getItem(LAYOUT_KEY) === "list" ? "list" : "cards"; } catch (error) { return "cards"; } };
+    const KINDS = [["all", "All"], ["apps", "Apps"], ["notebooks", "Notebooks"]];
+    const params = openedWith;
+    let kind = KINDS.some(([id]) => id === params.get("kind")) ? params.get("kind") : ["apps", "notebooks"].includes(params.get("tab")) ? params.get("tab") : "all";
+    let current = null, layout = savedLayout();
+    const show = id => {
+      const chosen = list.find(a => a.id === id) || list[0];
+      current = chosen.id;
+      const isTable = chosen.id === "view";
+      kindFilter = kind === "apps" ? r => r.type === "app" : kind === "notebooks" ? r => r.type === "notebook" : () => true;
+      const group = (label, buttons) => `<span class="group"><span>${label}</span>${buttons}</span>`;
+      bar.innerHTML = group("Arrange by", list.map(a => `<button type="button" data-by="${esc(a.id)}" aria-pressed="${a === chosen}">${esc(a.label)}</button>`).join(""))
+        + group("Kind", KINDS.map(([id, label]) => `<button type="button" data-kind="${id}" aria-pressed="${kind === id}">${label}</button>`).join(""))
+        + (isTable ? "" : `<span class="spacer"></span>` + group("Show as", [["cards", "Cards"], ["list", "List"]].map(([value, label]) => `<button type="button" data-layout="${value}" aria-pressed="${layout === value}">${label}</button>`).join("")));
+      root.innerHTML = (isTable ? renderViewTable(data) : layout === "list" ? renderList(chosen.collection, data) : renderCards(chosen.collection, data)) || '<p class="empty">Nothing to show.</p>';
+      const url = new URL(window.location.href);
+      if (chosen === list[0]) url.searchParams.delete("by"); else url.searchParams.set("by", chosen.id);
+      if (kind === "all") url.searchParams.delete("kind"); else url.searchParams.set("kind", kind);
+      if (["apps", "notebooks"].includes(url.searchParams.get("tab"))) url.searchParams.delete("tab");
+      window.history.replaceState(window.history.state, "", url);
+      if (document.querySelector('.tab-button[aria-selected="true"]')) { applySearch(); saveCatalogLocation(); }
+    };
+    bar.onclick = event => {
+      const by = event.target.closest("[data-by]"), as = event.target.closest("[data-layout]"), of = event.target.closest("[data-kind]");
+      if (of) { kind = of.dataset.kind; show(current); }
+      else if (as) { layout = as.dataset.layout; try { localStorage.setItem(LAYOUT_KEY, layout); } catch (error) { /* storage unavailable */ } show(current); }
+      else if (by) show(by.dataset.by);
+    };
+    show(openedWith.get("by"));
   }
 
   function applySearch() {
@@ -296,7 +463,7 @@
     });
   }
 
-  const catalogTabs = new Set(["modules", "apps", "notebooks", "videos", "mission", "team"]);
+  const catalogTabs = new Set(["modules", "videos", "mission", "team"]);   // old ?tab=apps and ?tab=notebooks open Topics with the kind filter (see render)
   const infoPages = { mission: "about.html", team: "collaborators.html" };
   const infoLoads = new Map();
 
@@ -337,7 +504,7 @@
     // Carry the catalog view explicitly, including when opening a new tab.
     const returnTo = url.pathname + url.search + url.hash;
     const resourceRoots = ["apps/", "notebooks/"].map(path => new URL(path, url).pathname);
-    document.querySelectorAll("a.catalog-row").forEach(link => {
+    document.querySelectorAll("a.catalog-row, a.catalog-link").forEach(link => {
       const destination = new URL(link.href);
       if (destination.origin !== url.origin || !resourceRoots.some(root => destination.pathname.startsWith(root))) return;
       destination.searchParams.set("returnTo", returnTo);
@@ -363,7 +530,7 @@
     });
     document.querySelector(".search-wrap").hidden = !!infoPages[name];
     document.querySelector("main > .intro").hidden = !!infoPages[name];
-    document.getElementById("search").placeholder = `Search ${name}…`;
+    document.getElementById("search").placeholder = `Search ${name === "modules" ? "topics" : name}…`;
     loadInfoPanel(name);
     applySearch();
     saveCatalogLocation();
@@ -396,18 +563,16 @@
     .then(response => { if (!response.ok) throw new Error(response.statusText); return response.json(); })
     .then(data => {
       render(data);
-      renderResourcePanel(data.resources || [], "app", "Apps", "panel-apps");
-      renderResourcePanel(data.resources || [], "notebook", "Notebooks", "panel-notebooks");
       renderVideoPanel(data.modules || []);
       document.getElementById("search").addEventListener("input", () => {
         applySearch();
         saveCatalogLocation();
       });
       document.querySelector("main").addEventListener("click", event => {
-        const link = event.target.closest("a.catalog-row");
+        const link = event.target.closest("a.catalog-row, a.catalog-link");
         if (!link || typeof window.gtag !== "function") return;
         window.gtag("event", "resource_open", {
-          resource_title: link.querySelector(".module-title")?.textContent || "",
+          resource_title: link.dataset.title || link.querySelector(".module-title")?.textContent || "",
           destination: link.getAttribute("href") || "",
           catalog_tab: document.querySelector('.tab-button[aria-selected="true"]')?.dataset.tab || "modules",
           page_path: window.location.pathname,

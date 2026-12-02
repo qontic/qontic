@@ -1,13 +1,13 @@
 {
   "id": "quantum-measurement-barrier-simulation",
-  "title": "Quantum Measurement: Barrier Model",
+  "title": "Measurement at a Barrier",
   "type": "app",
   "category": "comparative",
   "module": "measurement",
   "topics": ["measurement", "detectors", "measurement-back-action"],
   "interpretations": ["orthodox", "pilot-wave", "many-worlds"],
   "level": "intermediate",
-  "description": "Explore quantum measurement through a tunneling barrier model across orthodox, pilot-wave, and many-worlds views.",
+  "description": "A detector coupled to a particle at a tunneling barrier, in the Orthodox, Pilot Wave and Many Worlds views.",
   "tags": [
     "Multiview",
     "Measurement",

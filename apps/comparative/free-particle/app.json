@@ -1,6 +1,6 @@
 {
   "id": "free-particle-gaussian-comparative-simulation",
-  "title": "Free Particle — Gaussian Packet",
+  "title": "Free Particle",
   "type": "app",
   "category": "comparative",
   "module": "free-particle",
@@ -13,7 +13,7 @@
     "many-worlds"
   ],
   "level": "introductory",
-  "description": "Free Gaussian wave packet with screen detection and alternative representational views of the same event.",
+  "description": "A free Gaussian wave packet spreading on its way to a detection screen, in the Orthodox, Pilot Wave and Many Worlds views.",
   "tags": [
     "Multiview",
     "Wave packet",

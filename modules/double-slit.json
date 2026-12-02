@@ -16,15 +16,24 @@
     "free-particle",
     "measurement"
   ],
+  "externalResources": [
+    {
+      "type": "video",
+      "title": "Wave–Particle Duality Explained with Pilot-Wave Theory",
+      "description": "Waves spread and interfere; detectors record single, localized events. A ten-minute video on how pilot-wave theory accounts for both.",
+      "url": "https://www.youtube.com/watch?v=R5ULB8Xauxs"
+    }
+  ],
   "recommendedResources": [
-    "double-slit-analytical-simulation",
+    "n-slits",
     "double-slit-notebook",
-    "n-slits"
+    "weak-velocity-double-slit",
+    "double-slit-analytical-simulation"
   ],
   "resourceNotes": {
-    "double-slit-analytical-simulation": "1. Start with interference and compare three accounts.",
-    "double-slit-notebook": "2. The notebook: interference and single detections, amplitudes as arrows, which-slit records, and the Orthodox, Pilot Wave and Many Worlds views (N-Slits embedded); optional: the full equation with reflection and pilot-wave trajectories.",
-    "n-slits": "3. N-Slits: 1 to 8 slits, detectors, slits closed during a run, three levels, and two engines: the analytical model and the full Schrödinger equation (reflection from the wall, trajectories).",
-    "weak-velocity-double-slit": "Optional advanced study: weak measurement and reconstructed probability flow."
+    "n-slits": "Start here: the main double-slit app. Begin at the Basic level with two slits.",
+    "double-slit-notebook": "Guided reading, step by step, with N-Slits embedded.",
+    "double-slit-analytical-simulation": "The original Q-Ontic double-slit app: two slits only, same analytical wave.",
+    "weak-velocity-double-slit": "Further study: weak measurement and the reconstructed probability flow."
   }
 }

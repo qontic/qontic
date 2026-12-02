@@ -9,10 +9,11 @@
   ],
   "order": 35,
   "recommendedResources": [
-    "particle-box-3d-notebook",
-    "hydrogen-atom-simulation"
+    "hydrogen-atom-simulation",
+    "particle-box-3d-notebook"
   ],
   "resourceNotes": {
-    "hydrogen-atom-simulation": "After the box: a real atom, bound by the Coulomb potential."
+    "hydrogen-atom-simulation": "After the box: a real atom, bound by the Coulomb potential.",
+    "classical-limit-simulation": "Optional next step: compare wave-guided and classical paths in a reflecting box, then add a diffraction barrier."
   }
 }

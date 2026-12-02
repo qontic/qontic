@@ -1,10 +1,12 @@
 {
   "id": "hydrogen-atom-simulation",
   "title": "Hydrogen Atom",
+  "level": "intermediate",
+  "interpretations": ["orthodox", "pilot-wave"],
   "type": "app",
   "module": "potential-well",
   "category": "pilot-wave",
-  "description": "Hydrogen eigenstates and superpositions: |ψ|², phase, and the electron trajectories of pilot-wave theory, with an optional Pauli spin term.",
+  "description": "Hydrogen eigenstates and superpositions: |ψ|² and phase in the Orthodox view, electron trajectories in the Pilot Wave view, with an optional Pauli spin term.",
   "tags": [
     "Pilot-wave",
     "Hydrogen",

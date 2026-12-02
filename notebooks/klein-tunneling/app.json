@@ -1,10 +1,12 @@
 {
   "id": "klein-tunneling-notebook",
-  "title": "Klein Tunneling — Notebook",
+  "title": "Klein Tunneling",
+  "level": "advanced",
+  "interpretations": ["pilot-wave"],
   "type": "notebook",
   "category": "pilot-wave",
   "module": "klein-tunneling",
-  "description": "Relativistic tunneling of a Dirac packet leads to counterintuitive behaviour called Klein tunneling/paradox.",
+  "description": "A relativistic Dirac packet meeting a high barrier: Klein tunneling, also known as the Klein paradox.",
   "tags": ["Notebook", "Pilot-wave", "GPU", "2D", "3D", "Dirac", "Klein tunneling"],
   "entry": "index.html",
   "status": "published"

@@ -2,56 +2,130 @@
   "id": "homepage",
   "type": "homepage",
   "title": "Q-Ontic Lab",
-  "description": "Primary homepage organization for the Q-Ontic Lab modules.",
+  "description": "Default arrangement of the site: by topic. Each section is a topic and lists the resources of its modules directly. Other arrangements (by view, by level, by course) reuse the same resources; see collections/README.md.",
   "order": 0,
   "sections": [
     {
-      "id": "core-concepts",
-      "title": "Core Concepts",
-      "description": "Central quantum concepts and experiments used across introductory study.",
+      "id": "free-particle",
+      "title": "Free Particle and Wave Packets",
+      "description": "How a wave packet moves and spreads.",
       "items": [
-        { "type": "module", "id": "free-particle" },
-        { "type": "module", "id": "double-slit" },
-        { "type": "module", "id": "quantum-tunneling" },
-        { "type": "module", "id": "potential-well" },
-        { "type": "module", "id": "stern-gerlach" },
-        { "type": "module", "id": "bell-correlations" }
+        {
+          "type": "module",
+          "id": "free-particle"
+        }
       ]
     },
     {
-      "id": "beyond-the-basics",
-      "title": "Beyond the Basics",
-      "description": "Extensions, deeper conceptual questions, and more specialized topics.",
+      "id": "double-slit",
+      "title": "Double Slit",
+      "description": "Interference, detection and trajectories with two or more slits.",
+      "startHere": "n-slits",
       "items": [
-        { "type": "module", "id": "measurement" },
-        { "type": "module", "id": "delayed-choice" }
+        {
+          "type": "module",
+          "id": "double-slit"
+        }
       ]
     },
     {
-      "id": "relativity",
-      "title": "Relativity: Two Accounts",
-      "description": "Special relativity told in Lorentz's way (as completed by Poincaré) and in Einstein's: two accounts that agree on every measurement and differ on how to explain it. A similar situation to the interpretations of quantum mechanics, in a setting most students already know.",
+      "id": "tunneling",
+      "title": "Tunneling",
+      "description": "A wave packet meets a barrier.",
       "items": [
-        { "type": "module", "id": "michelson-morley" },
-        { "type": "module", "id": "bell-spaceships" }
+        {
+          "type": "module",
+          "id": "quantum-tunneling"
+        }
+      ]
+    },
+    {
+      "id": "bound-states",
+      "title": "Atoms and Bound States",
+      "description": "The hydrogen atom and particles in wells.",
+      "startHere": "hydrogen-atom-simulation",
+      "items": [
+        {
+          "type": "module",
+          "id": "potential-well"
+        }
+      ]
+    },
+    {
+      "id": "spin-and-entanglement",
+      "title": "Spin and Entanglement",
+      "description": "Spin measurements on one particle and correlations between two.",
+      "startHere": "stern-gerlach-comparative-simulation",
+      "items": [
+        {
+          "type": "module",
+          "id": "stern-gerlach"
+        },
+        {
+          "type": "module",
+          "id": "bell-correlations"
+        }
+      ]
+    },
+    {
+      "id": "measurement",
+      "title": "Measurement",
+      "description": "What happens when a quantum system meets a measuring device, where the views differ most.",
+      "startHere": "mach-zehnder-atom-simulation",
+      "items": [
+        {
+          "type": "module",
+          "id": "measurement"
+        }
       ]
     },
     {
       "id": "experiments",
       "title": "Experiments",
-      "description": "Recent and landmark experiments, simulated with the parameters the experimenters published. Each app shows what was measured and what it does and does not decide.",
+      "description": "Recent and landmark experiments, simulated with the parameters the experimenters published.",
       "items": [
-        { "type": "module", "id": "nanoparticle-interference" }
+        {
+          "type": "module",
+          "id": "recoiling-slit"
+        },
+        {
+          "type": "module",
+          "id": "nanoparticle-interference"
+        }
       ]
     },
     {
-      "id": "advanced-modules",
-      "title": "Advanced Modules",
-      "description": "Relativistic quantum mechanics and other advanced topics.",
+      "id": "pilot-wave-in-depth",
+      "title": "Pilot-Wave Theory in Depth",
+      "description": "Notebooks that follow pilot-wave trajectories further: relaxation to the Born distribution, and relativistic (Dirac) wave packets.",
       "items": [
-        { "type": "module", "id": "quantum-non-equilibrium" },
-        { "type": "module", "id": "dirac-momentum" },
-        { "type": "module", "id": "klein-tunneling" }
+        {
+          "type": "module",
+          "id": "quantum-non-equilibrium"
+        },
+        {
+          "type": "module",
+          "id": "klein-tunneling"
+        },
+        {
+          "type": "module",
+          "id": "dirac-momentum"
+        }
+      ]
+    },
+    {
+      "id": "relativity",
+      "title": "Relativity: Two Accounts",
+      "description": "Special relativity told in Lorentz's way (as completed by Poincaré) and in Einstein's: two accounts that agree on every measurement and differ on how to explain it.",
+      "items": [
+        {
+          "type": "module",
+          "id": "michelson-morley"
+        },
+        {
+          "type": "module",
+          "id": "bell-spaceships"
+        }
       ]
     }
   ]

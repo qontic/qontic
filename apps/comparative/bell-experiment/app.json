@@ -1,6 +1,6 @@
 {
   "id": "bell-experiment-comparative-simulation",
-  "title": "Bell Experiment — Entanglement",
+  "title": "Bell Experiment",
   "type": "app",
   "category": "comparative",
   "module": "bell-correlations",
@@ -14,7 +14,7 @@
     "pilot-wave"
   ],
   "level": "intermediate",
-  "description": "Interactive Bell-pair simulation with angle-dependent correlations and contrasting representational views.",
+  "description": "A Bell pair measured at two adjustable angles: correlations and the Bell inequality, in the Orthodox and Pilot Wave views.",
   "tags": [
     "Multiview",
     "Entanglement",

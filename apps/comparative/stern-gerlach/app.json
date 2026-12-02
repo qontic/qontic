@@ -1,6 +1,6 @@
 {
   "id": "stern-gerlach-comparative-simulation",
-  "title": "Stern-Gerlach Experiment — 3D",
+  "title": "Stern–Gerlach Experiment",
   "type": "app",
   "category": "comparative",
   "module": "stern-gerlach",
@@ -14,7 +14,7 @@
     "many-worlds"
   ],
   "level": "introductory",
-  "description": "Three-dimensional Stern-Gerlach simulation comparing collapse, pilot-wave, and branching-style descriptions.",
+  "description": "The Stern–Gerlach experiment in three dimensions, in the Orthodox, Pilot Wave and Many Worlds views.",
   "tags": [
     "Multiview",
     "Spin-1/2",

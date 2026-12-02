@@ -1,13 +1,19 @@
 {
   "id": "free-particle-pilot-wave-2d-notebook",
-  "title": "Pilot-Wave 2D Free Particle — Notebook",
+  "title": "Free Particle in 2D",
   "type": "notebook",
   "category": "pilot-wave",
   "module": "free-particle",
-  "topics": ["free-particle", "wave-packets", "pilot-wave"],
-  "interpretations": ["pilot-wave"],
+  "topics": [
+    "free-particle",
+    "wave-packets",
+    "pilot-wave"
+  ],
+  "interpretations": [
+    "pilot-wave"
+  ],
   "level": "introductory",
-  "description": "Introduction to free particle quantum dynamics with pilot-wave visualization.",
+  "description": "A free wave packet in two dimensions, with the trajectories of pilot-wave theory.",
   "tags": [
     "Notebook",
     "Pilot-wave",
@@ -17,5 +23,6 @@
     "Free particle"
   ],
   "entry": "index.html",
-  "status": "published"
+  "status": "published",
+  "companionOf": "free-particle-gaussian-comparative-simulation"
 }

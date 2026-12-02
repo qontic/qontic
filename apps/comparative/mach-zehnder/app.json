@@ -24,8 +24,5 @@
     "Which-way"
   ],
   "entry": "index.html",
-  "status": "published",
-  "additionalModules": [
-    "delayed-choice"
-  ]
+  "status": "published"
 }

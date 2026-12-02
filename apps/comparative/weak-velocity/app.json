@@ -1,6 +1,7 @@
 {
   "id": "weak-velocity-double-slit",
   "title": "Weak Velocity in the Double Slit",
+  "additionalModules": ["measurement"],
   "type": "app",
   "category": "comparative",
   "module": "double-slit",

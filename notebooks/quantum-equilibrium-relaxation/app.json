@@ -1,6 +1,6 @@
 {
   "id": "quantum-equilibrium-relaxation-notebook",
-  "title": "Relaxation to Quantum Equilibrium — Notebook",
+  "title": "Relaxation to Quantum Equilibrium",
   "type": "notebook",
   "category": "pilot-wave",
   "module": "quantum-non-equilibrium",
@@ -13,7 +13,7 @@
     "pilot-wave"
   ],
   "level": "advanced",
-  "description": "Relaxation of an arbitrary distribution of Bohmian particles toward the Born distribution.",
+  "description": "In pilot-wave theory, a distribution of particles that starts away from the Born distribution and relaxes toward it.",
   "tags": [
     "Notebook",
     "Pilot-wave",

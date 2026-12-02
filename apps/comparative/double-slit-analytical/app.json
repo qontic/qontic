@@ -1,6 +1,6 @@
 {
   "id": "double-slit-analytical-simulation",
-  "title": "Double Slit — Analytical Simulation",
+  "title": "Double Slit: Three Accounts",
   "type": "app",
   "category": "comparative",
   "module": "double-slit",
@@ -15,7 +15,7 @@
     "many-worlds"
   ],
   "level": "introductory",
-  "description": "Analytical simulation comparing Orthodox, Pilot-Wave and Many-Worlds accounts of the double-slit experiment.",
+  "description": "The two-slit experiment in a fixed geometry, with the exact analytical wave, in the Orthodox, Pilot Wave and Many Worlds views.",
   "tags": [
     "Multiview",
     "Double slit",
