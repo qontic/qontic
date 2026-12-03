@@ -111,3 +111,6 @@ body.mm-app.qontic-light { background: #eef3f6; color: #183747; }
 .mm-app .details-panel table { border-collapse: collapse; width: 100%; font-size: 14px; }
 .mm-app .details-panel td, .mm-app .details-panel th { border: 1px solid #2b4e63; padding: 6px 9px; vertical-align: top; text-align: left; }
 .qontic-light.mm-app .details-panel td, .qontic-light.mm-app .details-panel th { border-color: #c9d9e0; }
+/* 0.2.6: light-theme contrast; reference highlight */
+.qontic-light.mm-app .results-head button { color: #1d5a73; }
+.mm-app .references li.ref-flash { outline: 2px solid #f0ca61; outline-offset: 3px; border-radius: 3px; }

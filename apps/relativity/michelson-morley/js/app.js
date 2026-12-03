@@ -2,7 +2,8 @@ import '../../../../shared/qontic-controls.js?v=3.2';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { APP_RELEASE } from './release.js?v=0.2.3';
+import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
+import { APP_RELEASE } from './release.js?v=0.2.7';
 import { makeRun, pulseAt, delay, gammaOf, markerInApparatusFrame } from './optics.js?v=0.2.2';
 
 mountQonticShell({
@@ -72,6 +73,12 @@ function clockChoices() {
     { key: 'c2g2', value: 2 * G * G, note: '' },
   ];
 }
+// decimals needed so the three clock answers do not read alike (at 0.05 c, 2γ = 2.0025)
+function clockDigits() {
+  const v = clockChoices().map((c) => c.value);
+  for (let d = 2; d < 5; d += 1) if (new Set(v.map((x) => x.toFixed(d))).size === v.length) return d;
+  return 5;
+}
 
 function updateText() {
   const G = g();
@@ -111,7 +118,7 @@ function updateText() {
   } else {
     $('#predictionText').textContent = 'Michelson and Morley found no clear fringe shift: the halves arrive together. What does the clock that rides with the apparatus read when they get back?';
     $('#predictButtons').innerHTML = clockChoices()
-      .map((c) => `<button type="button" class="qontic-app-toggle" data-predict="${c.key}">${fmt(c.value)} L/c</button>`).join('');
+      .map((c) => `<button type="button" class="qontic-app-toggle" data-predict="${c.key}">${fmt(c.value, clockDigits())} L/c</button>`).join('');
   }
   // the second time row only makes sense where the apparatus moves and its clock is slow
   $('#rowEther').classList.toggle('hidden', state.view === 'rest' || state.view === 'classical');
@@ -136,8 +143,16 @@ function syncControls() {
 function setView(view) { state.view = view; syncControls(); rebuild(); resetRun(); }
 
 function showStep(step) {
+  const was = state.step;
+  const active = document.activeElement;
+  const keepFocus = active && active !== document.body && !$('#story').contains(active) && !(active.closest && active.closest('.controls'));
   ['setup', 'question', 'run', 'verdict'].forEach((k) => $(`#${k}Step`).classList.toggle('hidden', k !== step));
   state.step = step;
+  // keyboard users: when the strip changes under them, move focus into the new step
+  if (was !== step && !keepFocus && (active === document.body || $('#story').contains(active) || (active && active.matches && active.matches('[data-predict],[data-next],#setupNext,#setupBack')))) {
+    const target = $(`#${step}Step`).querySelector('button') || $(`#${step}Step`);
+    if (target && target.focus) target.focus({ preventScroll: true });
+  }
 }
 $('#setupNext').addEventListener('click', () => (state.show.predict ? showStep('question') : start()));
 $('#setupBack').addEventListener('click', () => showStep('setup'));
@@ -171,6 +186,8 @@ controlsEl.addEventListener('qontic:tab', (e) => {
 });
 
 function start() {
+  // a run started from the setup or the verdict had no question asked
+  if (state.step === 'setup' || state.step === 'verdict') state.prediction = null;
   if (state.finished || state.s >= sEnd + HOLD) { state.s = S0; state.finished = false; }
   showStep('run');
   state.running = true;
@@ -180,10 +197,18 @@ function start() {
 document.querySelector('.tabs').addEventListener('click', (event) => {
   const button = event.target.closest('[data-view]');
   if (!button) return;
-  document.querySelectorAll('.tabs [data-view]').forEach((b) => b.classList.toggle('active', b === button));
+  document.querySelectorAll('.tabs [data-view]').forEach((b) => { b.classList.toggle('active', b === button); b.setAttribute('aria-pressed', String(b === button)); });
   document.querySelectorAll('[data-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== button.dataset.view));
   if (button.dataset.view !== 'sim') stop();
 });
+
+// reference numbers on the Physics tab point to the list on the Rationale tab
+document.querySelectorAll('[data-panel="physics"] a[href^="#ref-"]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  document.querySelector('.tabs [data-view="rationale"]').click();
+  const target = document.querySelector(a.getAttribute('href'));
+  if (target) { target.scrollIntoView({ block: 'center' }); target.classList.add('ref-flash'); setTimeout(() => target.classList.remove('ref-flash'), 1600); }
+}));
 
 (() => {
   const panel = $('[data-results-panel]');
@@ -249,8 +274,8 @@ function glow(x, y, color) {
 function captions(run) {
   if (run.account === 'classical') return [['', 'The expectation that failed: light at c through a resting ether, and an apparatus that keeps its shape.']];
   if (run.account === 'lorentz') return [
-    ['Lorentz', 'if this is the true rest frame (his ether), the moving arm is really shortened by its internal forces, and this is the true time.'],
-    ['Einstein', 'one frame among many; the shortening and the slow clock follow from the two principles.'],
+    ['Lorentz', `if this is the true rest frame (his ether), ${state.thetaDeg % 90 ? 'lengths along the motion are' : 'the moving arm is'} shortened by its internal forces, and this is the true time.`],
+    ['Einstein', 'one frame among many; the shortening and the slow clock follow from the geometry of spacetime.'],
   ];
   return [
     ['Lorentz', 'what the apparatus’s shortened rulers and slow clock report; its motion through the true rest frame cannot be detected.'],
@@ -274,7 +299,7 @@ function drawPanel(rect, run, scale, P) {
   const s = Math.min(state.s, sEnd); // hold the final picture after the last return
   const t = frameTime(run, s);
   const ext = extent(runs[0]);
-  const title = { classical: '1887 expectation · apparatus moving through the ether', lorentz: `Apparatus moving at ${fmt(run.beta)} c`, einstein: 'Apparatus at rest' }[run.account];
+  const title = { classical: rect.w < 520 ? '1887 expectation' : '1887 expectation · apparatus moving through the ether', lorentz: `Apparatus moving at ${fmt(run.beta)} c`, einstein: 'Apparatus at rest' }[run.account];
   panelFrame(rect, title, P);
 
   // captions and clocks, top-left
@@ -300,6 +325,7 @@ function drawPanel(rect, run, scale, P) {
     y = wrap(note, rect.x + 12, y, capW, { color: P.muted, size: 11.5 });
   }
   const top = y + 2;
+  const captionBottom = y;
 
   const centre = run.v === 0;
   const ox = centre ? rect.x + rect.w / 2 : rect.x + 20 + (-ext.x0) * scale;
@@ -370,12 +396,16 @@ function drawPanel(rect, run, scale, P) {
   // a note on tilted arms in a frame where the apparatus moves
   if (run.account === 'lorentz' && state.thetaDeg % 90 !== 0) {
     const narrow = rect.w < 760;
-    label(narrow ? 'Arms look tilted: only lengths along the motion shorten.' : 'The arms look tilted here: only lengths along the motion shorten.',
+    const chartHere = state.show.curve && state.view !== 'both' && rect.w >= 640;
+    // with no chart in the corner, put the note top right, clear of the speed arrow near the splitter
+    if (!narrow && !chartHere) label('The arms look tilted here: only lengths along the motion shorten.', rect.x + rect.w - 12, captionBottom + 14, { color: P.muted, size: 11.5, align: 'right' });
+    else label(narrow ? 'Arms look tilted: only lengths along the motion shorten.' : 'The arms look tilted here: only lengths along the motion shorten.',
       narrow ? rect.x + 12 : rect.x + rect.w - 12, rect.y + rect.h - (narrow ? 27 : 10), { color: P.muted, size: 11.5, align: narrow ? 'left' : 'right' });
   }
   ctx.restore();
 
-  if (state.show.curve && state.view !== 'both' && rect.w >= 640) drawCurve(rect, run, P);
+  state.chartShown = state.show.curve && state.view !== 'both' && rect.w >= 640;
+  if (state.chartShown) drawCurve(rect, run, P);
 }
 
 // Delay (arm 1 − arm 2) against rotation: the 1887 expectation and the relativistic result.
@@ -388,11 +418,11 @@ function drawCurve(rect, run, P) {
   const top = y + 40, bot = y + h - 22, mid = (top + bot) / 2;
   const py = (d) => mid - ((bot - top) / 2) * d / dMax;
   label('Delay, arm 1 − arm 2 (L/c)', x + 8, y + 15, { color: P.text, size: 11.5, weight: 600 });
-  label(isRel() ? 'dashed: 1887 · solid: measured' : 'expected in 1887; measured: about zero', x + 8, y + 30, { color: P.muted, size: 11 });
+  label(isRel() ? 'dashed: 1887 · solid: with contraction' : 'curve: expected in 1887 · found: about zero', x + 8, y + 30, { color: P.muted, size: 11 });
   ctx.strokeStyle = P.frame; ctx.beginPath(); ctx.moveTo(px(0), py(0)); ctx.lineTo(px(90), py(0)); ctx.stroke();
-  label(`+${fmt(dMax)}`, px(0) - 4, py(dMax) + 4, { color: P.muted, size: 10.5, align: 'right' });
+  label(`+${fmt(dMax, dMax < 0.05 ? 4 : 2)}`, px(0) - 4, py(dMax) + 4, { color: P.muted, size: 10.5, align: 'right' });
   label('0', px(0) - 4, py(0) + 4, { color: P.muted, size: 10.5, align: 'right' });
-  label(`−${fmt(dMax)}`, px(0) - 4, py(-dMax) + 4, { color: P.muted, size: 10.5, align: 'right' });
+  label(`−${fmt(dMax, dMax < 0.05 ? 4 : 2)}`, px(0) - 4, py(-dMax) + 4, { color: P.muted, size: 10.5, align: 'right' });
   ctx.strokeStyle = P.warn; ctx.lineWidth = 2; ctx.setLineDash(isRel() ? [5, 4] : []);
   ctx.beginPath();
   for (let d = 0; d <= 90; d += 2) { const v = delay(state.beta, d * DEG, 'classical'); d ? ctx.lineTo(px(d), py(v)) : ctx.moveTo(px(d), py(v)); }
@@ -427,7 +457,7 @@ function readings() {
     now: Math.max(0, s), ether: Math.max(0, frameTime(r, s)),
   };
 }
-function setResult(name, value) { const o = document.querySelector(`[data-result="${name}"]`); if (o && o.value !== value) o.value = value; }
+function setResult(name, value) { value = String(value).replace(/^-/, '−'); const o = document.querySelector(`[data-result="${name}"]`); if (o && o.value !== value) o.value = value; }
 function updateResults() {
   const { T1, T2, now, ether } = readings();
   setResult('clock', `${fmt(now)} L/c`);
@@ -438,16 +468,16 @@ function updateResults() {
   const G = g();
   setResult('len', {
     classical: 'unchanged',
-    moving: `${fmt(1 / G)} of its rest length`,
+    moving: `${fmt(1 / G)} of rest length`,
     rest: 'rest length (at rest)',
     both: `${fmt(1 / G)} of rest / rest length`,
   }[state.view]);
   if (state.step === 'run') {
     let text;
     if (now <= 0) text = 'The pulse is about to reach the splitter.';
-    else if (now < Math.min(T1, T2)) text = `Both halves on their way · apparatus clock ${fmt(now)} L/c`;
+    else if (now < Math.min(T1, T2)) text = `Both halves on their way · ${isRel() ? 'apparatus clock' : 'time'} ${fmt(now)} L/c`;
     else if (now < Math.max(T1, T2)) text = `Arm ${T1 < T2 ? 1 : 2} back at ${fmt(Math.min(T1, T2))} L/c; arm ${T1 < T2 ? 2 : 1} still on its way.`;
-    else text = Math.abs(T1 - T2) < 1e-6 ? `Both halves back together at ${fmt(T1)} L/c on the apparatus clock.` : `Arm ${T1 > T2 ? 1 : 2} back ${fmt(Math.abs(T1 - T2), 3)} L/c later.`;
+    else text = Math.abs(T1 - T2) < 1e-6 ? `Both halves back together at ${fmt(T1)} L/c${isRel() ? ' on the apparatus clock' : ''}.` : `Arm ${T1 > T2 ? 1 : 2} back ${fmt(Math.abs(T1 - T2), 3)} L/c later.`;
     const el = $('#liveLine'); if (el.textContent !== text) el.textContent = text;
   }
 }
@@ -455,7 +485,7 @@ function updateResults() {
 // ---------------------------------------------------------------- verdict
 const TRADE = '<div class="trade">'
   + '<div><h3>Lorentz</h3><p><b>Keeps:</b> one true rest frame (his ether) and one true time.</p><p><b>Adds:</b> moving bodies shorten and moving clocks slow, because the forces inside them change.</p><p><b>Owes:</b> a reason why no experiment can find the true rest frame. Defenders reply that this follows if all the forces that hold matter together share the same symmetry.</p></div>'
-  + '<div><h3>Einstein</h3><p><b>Keeps:</b> the old principle that uniform motion cannot be detected, now extended to light.</p><p><b>Adds:</b> light moves at c for every observer; lengths, durations and simultaneity depend on the frame.</p><p><b>Owes:</b> a physical account of why rods and clocks obey the principles. Defenders reply that the principles are the explanation.</p></div>'
+  + '<div><h3>Einstein</h3><p><b>Keeps:</b> the old principle that uniform motion cannot be detected, now extended to light.</p><p><b>Adds:</b> light moves at c for every observer; lengths, durations and simultaneity depend on the frame.</p><p><b>Owes:</b> an account of why rods and clocks obey the principles. Defenders reply that the geometry of spacetime, as Minkowski showed, is the explanation: it fixes how lengths and durations compare between frames.</p></div>'
   + '</div>';
 
 function finish() {
@@ -467,27 +497,29 @@ function finish() {
     const d = T1 - T2, key = Math.abs(d) < 1e-6 ? 'together' : d > 0 ? 'arm1' : 'arm2';
     const names = { together: 'together', arm1: 'arm 1 late', arm2: 'arm 2 late' };
     if (state.prediction) { right = state.prediction === key; chose = `You chose: ${names[state.prediction]}. `; }
+    // why one arm is late: the leg against the motion costs more than the leg with it gives back
+    const why1887 = key === 'together' ? '' : 'Along the motion, light goes out at c − v and back at c + v relative to the apparatus; the slow leg costs more time than the fast leg gives back, so a round trip along the motion takes longer than the slanted round trip across. The arm nearer the direction of motion comes back later. ';
     text = key === 'together'
-      ? `At ${state.thetaDeg}° the two halves happen to arrive together. Turn the apparatus and they would not: the chart shows the expected delay at each angle.`
-      : `Arm ${key === 'arm1' ? 1 : 2} is ${fmt(Math.abs(d), 3)} L/c late. Turning the apparatus should change the delay (see the chart), so the fringes should move as it turns. Michelson and Morley looked for that shift. They found far less than expected, consistent with none, at every angle they tried.`;
+      ? `At ${state.thetaDeg}° the two halves happen to arrive together. Turn the apparatus and they would not${state.chartShown ? ': the chart shows the expected delay at each angle' : ''}.`
+      : `Arm ${key === 'arm1' ? 1 : 2} is ${fmt(Math.abs(d), 3)} L/c late. ${why1887}Turning the apparatus should change the delay${state.chartShown ? ' (see the chart)' : ''}, so the fringes should move as it turns. Michelson and Morley looked for that shift. They found far less than expected, consistent with none, at every angle they tried.`;
   } else {
     const choice = clockChoices().find((c) => c.key === state.prediction);
     if (choice) {
       right = Math.abs(choice.value - 2) < 1e-9;
       const why = {
         c2: '',
-        c2g: `${fmt(2 * G)} L/c is the time in the frame where the apparatus moves; the clock riding with it runs slow by 1/γ, so it reads ${fmt(2 * G)} × ${fmt(1 / G)} = 2.00. `,
-        c2g2: `${fmt(2 * G * G)} L/c is the 1887 expectation for arm 1, with no shortening and no slow clock. `,
+        c2g: `${fmt(2 * G, clockDigits())} L/c is the time in the frame where the apparatus moves; the clock riding with it runs slow by 1/γ, so it reads ${fmt(2 * G, clockDigits())} × ${fmt(1 / G, clockDigits() + 1)} = 2.00. `,
+        c2g2: `${fmt(2 * G * G, clockDigits())} L/c is the 1887 expectation for an arm that lies along the motion, with no shortening and no slow clock. `,
       }[choice.key];
-      chose = `You chose: ${fmt(choice.value)} L/c. ${why}`;
+      chose = `You chose: ${fmt(choice.value, clockDigits())} L/c. ${why}`;
     }
     const angle = state.thetaDeg % 90 ? ' With the apparatus moving the arms look tilted, because only lengths along the motion shorten.' : '';
     if (state.view === 'moving') {
-      text = `Together. Time in this frame ${fmt(2 * G)}; apparatus clock ${fmt(T1)} L/c. The arm along the motion is ${fmt(1 / G)} of its rest length, which exactly makes up for its slower round trip.${angle} If this is the true rest frame, Lorentz reads ${fmt(2 * G)} as the true time and the apparatus clock as slow. Einstein reads ${fmt(2 * G)} as the time in one frame among many.`;
+      text = `Together. Time in this frame ${fmt(2 * G)}; apparatus clock ${fmt(T1)} L/c. ${state.thetaDeg % 90 ? `Lengths along the motion are ${fmt(1 / G)} of their rest value, which exactly makes up for the slower round trips.` : `The arm along the motion is ${fmt(1 / G)} of its rest length, which exactly makes up for its slower round trip.`}${angle} If this is the true rest frame, Lorentz reads ${fmt(2 * G)} as the true time and the apparatus clock as slow. Einstein reads ${fmt(2 * G)} as the time in one frame among many, in which the apparatus clock also runs slow.`;
     } else if (state.view === 'rest') {
       text = `Together at ${fmt(T1)} L/c on the apparatus clock. Einstein: the apparatus is at rest, both arms are L, and light goes at c out and back. Lorentz: the same numbers, read off shortened rulers and a slow clock whose motion through the true rest frame cannot be detected.`;
     } else {
-      text = `Same events, two frames: in both panels the halves are back together at ${fmt(T1)} L/c on the apparatus clock. Lorentz and Einstein draw the same two pictures. They disagree on what is behind them: whether the top frame is the true rest frame or just one frame among many.${angle}` + TRADE;
+      text = `Same events, two frames: in both panels the halves are back together at ${fmt(T1)} L/c on the apparatus clock. Lorentz and Einstein draw the same two pictures. They disagree on what is behind them: whether the top frame is the true rest frame or one frame among many.${angle}` + TRADE;
     }
   }
   const lead = right === null ? '' : `<strong>${right ? 'Right.' : 'Not quite.'}</strong> ${chose}`;
@@ -504,7 +536,7 @@ function finish() {
 $('#nextSteps').addEventListener('click', (e) => {
   const k = e.target.closest('[data-next]')?.dataset.next;
   if (!k) return;
-  if (k === 'again') { state.s = S0; state.finished = false; start(); return; }
+  if (k === 'again') { state.s = S0; state.finished = false; state.prediction = null; if (state.show.predict) showStep('question'); else start(); return; }
   setView(k);
 });
 
@@ -540,6 +572,10 @@ mountQonticShortcuts({
   reset: () => resetRun(),
   screenshot: () => document.querySelector('.qontic-media-toolbar button[aria-label="Screenshot"]')?.click(),
 });
+
+// Restore default settings: the app keeps nothing between visits, so the plain address is the
+// first-visit state (1887 view, 0.6 c, 0 degrees, prediction on).
+mountQonticDefaults({ host: document.querySelector('.controls') });
 
 rebuild();
 syncControls();

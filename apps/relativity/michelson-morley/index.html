@@ -8,15 +8,15 @@
 <link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
-<link rel="stylesheet" href="css/mm.css?v=0.2.3">
+<link rel="stylesheet" href="css/mm.css?v=0.2.7">
 </head>
 <body class="mm-app">
 <main class="shell">
 <header><div><p class="eyebrow">Q-Ontic · Relativity</p><h1>Michelson–Morley: Two Accounts</h1></div></header>
 <nav class="tabs" aria-label="App sections">
-  <button class="active" type="button" data-view="sim">Simulation</button>
-  <button type="button" data-view="physics">Physics</button>
-  <button type="button" data-view="rationale">Rationale</button>
+  <button class="active" type="button" data-view="sim" aria-pressed="true">Simulation</button>
+  <button type="button" data-view="physics" aria-pressed="false">Physics</button>
+  <button type="button" data-view="rationale" aria-pressed="false">Rationale</button>
 </nav>
 
 <section class="lab qontic-workspace" data-panel="sim">
@@ -61,7 +61,7 @@
         <span>Arm 1 back at</span><output data-result="t1">—</output>
         <span>Arm 2 back at</span><output data-result="t2">—</output>
         <span>Delay, arm 1 − arm 2</span><output data-result="diff">—</output>
-        <span>Arm along the motion</span><output data-result="len">—</output>
+        <span>Lengths along the motion</span><output data-result="len">—</output>
       </div>
     </section>
   </aside>
@@ -82,7 +82,7 @@
         <p class="story-links"><button type="button" class="link-button" id="setupBack">Back to the setup</button> · <button type="button" class="link-button" data-predict="skip">Skip and just run it</button></p>
       </div>
       <div id="runStep" class="story-step hidden">
-        <p class="story-live" id="liveLine"></p>
+        <p class="story-live" id="liveLine" aria-live="off"></p>
       </div>
       <div id="verdictStep" class="story-step hidden">
         <div id="verdict"></div>
@@ -100,6 +100,7 @@
   <h2>The 1887 expectation</h2>
   <p>Suppose light moves at c through a resting ether and the apparatus moves through it at speed v, keeping its shape. Along the motion, the light goes out at c − v relative to the apparatus and back at c + v. Across the motion, it must aim slightly ahead and travels a slanted path. With γ = 1/√(1 − v²/c²):</p>
   <p class="formula">t<sub>along</sub> = 2Lγ²/c, &nbsp; t<sub>across</sub> = 2Lγ/c, &nbsp; Δt = 2Lγ(γ − 1)/c ≈ Lv²/c³ for v ≪ c.</p>
+  <p>For an arm at angle α to the motion, the round trip takes 2Lγ²√(1 − (v²/c²) sin²α)/c, which gives the two times above at α = 0 and 90°.</p>
   <p>At the exaggerated 0.6 c of the simulation, γ = 1.25 and the exact delay is 0.625 L/c.</p>
   <p>Turning the apparatus by 90° swaps the arms and reverses the sign of Δt, so the fringes should move as it turns. The chart in the corner of the simulation shows the expected delay at each angle: zero at 45°, reversed at 90°. Michelson and Morley folded each light path with mirrors to about 11 m, or 2 × 10⁷ wavelengths. At Earth's orbital speed (v/c ≈ 10⁻⁴) and λ ≈ 550 nm, the expected shift for a 90° turn was 2Lv²/(λc²) ≈ 0.4 of a fringe. They found a shift “certainly less than the twentieth part of this, and probably less than the fortieth part,” consistent with none.<sup><a href="#ref-1">1</a></sup></p>
 
@@ -107,12 +108,13 @@
   <p>The views <em>Apparatus moving</em> and <em>Apparatus at rest</em> show the same events in two frames. With the apparatus moving at v, its arm along the motion is shorter by 1/γ and its clock runs slow by 1/γ. With the apparatus at rest, both arms are L, and markers at rest in the other frame stream past, closer together. Lorentz and Einstein both draw these two pictures. They differ in how they read them: for Lorentz one frame is the true rest frame, which he called the ether; for Einstein no frame is special.</p>
 
   <h2>Lorentz's account</h2>
-  <p>Keep the ether, and suppose that a body moving through it is shorter along its motion by the factor 1/γ. FitzGerald suggested this in 1889,<sup><a href="#ref-2">2</a></sup> and Lorentz independently soon after. Lorentz tied it to the forces that hold matter together: they are electromagnetic, and the field of a moving charge is flattened along the motion. The arm along the motion is then L/γ long, its round trip takes 2(L/γ)γ²/c = 2Lγ/c, exactly the time across. The two halves arrive together at every angle. In the simulation, the dotted outline shows each arm's length at rest.</p>
+  <p>The account here is Lorentz's as later authors, Bell among them, reconstruct it, not his own theory step by step. Keep the ether, and suppose that a body moving through it is shorter along its motion by the factor 1/γ. FitzGerald suggested in 1889 that moving bodies shorten by an amount of order v²/c²,<sup><a href="#ref-2">2</a></sup> and Lorentz independently in 1892; the exact factor came later, with Larmor and Lorentz. Lorentz supposed that the forces holding matter together change with motion as electromagnetic forces do: the field of a moving charge is flattened along the motion. The arm along the motion is then L/γ long, its round trip takes 2(L/γ)γ²/c = 2Lγ/c, exactly the time across. The two halves arrive together at every angle. In the simulation, the dotted outline shows each arm's length at rest.</p>
   <p>Contraction alone explains the null result. Larmor and Lorentz also found that processes in a moving body run slow by 1/γ, so the clock carried by the apparatus reads 2L/c when the halves return, not 2Lγ/c. The slow clocks are needed for the Kennedy–Thorndike experiment of 1932, which used arms of unequal length.<sup><a href="#ref-3">3</a></sup></p>
   <p>Turn the apparatus to 45° in this account and the arms no longer look perpendicular in the frame where the apparatus moves: contraction along the motion changes angles as well as lengths. In the apparatus's own measurements they are still at right angles, because its rulers have contracted too.</p>
 
   <h2>Einstein's account</h2>
   <p>In 1905 Einstein took two principles as starting points: the laws of physics are the same for every uniformly moving observer, and light moves at c for each of them.<sup><a href="#ref-4">4</a></sup> There is no ether, and no frame is special. In the apparatus's own frame both arms are L, light moves at c out and back, and each half returns after 2L/c. In a frame in which the apparatus moves, as in the <em>Apparatus moving</em> view, it is shorter and its clock is slow, exactly as Lorentz says. For Einstein these follow from the principles, which also fix how the forces inside the arms must behave; that frame has no special status.</p>
+  <p>In 1908 Minkowski recast the theory as the geometry of a single four-dimensional spacetime.<sup><a href="#ref-7">7</a></sup> Read this way, the shorter arm and the slow clock are how that geometry looks from a frame in which the apparatus moves, and need no separate cause.</p>
 
   <h2>What the two accounts agree on</h2>
   <p>Everything that can be measured in special relativity. In <em>Both</em>, the two panels run on the apparatus clock: the halves leave at 0 and return together at 2L/c in each. If the top frame is the true rest frame, Lorentz's account says that the true time is longer, 2Lγ/c, and that the apparatus clock is slow; no measurement can check that, because on this account the true rest frame cannot be found by any experiment.</p>
@@ -135,31 +137,32 @@
       <h3>Lorentz</h3>
       <p><b>Keeps:</b> one true rest frame (his ether) and one true time.</p>
       <p><b>Adds:</b> moving bodies shorten along their motion and moving clocks run slow, because the forces inside them change.</p>
-      <p><b>Owes:</b> a reason why no experiment can find the true rest frame. Defenders reply that this follows if all the forces that hold matter together share the same symmetry.<sup><a href="#ref-5">5</a>,<a href="#ref-6">6</a></sup></p>
+      <p><b>Owes:</b> a reason why no experiment can find the true rest frame. Defenders reply that this follows if all the forces that hold matter together share the same symmetry.<sup><a href="#ref-5">5</a></sup></p>
     </div>
     <div>
       <h3>Einstein</h3>
       <p><b>Keeps:</b> the old principle that uniform motion cannot be detected, now extended to light.</p>
       <p><b>Adds:</b> light moves at c for every observer; lengths, durations and simultaneity depend on the frame.</p>
-      <p><b>Owes:</b> a physical account of why rods and clocks obey the principles. Defenders reply that the principles are the explanation.</p>
+      <p><b>Owes:</b> an account of why rods and clocks obey the principles. Defenders reply that the geometry of spacetime, as Minkowski showed, is the explanation: it fixes how lengths and durations compare between frames.<sup><a href="#ref-7">7</a></sup></p>
     </div>
   </div>
 
   <h2>Why it belongs here</h2>
-  <p>Einstein's route is the one taught today: it is short and general. John Bell argued that Lorentz's longer road is still worth teaching, because it gives a physical picture of why moving things change, and because the facts do not force a choice between the two.<sup><a href="#ref-5">5</a></sup> Harvey Brown develops the dynamical view at book length.<sup><a href="#ref-6">6</a></sup> The companion app <a href="../bell-spaceships/index.html">Bell's Spaceships</a> takes Lorentz's road through a question that confuses many physicists.</p>
-  <p>Interpretations of quantum mechanics are in a similar position: views that agree on predictions and disagree on what is happening. One difference: some rivals, such as spontaneous-collapse models, are distinct theories with different predictions, now being tested.</p>
+  <p>Einstein's route is the accepted one and the one taught today: it is short and general. Lorentz's longer road agrees with it on every prediction. John Bell argued that it is still worth teaching, because it gives a physical picture of why moving rods shrink and moving clocks slow.<sup><a href="#ref-5">5</a></sup> Harvey Brown argues at book length, without a true rest frame, that this dynamical picture is the deeper explanation;<sup><a href="#ref-6">6</a></sup> defenders of the geometric view reply that the structure of spacetime is itself the explanation. The companion app <a href="../bell-spaceships/index.html">Bell's Spaceships</a> takes Lorentz's road through a question that confuses many physicists.</p>
+  <p>Interpretations of quantum mechanics are in a similar position: views that agree on predictions and disagree on what is happening, where an alternative can show what the accepted view leaves implicit. Two differences. Standard quantum mechanics has an open problem, measurement, that motivates its rivals; Einstein's relativity has no problem of that kind. And some quantum rivals, such as spontaneous-collapse models, are distinct theories with different predictions, now being tested.</p>
 
   <h2>References</h2>
   <ol class="references">
     <li id="ref-1">A. A. Michelson and E. W. Morley, “On the relative motion of the Earth and the luminiferous ether,” <em>American Journal of Science</em> (3rd series) <strong>34</strong> (203), 333–345 (1887), doi:10.2475/ajs.s3-34.203.333.</li>
-    <li id="ref-2">G. F. FitzGerald, “The ether and the Earth's atmosphere,” <em>Science</em> <strong>13</strong>, 390 (1889).</li>
+    <li id="ref-2">G. F. FitzGerald, “The ether and the Earth's atmosphere,” <em>Science</em> <strong>13</strong> (328), 390 (1889), doi:10.1126/science.ns-13.328.390.</li>
     <li id="ref-3">R. J. Kennedy and E. M. Thorndike, “Experimental establishment of the relativity of time,” <em>Physical Review</em> <strong>42</strong> (3), 400–418 (1932), doi:10.1103/PhysRev.42.400.</li>
-    <li id="ref-4">A. Einstein, “Zur Elektrodynamik bewegter Körper,” <em>Annalen der Physik</em> <strong>17</strong>, 891–921 (1905).</li>
-    <li id="ref-5">J. S. Bell, “How to teach special relativity,” <em>Progress in Scientific Culture</em> <strong>1</strong> (2) (1976). Reprinted in J. S. Bell, <em>Speakable and Unspeakable in Quantum Mechanics</em> (Cambridge University Press, 1987; 2nd ed. 2004), pp. 67–80.</li>
+    <li id="ref-4">A. Einstein, “Zur Elektrodynamik bewegter Körper,” <em>Annalen der Physik</em> <strong>17</strong>, 891–921 (1905), doi:10.1002/andp.19053221004.</li>
+    <li id="ref-5">J. S. Bell, “How to teach special relativity,” in <em>Speakable and Unspeakable in Quantum Mechanics</em>, 2nd ed. (Cambridge University Press, 2004), pp. 67–80, doi:10.1017/CBO9780511815676.011.</li>
     <li id="ref-6">H. R. Brown, <em>Physical Relativity: Space-time Structure from a Dynamical Perspective</em> (Oxford University Press, 2005).</li>
+    <li id="ref-7">H. Minkowski, “Raum und Zeit,” lecture at Cologne, 21 September 1908, <em>Physikalische Zeitschrift</em> <strong>10</strong>, 104 (1909).</li>
   </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=0.2.3"></script>
+<script type="module" src="js/app.js?v=0.2.7"></script>
 </body>
 </html>
