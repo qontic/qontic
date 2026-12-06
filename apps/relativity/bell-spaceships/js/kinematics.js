@@ -44,9 +44,11 @@ export function finalStrain(model) {
 }
 
 // Slider steps of 0.05; the cap also applies to shared links and direct callers.
+// Final proper gap gamma - k(gamma - 1) is kept at 0.35 L or more, so the drawn ships
+// (rest length 0.26 L) cannot overlap; every piece keeps at least 35% of its rest length.
 export function maxFrontSetting(beta) {
   const g = gammaOf(Math.min(Math.max(beta, 1e-4), 0.9999));
-  return Math.min(1.5, Math.floor((1 + 0.95 / (g - 1)) * 20 + 1e-10) / 20);
+  return Math.min(1.5, Math.floor((1 + 0.65 / (g - 1)) * 20 + 1e-10) / 20);
 }
 
 // Local stretch at a material point x0. Differentiating the prescribed

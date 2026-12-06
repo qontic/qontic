@@ -2,8 +2,9 @@ import '../../../../shared/qontic-controls.js?v=3.2';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js?v=3.7';
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShortcuts } from '../../../../shared/qontic-shortcuts.js?v=1';
-import { APP_RELEASE } from './release.js?v=0.6.5';
-import { makeModel, finalStrain, shipState, rearFrameView, peakStrainAt, rearTimeFor, findBreak, criticalBeta, runEnd, gammaOf, maxFrontSetting } from './kinematics.js?v=0.6.5';
+import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
+import { APP_RELEASE } from './release.js?v=0.6.7';
+import { makeModel, finalStrain, shipState, rearFrameView, peakStrainAt, rearTimeFor, findBreak, criticalBeta, runEnd, gammaOf, maxFrontSetting } from './kinematics.js?v=0.6.7';
 
 mountQonticShell({
   title: "Bell's Spaceships",
@@ -70,7 +71,9 @@ function resetRun() {
 }
 
 // ---------------------------------------------------------------- controls
-const stretchPercent = (x) => Math.abs(x) < 1e-12 ? '0' : (Math.abs(x) * 100).toFixed(Math.abs(x) < 0.01 ? 2 : 0);
+const stretchPercent = (x) => Math.abs(x) < 1e-12 ? '0' : (Math.abs(x) * 100).toFixed(Math.abs(x) < 0.01 ? 2 : Math.abs(x) < 0.2 ? 1 : 0);
+// two lengths printed with enough decimals that they do not read alike
+const twoLengths = (a, b) => { let d = 2; while (d < 5 && a.toFixed(d) === b.toFixed(d)) d += 1; return [a.toFixed(d), b.toFixed(d)]; };
 const fmt = (x, d = 2) => (Math.abs(x) < 0.5 * 10 ** -d ? 0 : x).toFixed(d);
 
 function updateHints() {
@@ -84,7 +87,7 @@ function updateHints() {
   $('#breakStrain').disabled = kk >= 1;
   $('#critHint').textContent = kk >= 1
     ? 'With this setting the thread is never stretched, so its breaking limit does not matter.'
-    : `It snaps at ${fmt(criticalBeta(state.breakStrain / (1 - kk)))} c or above.`;
+    : `It snaps at ${fmt(criticalBeta(state.breakStrain / (1 - kk)), 3)} c or above${kk ? ' (rear ship\u2019s speed)' : ''}.`;
   $('#kOut').value = fmt(kk);
   setPressed('.k-group', 'data-k', kk === 0 ? '0' : kk === 1 ? '1' : '');
   $('#accelOut').value = fmt(state.accel);
@@ -130,8 +133,14 @@ function syncControls() {
 
 // ---------------------------------------------------------------- story strip (setup, question, live line, verdict)
 function showStep(step) {
+  const was = state.step, active = document.activeElement;
   ['setup', 'question', 'run', 'verdict'].forEach((k) => $(`#${k}Step`).classList.toggle('hidden', k !== step));
   state.step = step;
+  // keyboard users: when the strip changes under them, move focus into the new step
+  if (was !== step && (active === document.body || $('#story').contains(active))) {
+    const target = $(`#${step}Step`).querySelector('button') || $(`#${step}Step`);
+    if (target && target.focus) target.focus({ preventScroll: true });
+  }
 }
 $('#setupNext').addEventListener('click', () => {
   if (state.askedOnce) start(); else showStep('question');
@@ -196,6 +205,8 @@ function start() {
     $('#questionStep').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     return false;
   }
+  // a run started from the setup or the verdict had no question asked; the tie-back (lastPrediction) covers it
+  if (state.step === 'setup' || state.step === 'verdict') state.prediction = null;
   if (state.finished || state.t >= tEnd) { state.t = T0; state.finished = false; }
   state.predictionAsked = true;
   state.askedOnce = true;
@@ -210,7 +221,7 @@ function start() {
 document.querySelector('.tabs').addEventListener('click', (event) => {
   const button = event.target.closest('[data-view]');
   if (!button) return;
-  document.querySelectorAll('.tabs [data-view]').forEach((b) => b.classList.toggle('active', b === button));
+  document.querySelectorAll('.tabs [data-view]').forEach((b) => { b.classList.toggle('active', b === button); b.setAttribute('aria-pressed', String(b === button)); });
   document.querySelectorAll('[data-panel]').forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== button.dataset.view));
   if (button.dataset.view !== 'sim' && state.running) { state.running = false; controlsEl.setAttribute('running', 'false'); }
 });
@@ -518,7 +529,9 @@ function drawShipPanel(r, s, P) {
   if (!pre) {
     const note = breakEvent && tB >= breakEvent.tRear
       ? `thread snapped when the gap in B's frame was ${fmt(snapState().sepShip)} L; it is now ${fmt(v.D)} L`
-      : v.D > 1.005 ? `C fired first in B's frame and pulls ahead: gap ${fmt(v.D)} L, thread's rest length 1.00 L${tB < Math.max(model.ships[0].t1, model.ships[1].t1) ? ' (while accelerating, B\u2019s frame is not the thread\u2019s rest frame)' : ''}`
+      : v.D > 1.005 ? (tB < Math.max(model.ships[0].t1, model.ships[1].t1)
+        ? `C fired first in B's frame and pulls ahead: gap ${fmt(v.D)} L, thread's rest length 1.00 L\n(while accelerating, B\u2019s frame is not the thread\u2019s rest frame)`
+        : `C fired first in B's frame and pulled ahead: gap ${fmt(v.D)} L, thread's rest length 1.00 L`)
         : `gap ${fmt(v.D)} L · thread's rest length 1.00 L`;
     caption(note, r, 0.5 * (xa + xb), y, hPx, P);
   }
@@ -539,12 +552,17 @@ function shipLabels(xB, xC, y, hPx, B, C, tauB, tauC, P, launch) {
   }
   const vb = launch ? `${fmt(B.v)}c` : 'at rest';
   const vc = `${fmt(C.v)}c`;
+  // ships drawn close together (high speed): one shared label instead of two overprinted ones
+  if (Math.abs(xC - xB) < 46) { label(vb === vc ? `both ${vc}` : `${vb} · ${vc}`, 0.5 * (xB + xC), bottom, { color: P.muted, size: 10.5, align: 'center' }); return; }
   label(vb, xB, bottom, { color: P.muted, size: 10.5, align: 'center' });
   label(vc, xC, bottom, { color: P.muted, size: 10.5, align: 'center' });
 }
 
 // Caption under the ships; moved to the top right of the panel if it would hit the distance marks.
 function caption(text, r, xc, y, hPx, P) {
+  // a second line (after \n) is drawn below the first, so long notes are not clipped
+  const [main, extra] = text.split('\n');
+  if (extra) { caption(main, r, xc, y, hPx, P); caption(extra, r, xc, y + 16, hPx, P); return; }
   ctx.font = '400 12.5px Inter, Arial, sans-serif';
   const w = ctx.measureText(text).width;
   let cy = y + hPx + 44;
@@ -745,7 +763,7 @@ function render() {
     setResult('v', differ ? `${fmt(vMean)} c (B ${fmt(B.v)}, C ${fmt(C.v)})` : `${fmt(vMean)} c`);
     setResult('sepLab', `${fmt(C.x - B.x)} L`);
     setResult('natural', differ ? 'none (speeds differ)' : `${fmt(natural)} L`);
-    setResult('strain', strain < -SLACK_MIN ? `slack ${Math.round(-strain * 100)}%` : `${stretchPercent(Math.max(0, strain))}%`);
+    setResult('strain', strain < -SLACK_MIN ? `slack ${Math.round(-strain * 100)}%` : strain < -1e-9 ? 'slack, under 0.5%' : `${stretchPercent(Math.max(0, strain))}%`);
     setResult('sepShip', `${fmt(t > 0 ? rearFrameView(model, t).D : 1)} L`);
     setResult('status', 'intact');
   }
@@ -767,7 +785,8 @@ function setResult(name, value) { const o = document.querySelector(`[data-result
 function updateLiveLine(t, v, gap, natural, strain, broken) {
   if (state.step !== 'run') return;
   let text;
-  if (t <= T0 && !state.running) text = 'Press Start to run.';
+  if (t <= T0 && !state.running) text = state.challenge === 'hold' ? 'Challenge: keep the thread intact by moving the \u201cHold the front ship back\u201d slider, then press Start.'
+    : state.challenge === 'unstretched' ? 'Challenge: keep the thread exactly unstretched with the front engine, then press Start.' : 'Press Start to run.';
   else if (t < 0) text = 'A\u2019s light flash is on its way to B and C.';
   else if (broken) { const b = snapState(); text = uneven(b.vB, b.vC) ? `Snapped at ${fmt(b.v)} c: the gap was ${fmt(b.gap)} L and its most stretched part reached the ${Math.round(b.strain * 100)}% limit.` : `Snapped at ${fmt(b.v)} c: the gap was ${fmt(b.gap)} L, the relaxed length of the thread only ${fmt(b.nat)} L.`; }
   else if (state.k !== 0 && t > 0 && uneven(shipState(model, 0, t).v, shipState(model, 1, t).v)) text = `Mean speed ${fmt(v)} c · gap between ships ${fmt(gap)} L · ships at different speeds · greatest stretch ${stretchPercent(Math.max(0, strain))}% (snaps at ${Math.round(state.breakStrain * 100)}%)`;
@@ -796,8 +815,8 @@ function finish() {
   } else if (state.k === 1) {
     outcome = `The thread held, unstretched: the gap shrank to ${fmt(1 / g)} L together with it.`;
     why = 'Within this family of engine settings, only this one (k = 1, Born-rigid motion) does that. A strong thread tied to light ships would pull them into approximately this motion.';
-  } else if (fs > 0) outcome = `The thread held, stretched by ${stretchPercent(fs)}%, below its ${lim}% limit: the gap ended at ${fmt(gapEnd)} L, its relaxed length ${fmt(1 / g)} L.`;
-  else outcome = `The thread held but went slack: the gap ended at ${fmt(gapEnd)} L, shorter than its relaxed length ${fmt(1 / g)} L.`;
+  } else if (fs > 0) { const [a, b] = twoLengths(gapEnd, 1 / g); outcome = `The thread held, stretched by ${stretchPercent(fs)}%, below its ${lim}% limit: the gap ended at ${a} L, its relaxed length ${b} L.`; }
+  else { const [a, b] = twoLengths(gapEnd, 1 / g); outcome = `The thread held but went slack: the gap ended at ${a} L, shorter than its relaxed length ${b} L.`; }
   let lead = '';
   if (state.prediction === 'depends') {
     lead = '<strong>Wrong.</strong> It does not depend on the frame. ';
@@ -811,16 +830,21 @@ function finish() {
     if (lp.beta === state.beta && lp.eps === state.breakStrain && lp.k === state.k) {
       const said = { snaps: 'It snaps', holds: 'It holds', depends: 'It depends on the frame' }[lp.p];
       const verdict = lp.p !== 'depends' && (lp.p === 'snaps') === snapped ? 'Correct.' : 'Wrong.';
-      lead = `<strong>${verdict}</strong> ${state.layout === 'lab' ? 'Same setup' : 'Same run, another view'}. You predicted \u201c${said}\u201d. `;
+      lead = `<strong>${verdict}</strong> You predicted \u201c${said}\u201d for this setup. `;
     }
   }
   if (snapped && state.k === 0 && ['frames', 'all'].includes(state.layout)) {
     const gf = model.gammaF;
-    why += ` In the ships\u2019 frame (lower panel), C fired first. It pulled ahead, and the gap grew past the thread\u2019s rest length L. Once both coast, the gap is γL = ${fmt(gf)} L. Same break, told in another frame.`;
+    why += ` In the ships\u2019 frame (${state.layout === 'all' ? 'middle' : 'lower'} panel), C fired first. It pulled ahead, and the gap grew past the thread\u2019s rest length L. Once both coast, the gap is γL = ${fmt(gf)} L. Same break, told in another frame.`;
   }
   $('#verdict').innerHTML = lead + outcome + (why ? ` <span class="feedback">${why}</span>` : '');
   const next = [];
-  if (state.challenge) {
+  const cs = state.challengeSet;
+  const changed = state.challenge === 'hold' && cs && (cs.beta !== state.beta || cs.eps !== state.breakStrain);
+  if (changed) {
+    $('#verdict').insertAdjacentHTML('beforeend', ' <strong>Not this way:</strong> the challenge keeps the final speed and the thread\u2019s limit as they were. Use the front engine.');
+    next.push(['restoreChallenge', 'Put them back']);
+  } else if (state.challenge) {
     state.tries += 1;
     if (!snapped && (state.challenge === 'hold' || state.k === 1)) {
       const heldOnly = state.challenge === 'hold' && state.k !== 1;
@@ -844,12 +868,18 @@ $('#nextSteps').addEventListener('click', (e) => {
   if (k === 'challenge' || k === 'unstretched') {
     revealExplore(true);
     state.challenge = k === 'challenge' ? 'hold' : 'unstretched'; state.tries = 0;
+    state.challengeSet = { beta: state.beta, eps: state.breakStrain, accel: state.accel };
     $('#verdict').innerHTML = state.challenge === 'unstretched'
       ? 'You kept it intact. Now adjust the front engine so the thread stays exactly unstretched throughout the run, then press Start.'
       : 'Keep the thread intact by moving the \u201cHold the front ship back\u201d slider in the controls, then press Start. The ships must still reach the same final speed. Should the front ship pull away faster or slower?';
     $('#nextSteps').innerHTML = '';
     $('#kSlider').focus();
     return;
+  }
+  if (k === 'restoreChallenge') {
+    const cs = state.challengeSet;
+    state.beta = cs.beta; state.breakStrain = cs.eps; $('#beta').value = cs.beta; $('#breakStrain').value = Math.round(cs.eps * 100);
+    rebuild(); resetRun(); return;
   }
   if (k === 'k1') { state.challenge = false; revealRigid(); }
   if (k === 'k1' || k === 'k0') { setK(k === 'k1' ? 1 : 0); start(); }
@@ -885,6 +915,7 @@ mountQonticMedia({
   beginRecording: () => { const was = state.running; if (!was && !start()) throw new Error('Answer the question before recording.'); return was; },
   endRecording: (was) => { if (!was) { state.running = false; controlsEl.setAttribute('running', 'false'); } },
 });
+mountQonticDefaults({ host: document.querySelector('.controls') });
 mountQonticShortcuts({
   togglePlayback: () => (state.running ? controlsEl.dispatchEvent(new CustomEvent('qontic:stop')) : start()),
   reset: () => resetRun(),

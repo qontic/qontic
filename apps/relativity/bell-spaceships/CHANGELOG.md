@@ -1,5 +1,26 @@
 # Bell's Spaceships — changelog
 
+## 0.6.7 (2026-12-02)
+After a ten-student simulated review of 0.6.6 (project doc 2026-12-02-bell-spaceships-0.6.7-student-review). The model is unchanged except the front-engine limit.
+- Bug: at high speed with the front engine at its limit the ships overlapped (0.99 c, k = 1.15: gap 0.01 L, ships drawn 0.26 L long). The limit now keeps the final gap in the ships' frame at 0.35 L or more (k ≤ 1 + 0.65/(γ − 1); 1.10 at 0.99 c). Overprinted speed labels merge into one.
+- Bug: the "Can you make it hold?" challenge could be won by raising the thread's limit or changing the speed. Those changes are now refused with "Put them back"; the instruction stays on screen after a slider move. Test added.
+- Bug: after "See it from the ships' frame" (or Run again) the verdict began with a bare "Wrong." for a run with no question. The tie-back now appears: "You predicted … for this setup."
+- Bug: rounding contradictions. Snap threshold to three decimals ("0.553 c"; rear ship's speed when k ≠ 0); stretches below 20% to one decimal; lengths in the verdict get enough decimals to differ (no more "1.00 L, shorter than 1.00 L"); a slack thread under 0.5% shows "slack, under 0.5%", not 0%.
+- The verdict names the ships'-frame panel correctly in the All view (middle, not lower).
+- All view: the ships'-frame caption wraps onto two lines instead of being cut off; "pulls ahead" becomes "pulled ahead" once both ships coast.
+- Tooltips: Launch frame and Ships' frame say "with identical engines" (the L and γL statements hold only then); All has a tooltip.
+- Physics: the geometric view's own explanation in "In spacetime" (one geometry for all matter, hence one contraction factor); after "Same number, different story", the two frames are not the two accounts. "red star" → "star". Rationale: "The rival, geometrical view" → "The geometrical view, the form most textbooks now teach"; Larmor added beside Poincaré; "Dewan and Beran, and Dewan".
+- Page description: no longer calls it Bell's question to the CERN Theory Division (Dewan and Beran published it in 1959).
+- References 2–7: DOIs added (checked against Crossref).
+- Accessibility: keyboard focus moves into the story strip when it changes; the live line and Results no longer flood screen readers; section tabs report which is open.
+
+## 0.6.6 (2026-12-02)
+Brought up to the App Standard after the audit of 2 December; framing as decided for Michelson–Morley 0.2.7. No change to the model or the numbers.
+- "Restore default settings" button (shared) at the foot of the control panel: reloads the plain address (the app keeps nothing between visits).
+- Rationale: Einstein's account named as the accepted one, with Bell's case that the dynamical route gives insight the shorter one can hide. Quantum parallel: an alternative can show what the accepted view leaves implicit; standard quantum mechanics has an open measurement problem that relativity lacks.
+- Reference 1 (Bell): cited as a chapter of Speakable and Unspeakable in Quantum Mechanics, 2nd ed. (CUP, 2004), pp. 67–80, with its DOI (Crossref); the 1976 journal printing, which could not be confirmed, is dropped.
+- Levels and a quiz are not added: the app already asks for a prediction before the first run and opens its controls after it.
+
 ## 0.6.5 (2026-11-07)
 - Require an answer before the first run, including Start, keyboard and recording entry points. Remove the skip link and optional-prediction switch.
 - Show “Correct” or “Wrong” at the start of the result, including when the answer is “It depends on the frame”. Reruns can start directly.

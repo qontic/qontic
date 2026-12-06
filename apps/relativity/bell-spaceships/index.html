@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bell's Spaceships — Q-Ontic Lab</title>
-<meta name="description" content="Two spaceships joined by a thread accelerate identically. Does the thread break? John Bell's question to the CERN theory division, shown in the launch frame, the ships' frame and spacetime.">
+<meta name="description" content="Two spaceships joined by a thread accelerate identically. Does the thread break? The problem John Bell put to colleagues at CERN in his 1976 essay, shown in the launch frame, the ships' frame and spacetime.">
 <link rel="icon" type="image/svg+xml" href="../../../shared/favicon.svg">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
 <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
-<link rel="stylesheet" href="css/spaceships.css?v=0.6.5">
+<link rel="stylesheet" href="css/spaceships.css?v=0.6.7">
 </head>
 <body class="spaceship-app">
 <main class="shell">
 <header><div><p class="eyebrow">Q-Ontic · Relativity</p><h1>Bell's Spaceships</h1></div></header>
 <nav class="tabs" aria-label="App sections">
-  <button class="active" type="button" data-view="sim">Simulation</button>
-  <button type="button" data-view="physics">Physics</button>
-  <button type="button" data-view="rationale">Rationale</button>
+  <button class="active" type="button" data-view="sim" aria-pressed="true">Simulation</button>
+  <button type="button" data-view="physics" aria-pressed="false">Physics</button>
+  <button type="button" data-view="rationale" aria-pressed="false">Rationale</button>
 </nav>
 
 <section class="lab qontic-workspace" data-panel="sim">
@@ -51,10 +51,10 @@
         <div class="qontic-control-section">
           <div class="qontic-control-section-title">View</div>
           <div class="qontic-app-toggle-group view-group" role="group" aria-label="View">
-            <button class="qontic-app-toggle active" type="button" data-layout="lab" aria-pressed="true" title="A's frame only: the ships stay L apart and the moving thread is shorter than at rest.">Launch frame</button>
-            <button class="qontic-app-toggle" type="button" data-layout="frames" aria-pressed="false" title="Add the rear ship's frame, where the ships end up γL apart.">+ Ships' frame</button>
+            <button class="qontic-app-toggle active" type="button" data-layout="lab" aria-pressed="true" title="A's frame only. With identical engines the ships stay L apart while the moving thread is shorter than at rest.">Launch frame</button>
+            <button class="qontic-app-toggle" type="button" data-layout="frames" aria-pressed="false" title="Add the rear ship's frame. With identical engines the ships end up γL apart there.">+ Ships' frame</button>
             <button class="qontic-app-toggle" type="button" data-layout="spacetime" aria-pressed="false" title="Worldlines of A, B and C with lines of simultaneity.">Spacetime</button>
-            <button class="qontic-app-toggle" type="button" data-layout="all" aria-pressed="false">All</button>
+            <button class="qontic-app-toggle" type="button" data-layout="all" aria-pressed="false" title="Launch frame, ships' frame and spacetime together.">All</button>
           </div>
         </div>
         </div>
@@ -81,12 +81,12 @@
     <section class="results-panel qontic-panel" data-results-panel aria-label="Results">
       <div class="results-head"><strong>Results</strong><button type="button" data-results-collapse aria-label="Collapse results">−</button></div>
       <div class="results-body">
-        <span id="vLabel">Speed of the ships</span><output data-result="v">—</output>
-        <span>Gap between ships</span><output data-result="sepLab">—</output>
-        <span>Thread's relaxed length</span><output data-result="natural">—</output>
-        <span>Greatest stretch</span><output data-result="strain">—</output>
-        <span class="ship-only hidden">Gap, ships' frame</span><output class="ship-only hidden" data-result="sepShip">—</output>
-        <span>Thread</span><output data-result="status">—</output>
+        <span id="vLabel">Speed of the ships</span><output data-result="v" aria-live="off">—</output>
+        <span>Gap between ships</span><output data-result="sepLab" aria-live="off">—</output>
+        <span>Thread's relaxed length</span><output data-result="natural" aria-live="off">—</output>
+        <span>Greatest stretch</span><output data-result="strain" aria-live="off">—</output>
+        <span class="ship-only hidden">Gap, ships' frame</span><output class="ship-only hidden" data-result="sepShip" aria-live="off">—</output>
+        <span>Thread</span><output data-result="status" aria-live="off">—</output>
         <span class="results-note hidden" id="resultsNote">Frozen at the moment it snapped; the ships on screen keep going.</span>
       </div>
     </section>
@@ -114,7 +114,7 @@
         <p class="story-links"><button type="button" class="link-button" id="setupBack">Back to the setup</button></p>
       </div>
       <div id="runStep" class="story-step hidden">
-        <p class="story-live" id="liveLine"></p>
+        <p class="story-live" id="liveLine" aria-live="off"></p>
       </div>
       <div id="verdictStep" class="story-step hidden">
         <div id="verdict"></div>
@@ -141,11 +141,12 @@
   <p>Bell adds a proviso: the contraction is what happens to a bound object accelerated gently, so that its internal forces keep it near equilibrium. A strong thread tied to light ships would instead pull the ships together, and nothing would break. Here the ships are taken to be far too massive for the thread to move them.</p>
 
   <h2>The same result in the ships' frame</h2>
-  <p>Choose <em>+ Ships' frame</em>. The lower panel is the momentary rest frame of the rear ship B. There the ships did not start together: the front ship C started first and pulls ahead. When both coast, they are at rest relative to each other a distance γL apart, and the thread, of rest length L, is stretched by γ − 1. Same number, different story.</p>
+  <p>Choose <em>+ Ships' frame</em>. The lower panel is the momentary rest frame of the rear ship B. There the ships did not start together: the front ship C started first and pulls ahead. When both coast, they are at rest relative to each other a distance γL apart, and the thread, of rest length L, is stretched by γ − 1. Same number, different story. The two frames belong to one theory: A's frame is not Lorentz's account and the ships' frame is not Einstein's; either account can be told in either frame (see Rationale).</p>
   <p>Why γL: two objects moving together at speed v that are a distance L apart in A's frame are γL apart in their own frame. This is length contraction read the other way round, since A sees their own separation γL contracted to L. The clocks (Display) show where the extra distance comes from: in B's frame C's clock reads ahead of B's by γvL/c² once both coast, so C fired first.</p>
 
   <h2>In spacetime</h2>
-  <p>The spacetime diagram plots the worldlines in A's frame, time upward, light at 45°. The horizontal dashed line joins events that happen at the same time for A; the gap along it stays L. The tilted line joins events at the same time for B; the gap along it grows. The shaded band is the thread's history, and the red star marks the break.</p>
+  <p>The spacetime diagram plots the worldlines in A's frame, time upward, light at 45°. The horizontal dashed line joins events that happen at the same time for A; the gap along it stays L. The tilted line joins events at the same time for B; the gap along it grows. The shaded band is the thread's history, and the star marks the break.</p>
+  <p>On the geometric view this diagram is itself the explanation. The thread's rest length is L, and the distance between the two worldlines in the ships' common rest frame grows to γL; what A describes as a contracted thread held at L is the same fact seen from A's frame. One spacetime geometry governs every kind of matter alike, which is why everything moving contracts by the same factor.</p>
 
   <h2>Changing the front engine</h2>
   <p>Contraction by itself breaks nothing: the ships contract too, and nobody expects them to break. The thread breaks because the gap between its ends does not shrink with it.</p>
@@ -168,29 +169,30 @@
 
 <section class="details-panel qontic-panel qontic-reading-panel hidden" data-panel="rationale">
   <h2>Bell's question at CERN</h2>
-  <p>John Bell described this problem in 1976, in an essay on how to teach special relativity. He put it to a distinguished experimental physicist, who refused to accept that the thread breaks and thought Bell had misread relativity. They took it to the CERN Theory Division. An informal canvass there produced, by Bell's account, a clear consensus that the thread would not break. Bell added that many who first answer wrongly reach the right answer on further reflection, usually by working out how things look to B or C, and accept it “perhaps only with a residual feeling of unease”, although the conclusion is “perfectly trivial in terms of A's account of things, including the Fitzgerald contraction” (p. 68).<sup><a href="#ref-1">1</a></sup> The same effect had been analysed earlier by Dewan and Beran.<sup><a href="#ref-2">2</a>,<a href="#ref-3">3</a></sup></p>
+  <p>John Bell described this problem in 1976, in an essay on how to teach special relativity. He put it to a distinguished experimental physicist, who refused to accept that the thread breaks and thought Bell had misread relativity. They took it to the CERN Theory Division. An informal canvass there produced, by Bell's account, a clear consensus that the thread would not break. Bell added that many who first answer wrongly reach the right answer on further reflection, usually by working out how things look to B or C, and accept it “perhaps only with a residual feeling of unease”, although the conclusion is “perfectly trivial in terms of A's account of things, including the Fitzgerald contraction” (p. 68).<sup><a href="#ref-1">1</a></sup> The same effect had been analysed earlier by Dewan and Beran, and by Dewan.<sup><a href="#ref-2">2</a>,<a href="#ref-3">3</a></sup></p>
 
   <h2>Why it belongs here</h2>
+  <p>Einstein's account is the accepted one and the one taught today. Bell's case is that the older, dynamical route still gives insight that the shorter one can hide, and this problem is his example.</p>
   <p>Bell's impression was that “those with a more classical education, knowing something of the reasoning of Larmor, Lorentz, and Poincaré, as well as that of Einstein, have stronger and sounder instincts” (p. 68).<sup><a href="#ref-1">1</a></sup></p>
   <p>He saw two differences between Lorentz's approach and Einstein's. One is philosophy. Lorentz held that there is a real state of rest, defined by the aether, which the laws of physics hide from experiment; Einstein declared “really resting” and “really moving” meaningless. In Bell's words, “The facts of physics do not oblige us to accept one philosophy rather than the other. And we need not accept Lorentz's philosophy to accept a Lorentzian pedagogy.” The other is style. Einstein starts from the hypothesis that the laws look the same to all observers in uniform motion, which gives “a very concise and elegant formulation”; the older route starts from the laws in one frame and works out what happens to moving matter and moving observers. Bell made “no reservation whatever about the power and precision of Einstein's approach”, but added: “The longer road sometimes gives more familiarity with the country” (p. 77).<sup><a href="#ref-1">1</a></sup></p>
   <p>The thread question is a case in point: it is asked in one frame, about one object, and that frame answers it directly. Bell's pedagogy needs no aether: A's frame is used only because the question is asked there, and the same reasoning works in any inertial frame.</p>
-  <p>Brown and Pooley turn Bell's pedagogy into a claim about explanation: rods contract and clocks slow because the laws governing matter are Lorentz covariant, and Minkowski's geometry codifies that symmetry rather than explaining it. They also stress what this assumes: that all the laws holding matter together share the Lorentz symmetry of Maxwell's equations, and that stable rods and clocks need a quantum theory of matter, not classical electromagnetism.<sup><a href="#ref-5">5</a></sup> The rival, geometrical view takes the structure of spacetime itself, as described by Minkowski, to be what explains why rods and clocks behave this way; Janssen gives a careful statement of it and a critique of the dynamical account.<sup><a href="#ref-6">6</a></sup> Which account counts as the explanation is still debated by philosophers of physics.</p>
+  <p>Brown and Pooley turn Bell's pedagogy into a claim about explanation: rods contract and clocks slow because the laws governing matter are Lorentz covariant, and Minkowski's geometry codifies that symmetry rather than explaining it. They also stress what this assumes: that all the laws holding matter together share the Lorentz symmetry of Maxwell's equations, and that stable rods and clocks need a quantum theory of matter, not classical electromagnetism.<sup><a href="#ref-5">5</a></sup> The geometrical view, the form most textbooks now teach, takes the structure of spacetime itself, as described by Minkowski, to be what explains why rods and clocks behave this way; Janssen gives a careful statement of it and a critique of the dynamical account.<sup><a href="#ref-6">6</a></sup> Which account counts as the explanation is still debated by philosophers of physics.</p>
 
   <h2>Why it belongs on Q-Ontic</h2>
-  <p>Lorentz's account (as completed by Poincaré) and Einstein's agree on every prediction and differ on what explains them, each making some questions easy and others hard. The app's two frames are not those two accounts: both frames belong to one theory, and either account can use either frame. Interpretations of quantum mechanics are in a similar position to Lorentz's and Einstein's accounts, with one difference: some rivals, such as spontaneous-collapse models, are distinct theories with different predictions, now being tested.</p>
+  <p>Lorentz's account (with Larmor's work, and as completed by Poincaré) and Einstein's agree on every prediction and differ on what explains them, each making some questions easy and others hard. The app's two frames are not those two accounts: both frames belong to one theory, and either account can use either frame. Interpretations of quantum mechanics are in a similar position to Lorentz's and Einstein's accounts: an alternative to the accepted view can show what it leaves implicit. Two differences. Standard quantum mechanics has an open problem, measurement, that motivates its rivals; Einstein's relativity has no problem of that kind. And some quantum rivals, such as spontaneous-collapse models, are distinct theories with different predictions, now being tested.</p>
 
   <h2>References</h2>
   <ol class="references">
-    <li id="ref-1">J. S. Bell, “How to teach special relativity,” <em>Progress in Scientific Culture</em> <strong>1</strong> (2) (1976). Reprinted in J. S. Bell, <em>Speakable and Unspeakable in Quantum Mechanics</em> (Cambridge University Press, 1987; 2nd ed. 2004), pp. 67–80.</li>
-    <li id="ref-2">E. M. Dewan and M. J. Beran, “Note on stress effects due to relativistic contraction,” <em>American Journal of Physics</em> <strong>27</strong>, 517–518 (1959).</li>
-    <li id="ref-3">E. M. Dewan, “Stress effects due to Lorentz contraction,” <em>American Journal of Physics</em> <strong>31</strong>, 383–386 (1963).</li>
-    <li id="ref-4">H. Nikolić, “Relativistic contraction of an accelerated rod,” <em>American Journal of Physics</em> <strong>67</strong>, 1007–1012 (1999).</li>
-    <li id="ref-5">H. R. Brown and O. Pooley, “The origin of the spacetime metric: Bell's ‘Lorentzian pedagogy’ and its significance in general relativity,” in <em>Physics Meets Philosophy at the Planck Scale</em>, edited by C. Callender and N. Huggett (Cambridge University Press, 2001), pp. 256–272.</li>
-    <li id="ref-6">M. Janssen, “Drawing the line between kinematics and dynamics in special relativity,” <em>Studies in History and Philosophy of Modern Physics</em> <strong>40</strong>, 26–52 (2009).</li>
-    <li id="ref-7">M. Born, “Die Theorie des starren Elektrons in der Kinematik des Relativitätsprinzips,” <em>Annalen der Physik</em> <strong>335</strong> (4th series, vol. 30), 1–56 (1909).</li>
+    <li id="ref-1">J. S. Bell, “How to teach special relativity,” in <em>Speakable and Unspeakable in Quantum Mechanics</em>, 2nd ed. (Cambridge University Press, 2004), pp. 67–80, doi:10.1017/CBO9780511815676.011.</li>
+    <li id="ref-2">E. M. Dewan and M. J. Beran, “Note on stress effects due to relativistic contraction,” <em>American Journal of Physics</em> <strong>27</strong>, 517–518 (1959), doi:10.1119/1.1996214.</li>
+    <li id="ref-3">E. M. Dewan, “Stress effects due to Lorentz contraction,” <em>American Journal of Physics</em> <strong>31</strong>, 383–386 (1963), doi:10.1119/1.1969514.</li>
+    <li id="ref-4">H. Nikolić, “Relativistic contraction of an accelerated rod,” <em>American Journal of Physics</em> <strong>67</strong>, 1007–1012 (1999), doi:10.1119/1.19161.</li>
+    <li id="ref-5">H. R. Brown and O. Pooley, “The origin of the spacetime metric: Bell's ‘Lorentzian pedagogy’ and its significance in general relativity,” in <em>Physics Meets Philosophy at the Planck Scale</em>, edited by C. Callender and N. Huggett (Cambridge University Press, 2001), pp. 256–272, doi:10.1017/CBO9780511612909.012.</li>
+    <li id="ref-6">M. Janssen, “Drawing the line between kinematics and dynamics in special relativity,” <em>Studies in History and Philosophy of Modern Physics</em> <strong>40</strong>, 26–52 (2009), doi:10.1016/j.shpsb.2008.06.004.</li>
+    <li id="ref-7">M. Born, “Die Theorie des starren Elektrons in der Kinematik des Relativitätsprinzips,” <em>Annalen der Physik</em> <strong>335</strong> (4th series, vol. 30), 1–56 (1909), doi:10.1002/andp.19093351102.</li>
   </ol>
 </section>
 </main>
-<script type="module" src="js/app.js?v=0.6.5"></script>
+<script type="module" src="js/app.js?v=0.6.7"></script>
 </body>
 </html>
