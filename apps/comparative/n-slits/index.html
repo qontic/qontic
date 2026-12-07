@@ -36,9 +36,9 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-    <script src="js/palette.js?cache=te459"></script>
+    <script src="js/palette.js?cache=te488"></script>
     <script>window.qonticTemplateLayout = true;</script>
-    <script src="js/double-slit.js?cache=te459"></script>
+    <script src="js/double-slit.js?cache=te488"></script>
     <link rel="stylesheet" href="css/qsf-style.css?v=20260908-layout3">
     <script defer src="../../../shared/back-home.js"></script>
     <style>
@@ -60,12 +60,12 @@
       }
     </style>
     <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=3.7">
-    <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
-    <link rel="stylesheet" href="css/qontic-template.css?cache=te459">
+    <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.6">
+    <link rel="stylesheet" href="css/qontic-template.css?cache=te488">
     <script type="importmap">
       {"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
     </script>
-    <script type="module" src="js/qontic-template.js?cache=te459"></script>
+    <script type="module" src="js/qontic-template.js?cache=te488"></script>
 </head>
 <body>
   <!-- Loading overlay — visible until JS init completes -->
@@ -104,9 +104,8 @@
      <div id="psiTabs" class="container">
         <!-- Fixed experiment controls — always visible above all tabs -->
         <div id="experiment-bar">
-            <button type="button" id="niceFringesButton" class="qontic-app-toggle" title="Choose slit width, separation, screen distance, screen length and source width so that the screen shows a clean series of bumps, the central one tallest. The choice is checked on the screen density computed with the app's wave model. Starts a new run.">Nice fringes</button>
-            <button id="toggleWhichPath" data-tip="Cycle the ideal which-slit detector through the open slits. A detector at one slit records whether the particle passed that slit or another one: the two detector-tagged waves add incoherently, while the other slits stay coherent with each other.">No Detectors</button>
-            <button id="toggleView" data-tip="Cycle view: Orthodox (sampled detections) → Pilot-Wave (guided trajectories) → Many-Worlds (outcome weights and one record). Changing interpretation preserves the run and accumulated hits.">Orthodox</button>
+            <button type="button" id="niceFringesButton" class="qontic-app-toggle" title="Choose slit width, separation, screen distance, screen length and source width that make the screen pattern easy to read. Starts a new run.">Best settings</button>
+            <button id="toggleView" data-tip="Cycle view: Orthodox (sampled detections) → Pilot Wave (guided trajectories) → Many Worlds (outcome weights and one record). Changing interpretation preserves the run and accumulated hits.">Orthodox</button>
             <div id="setupBtnStatus" class="btn-status-line">&nbsp;</div>
         </div>
         <div id="slit-count-bar" class="slit-count-bar">
@@ -324,7 +323,7 @@
                <td class="label">Packet Speed:</td>
 	       <td align=right class="value" id="waveSpeed">0</td><td> 
              </tr>
-              <tr data-tip="Central energy of the packet, E = ħ²k²/(2m) = h²/(2mλ²). It is not assigned to individual Pilot-Wave trajectories.">
+              <tr data-tip="Central energy of the packet, E = ħ²k²/(2m) = h²/(2mλ²). It is not assigned to individual Pilot Wave trajectories.">
                <td class="label">Energy:</td>
 	       <td align=right class="value" id="particleEnergy">0</td><td> 
              </tr>
@@ -336,7 +335,7 @@
                <td class="label">Hits:</td>
                <td align=right class="value"><span id="nhits">0</span></td> 
            </tr>
-           <tr class="info-box bohmian-only" data-tip="Particles that gave no screen hit: absorbed at the slit wall, or passing outside the displayed screen. With Direct PW on (the default) only particles that get through are shown, so none are absorbed and hits per packet match the other views (numerical engine: from the second packet on).">
+           <tr class="info-box bohmian-only" data-tip="Particles that gave no screen hit: absorbed at the slit wall, or passing outside the displayed screen. With Direct PW on (off by default) only particles that get through are shown, so none are absorbed and hits per packet match the other views (numerical engine: from the second packet on).">
                <td class="label">No hit:</td>
                <td align=right class="value"><span id="noHitCount">0 absorbed · 0 missed</span></td>
            </tr>
@@ -349,7 +348,7 @@
                <td align=right class="value"><span id="shownParticles">0</span> active<span id="maxParticlesDisplay" hidden>100</span></td> 
            </tr>
            <tr class="info-box manyworlds-only info-highlight" data-tip="Each hit splits every existing record over the N detector pixels, so after m hits there are N^m possible records, with unequal weights. The number depends on the chosen pixel size (Det. Pixels); it is a count of display records, not a physical count of worlds.">
-               <td class="label">Branch records:</td>
+               <td class="label">Screen records:</td>
                <td align=right class="value"><span id="infoBranchCount">1</span></td> 
            </tr>
            </table>

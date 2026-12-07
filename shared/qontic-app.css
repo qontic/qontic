@@ -182,3 +182,8 @@
   .qontic-app-toggle,.qontic-color-input,.qontic-color-button { min-height:40px; }
   .qontic-display-layer input[type="range"] { min-height:30px; }
 }
+
+/* Light theme: the cyan focus ring is 1.6:1 on white; use a dark teal ring (about 7:1),
+   and keep a light ring inside dark headers and toolbars. */
+.qontic-light :focus-visible { outline-color: #0a5c6b !important; }
+.qontic-light header :focus-visible, .qontic-light .qontic-media-toolbar :focus-visible { outline-color: #7cecff !important; }

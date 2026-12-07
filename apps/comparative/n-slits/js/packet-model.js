@@ -51,7 +51,7 @@ export function histogramLayout(record,profile,screenHeight,width){
  const normalizedWeight=progress*progress*(3-2*progress);
  const inverseHitMaximum=(1-normalizedWeight)/observedMaximum+normalizedWeight/expectedPeak;
  const hitMaximum=1/Math.max(1e-30,inverseHitMaximum);
- return {curve,predictionScale:available/predictionMaximum,hitScale:available/hitMaximum,total,binHeight,
+ return {curve,predictionScale:available/predictionMaximum,hitScale:available/hitMaximum,total,binHeight,normalizedWeight,
   probabilityHeights:curve.map(value=>value/predictionMaximum),hitHeights:record.map(n=>n/hitMaximum),hitErrors:record.map(n=>Math.sqrt(n)/hitMaximum)};
 }
 // Display mapping for the optional height graph. Signed quantities use 1/2 as

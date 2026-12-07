@@ -1309,14 +1309,8 @@ function lightweightReset() {
 //
 //==================================================================================================================
 function updateWhichPathButton() {
-   let label;
+   // 4.12.1: the Add/Remove detectors button is gone; the D toggles under the slits show and set detectors.
    $('#detectorWaveControls').hide();
-   const ids = whichPathDetector === 'none' ? [] : detectorSlitIds(), open = openSlitIds();
-   // The button says what clicking does; the state is shown by the D toggles under the slits.
-   if (!ids.length) label = 'Add detectors';
-   else label = 'Remove detectors';
-   $('#toggleWhichPath').text(label).attr('aria-pressed', ids.length > 0)
-      .attr('data-tip', ids.length ? 'Remove the which-slit detectors (now on slit' + (ids.length > 1 ? 's ' : ' ') + ids.map(k => k + 1).join(', ') + ').' : 'Put a which-slit detector on every open slit. To put one on a single slit, click the D under it.');
 }
 //==================================================================================================================
 //
@@ -1324,8 +1318,8 @@ function updateWhichPathButton() {
 function updateModeExplanation() {
    const descriptions = {
       copenhagen: 'Orthodox: the wave gives outcome probabilities; individual screen detections are sampled. No path between preparation and detection is assigned.',
-      bohmian: 'Pilot-Wave: particles have definite positions guided by the wave. Positions are sampled at the Gaussian source and propagated forward; screen crossings generate hits.',
-      manyworlds: 'Many-Worlds: the wave evolves without collapse. The curve represents outcome weights; the hit markers on the histogram are the record of one sampled branch. The finite display branches over screen pixels conditional on detection; absorption and missed-screen records are not expanded.'
+      bohmian: 'Pilot Wave: particles have definite positions guided by the wave. Positions are sampled at the Gaussian source and propagated forward; screen crossings generate hits.',
+      manyworlds: 'Many Worlds: the wave evolves without collapse. The curve represents outcome weights; the hit markers on the histogram are the record of one sampled branch. The finite display branches over screen pixels conditional on detection; absorption and missed-screen records are not expanded.'
    };
    $('#modeExplanation').text(descriptions[interpretation]);
    $('#recordMeaning').text(interpretation === 'manyworlds'
@@ -1497,7 +1491,7 @@ function syncMathButtons() {}
 // Wire up button hover → status-line help text
 function initButtonStatusLines() {
    var $status = $('#setupBtnStatus');
-   $('#toggleWhichPath, #toggleView, #niceFringesButton').on('mouseenter', function() {
+   $('#toggleView, #niceFringesButton').on('mouseenter', function() {
       var tip = $(this).attr('data-tip') || $(this).attr('data-help');
       if (tip) $status.text(tip);
    }).on('mouseleave', function() {
@@ -1594,6 +1588,8 @@ function applyUrlHash() {
    }
    // Apply slit config
    if (params.slits && /^[01d]{1,16}$/.test(params.slits)) {
+      // links from versions with up to 16 slits: keep the first MAX_SLITS (now 8)
+      if (params.slits.length > MAX_SLITS) params.slits = params.slits.slice(0, MAX_SLITS);
       numSlits = params.slits.length;
       slitOpen = Array.from({ length: MAX_SLITS }, (_, k) => k >= numSlits || params.slits[k] !== '0');
       slitDetector = Array.from({ length: MAX_SLITS }, (_, k) => k < numSlits && params.slits[k] === 'd');
@@ -1614,7 +1610,8 @@ function applyUrlHash() {
 }
 
 function copyShareLink() {
-   var url = window.location.href.split('#')[0] + buildUrlHash();
+   var u = new URL(window.location.href.split('#')[0]); u.searchParams.delete('class');
+   var url = u.toString() + buildUrlHash();
    navigator.clipboard.writeText(url).then(function() {
       $('#shareButton').text('Copied!');
       setTimeout(function() { $('#shareButton').text('\uD83D\uDD17 Share Link'); }, 1500);
@@ -1712,7 +1709,7 @@ $(document).ready(function() {
       // Add Reset Defaults button
       var resetDefaultsBtn = $('<button>', { 
          id: 'resetDefaultsButton', 
-         text: 'Reset all settings',
+         text: 'Restore default settings',
          title: 'Back to what a first-time visitor sees: every setting (slits, wavelength, geometry, particles per packet, engine and numerical options), the view (Orthodox), the level (Basic), display and theme. Removes the settings in the address (share link).'
       });
       resetDefaultsBtn.css({ marginTop: '10px', width: '100%' });
@@ -1730,7 +1727,7 @@ $(document).ready(function() {
             for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i));
             // 4.5.3: every N-Slits key (qontic-te-*: level, packet and flow settings, arrows,
             // Many Worlds slow motion, numerical options...), so the page is what a first-time user sees.
-            keys.filter(k => own.includes(k) || /^qontic-(double-slit|pw|te)-/.test(k))
+            keys.filter(k => own.includes(k) || /^qontic-(double-slit|pw|te|n-slits)-/.test(k))
                 .forEach(k => localStorage.removeItem(k));
          } catch (_) {}
          // Reload without the share-link hash (it would set its parameters again).
@@ -2399,14 +2396,12 @@ $(document).ready(function() {
          syncMathButtons();
          drawSystem(0);
       }
-      // Detector button: remove all detectors, or put one at every open slit.
-      $('#toggleWhichPath').on('click', function () {
-         const open = openSlitIds();
-         if (detectorSlitIds().length) slitDetector.fill(false);
-         else if (open.length >= 2) open.forEach(k => { slitDetector[k] = true; });
-         else return;
+      // Remove every which-slit detector (used by Best settings: fringes need slits without detectors).
+      window.clearAllDetectors = function () {
+         if (!detectorSlitIds().length) return;
+         slitDetector.fill(false);
          detectorsChanged();
-      });
+      };
 
       // View toggle: cycles Measure → Trajectory → Wave → Measure
       $('#toggleView').on('click', function () {

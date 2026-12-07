@@ -3,6 +3,143 @@
 Draft copy of N-Slits 3.0 (apps/comparative/n-slit-analytical, published, unchanged) with a second, numerical engine.
 
 
+## 4.13.4 — 2026-12-06
+Pablo: Views paragraphs must not start with a parenthesis. The authors of each view (added in 4.13.3) now close the view's first paragraph as a plain sentence; the Expert arrows paragraph starts "At Expert level, in the analytical engine, …"; the Pilot Wave assumption and nonlocality sentences shortened.
+
+## 4.13.3 — 2026-12-06
+Pablo: "follow all the recommendations" from the 4.13.1 review, including the five left for him. No change to the model.
+- Views, fairness (Hannah): Basic now states each view's debt, not only Orthodox's (Pilot Wave: starting positions spread like |ψ|², an assumption; nonlocal guidance with entangled particles, not shown; Many Worlds: why branch weight acts as a probability is debated). Who proposed each view (Bohr, Heisenberg; de Broglie, Bohm; Everett). Standard Views in the app's order (Orthodox, Pilot Wave, Many Worlds); the Direct PW details moved out of the Pilot Wave description; one spelling (Pilot Wave, Many Worlds, no hyphen) everywhere on screen.
+- Many Worlds counter: "Branches"/"Branch records" → "Screen records" (it counts possible screen records, not worlds); "the world splits at each hit" → "show the branching at each hit"; Basic caption "results in one branch".
+- Quiz: Q3 "a place that cannot be predicted" (false in Pilot Wave) → "a place the wave does not fix"; Q4 and Physics "which slit the electron went through" → "at which slit the electron is found".
+- Physics (Tomás): the lengths are illustrative: a 50 nm electron moves at 14.5 km/s; real electron experiments use tens of keV (Tonomura et al., Am. J. Phys. 57, 117 (1989)), 50 nm is an ultracold neutron, neutron double slits used about 2 nm (Zeilinger et al., Rev. Mod. Phys. 60, 1067 (1988)); both checked against Crossref. Symbols: the set of detected slits is S and Englert's distinguishability P (D was used for four things).
+- Class mode (Leila, Raj, Priya): opening Electrons switches the picture to electrons; shared links drop ?class= (a link carries a setup, not the class session); the code box says "Code for the next part" instead of naming the next stage; the Quiz says which questions it shows and why (they follow Send); the page keeps room below the code box so it covers no controls.
+- Basic and Standard: the predicted curve appears with the first hit (it showed the fringes before any run); the legend says so. The histogram says "few hits: bars enlarged" while the low-count scale applies (Kofi).
+- Basic Physics: a plain water-wave paragraph (|ψ|² defined as the intensity); the technical water text moved to Standard. "Each wave packet (one pulse of the wave)" in the caption.
+- Phones (Priya): landscape keeps the picture within the screen height; 3D hints for touch ("Pinch: zoom · Two fingers: pan"); keyboard-shortcut line hidden on touch screens; larger slit, D, level and tab buttons; panel text at least 12 px.
+- Light theme: dark teal focus ring (shared/qontic-app.css; was cyan, 1.6:1 on white); the view name in the dark header readable.
+
+## 4.13.2 — 2026-12-05
+Fixes from a ten-student simulated review of 4.13.1 (project doc 2026-12-05-n-slits-4.13.2-student-review). No change to the model.
+- Bug: with detectors, hits kept from a Pilot Wave run showed in Orthodox and Many Worlds in their slit colours (green, yellow, pink with 5 slits) though the legend names only the record colours. Bars and markers are now counted under the record of their slit.
+- Bug: the Pilot Wave hit legend showed a green swatch while the dots are drawn in the hit colour (blue).
+- Bug: the Fringes readout said "no fringes: the slit beams barely overlap" whenever the measured spacing was more than 50% from λ(D−L)/d, also where the beams overlap fully (near field, or one maximum on the screen). It now says "no regular fringe spacing to measure" and gives λ(D−L)/d above Basic.
+- Bug: closing a slit before the first run drew a dashed "earlier setting" curve and "(front: earlier)" although no wave had crossed the wall.
+- Bug: old share links with more than 8 slits (from the 16-slit versions) loaded a broken state; the first 8 slits are kept.
+- Bug: tooltips said Direct PW is on by default (it is off since 4.x).
+- Pilot Wave, Basic caption: "each particle makes one hit" contradicted "most particles hit the wall"; it now says each one that gets through a slit makes one hit.
+- Marbles and water: the Direct PW and Many Worlds slow-motion checkboxes and the "D = which-slit detector" key are hidden; the stray "Wavelength: the Wavelength λ slider." line is removed; the marbles caption counts the open slits and no longer says "Press Start." during a run; colour by slit uses the Okabe–Ito colours of the electron mode (slits 3 and 4 were green and red).
+- Physics: the water curves are on a fixed scale only for the slits as set (each slit setting is scaled to its own peak, so one slit and two cannot be compared by height); "Nice fringes" → "Best settings".
+- Class lock (shared/qontic-class-lock.js v2): while locked the page behind the wait screen is inert, so keyboard users cannot Tab into it and start a run unseen; a wrong code in the "Next" box now says "Not the code: try again".
+
+## 4.13.1 — 2026-12-05
+App Standard cleanup (audit item 2). No change to the physics or the display.
+- Tests: all 14 pass again. Three had gone stale as the app changed: model-checks.cjs looked for old labels and code (Part./packet, cyan/orange two-slit colours, Direct PW opening, detector reset); resize-state.cjs lacked the per-slit state and slit-geometry.js; source-packet.mjs asserted the old single-hit histogram scale. Each now checks the current behaviour (the histogram test checks both regimes: markers fitted at low counts, the prediction's expected-count scale once the peak holds 25 counts).
+- Physics text on the histogram corrected: it said curve, counts and error bars always share one scale; at low counts the markers are fitted to the panel and the scales meet only once the predicted peak holds about 25 counts.
+- "Reset all settings" renamed "Restore default settings" (App Standard wording); it now also clears the remembered canvas size (qontic-n-slits-canvas-size, added in 4.12.0, was missed).
+- References checked against Crossref: Englert PRL 77, 2154 (1996); Brandt, Dahmen, Gjonaj and Stroh, Phys. Lett. A 249, 265 (1998); Oriols, Martín and Suñé, Phys. Rev. A 54, 2594 (1996).
+
+## 4.13.0 — 2026-12-05
+- Class lock (Pablo: students should get each part of the app when the class reaches it, not before). A class link, `index.html?class=<any name>`, opens on "Wait for your instructor" with a code box. Three stages, each opened by a code the instructor shows: Water wave (with Marbles), then Electrons (with the Physics and Views tabs), then the Quiz tab. A code opens its stage and every earlier one; a small "Next: …" box at the bottom right takes the next code. The stage reached is kept for the browser tab (sessionStorage), so a reload does not lock again.
+- Codes for now: RIPPLE, DOTS, SCORE (stored as SHA-256 hashes in qontic-template.js). Not a security feature: the page without `?class` is open as before. It keeps a room in step.
+- Shared module `shared/qontic-class-lock.js` (stages and what they lock are given by the app), so other apps can adopt it.
+- Checked: headless Chrome at 1440 and 390 px: locked start; wrong code refused; RIPPLE opens water with Electrons disabled in Send and Quiz, Physics, Views hidden; setting Electrons by script is bounced back to water; reload keeps the stage; DOTS and SCORE open the rest; a later code skips ahead; without `?class` nothing changes; no console errors. Node tests unchanged (source-packet.mjs fails as before 4.13).
+
+## 4.12.1 — 2026-12-03
+- "Add detectors" deleted, not hidden (Pablo). The button, its label and tooltip code and its sync function are gone. Best settings, which removed detectors by clicking that button, now calls clearAllDetectors() (double-slit.js) directly.
+- The canvas can now be stretched to the window's right edge (Pablo: it stopped short). The page column is capped at 1758 px and centred; with a custom size the cap is lifted with the panel kept in place, and the canvas sits at the left of its column so its right edge follows the mouse. Double-click the grip restores the default layout.
+- Checked: headless Chrome at 1440 and 2560 px: drag to the right edge reaches 1421 and 2541 px, panel does not move; Best settings with a detector on clears it; no console errors.
+
+## 4.12.0 — 2026-12-03
+- Canvas resizable with the mouse (Pablo): a grip at the bottom-right corner sets width and height (Shift keeps proportions, arrow keys step, double-click returns to full width at 4:3). The size is remembered in localStorage. Hidden in the expanded view, which has its own shared grip, and on phones. App-local (js/canvas-resize.js); a candidate for the shared template.
+- "Add detectors" button removed from the panel (Pablo: its label overflowed, and the D toggles under the slits do the same). The element stays hidden because Best settings clears detectors through it. Help and Physics text updated.
+- Checked: headless Chrome, drag to 714 × 566 px, reload keeps the size, expanded view unaffected, double-click restores 1040 × 779; electrons and water; no console errors.
+
+## 4.11.1 — 2026-12-03
+- Send menu on the same row as the two buttons (Pablo: more compact panel). Row font 13 px so all three fit at 340 px.
+- "Nice fringes" renamed "Best settings", with a neutral tooltip, so the label does not tell students what electrons will do before they predict it (Pablo). Behaviour unchanged; it was already hidden for marbles and water.
+- Separation-limit note rewritten (Pablo found it unclear): "8 slits 760 nm apart do not fit in front of the source, so the separation is set to 109 nm. With fewer slits it goes back to 760 nm."
+
+## 4.11.0 — 2026-12-02
+- Water: one curve at a time, chosen with a new water-only **Curve** menu (Intensity |ψ|² / Amplitude |ψ|) (Pablo).
+- Water: **Wave height** slider, 0.1–0.8 cm, default 0.5 cm (Pablo). Sets the incoming crest height: 2D contrast, 3D surface height (at the tank's scale), floats and cascades. The curves are on a fixed scale (full width at 0.8 cm), so |ψ| grows in proportion and |ψ|² with the square, while the pattern stays put (linear waves). Physics text explains this and the limit (large waves are not linear).
+
+## 4.10.3 — 2026-12-02
+- Water: both |ψ|² (filled, yellow) and |ψ| (dashed, light blue) on the right, each scaled to its own maximum, in 2D and 3D (Pablo). Legend in 2D replaces "how hard the floats bob". Physics text: which one pairs with counts (|ψ|²), and that |ψ| here is uncompressed while the floats use the display compression.
+
+## 4.10.2 — 2026-12-02
+- 3D water: the intensity curve stands upright just past the screen gutter (height = |ψ|², filled, translucent), like the marbles' bars, instead of lying flat on the floor (Pablo). Physics text: the curve is |ψ|², the time average of the height squared; |ψ| is the largest height a float reaches; |ψ|² is what pairs with counts per bin.
+
+## 4.10.1 — 2026-12-02
+- Marbles no longer look split between two bins (Pablo). A marble reaching the screen near a divider was drawn falling straight down onto it. Now the bin is fixed by where the marble reaches the screen (the same bin it is counted in) and, as it drops, the dividers guide it to the centre of that bin, in 2D and 3D. Counts unchanged.
+
+## 4.10.0 — 2026-12-02
+- Marbles: a bin trench at the screen (Pablo: like the trench at the wall, more realistic). 1.5 cm wide, split into bins of at least 1.25 cm (a marble is 1 cm; 38 bins for the default 48 cm screen, was 60 histogram bins narrower than a marble). A marble reaching the screen drops into the bin in front of it and is counted when it lands; each bin lightens as it fills, and the histogram right of the trench counts the marbles in each bin. The screen line and the scatter of dots are gone. 3D: the same trench with dividers cut into the board, marbles drop into it, bars stand past it. Physics unchanged (same landing points; only the bin width changed).
+
+## 4.9.2 — 2026-12-02
+- 2D water: the zone about 40–60° from the beam still looked blurred (Pablo). Cause: physics, not drawing. It is the single-slit diffraction minimum (sin θ = λ/a: 41° for λ = 2.7 cm, a = 4.1 cm), where |ψ| is 4–11% of its value straight ahead over a wide band (computed with the engine at 25 cm). With display exponent 1/2 those waves showed at about 30% contrast, which read as a smear. Exponent now 0.35 (also in 3D, floats and cascades, which share the same display field): the small waves there show as crisp crests, and the true nodal lines stay as thin calm seams. Physics text updated with the reason.
+
+## 4.9.1 — 2026-12-02
+- Sharper 2D water (Pablo: still blurry in places). Cause: the surface was coloured on a coarse grid (up to 3 px per point) and the coloured image was then scaled up, which smeared the crests, more so on high-density screens where the canvas itself was stretched. Now the height is interpolated per pixel and coloured afterwards, at the screen's own pixel density (capped at about 1 M pixels for the water), with steeper contrast and slope shading from a light at the upper left, as in a ripple tank. The 2D canvas is backed at the device pixel ratio. Physics unchanged: same field, same compression.
+- Checked: headless Chrome at device scale 1 and 2, desktop and phone, 2D and 3D; tests/classical.mjs 20/20; no console errors. Software rendering in headless Chrome drops to about 40 frames per second at scale 1; to be checked on real hardware.
+
+## 4.9.0 — 2026-12-02
+- Water cascades (Pablo: more realistic). In front of the wall (away from the slits) and past the screen, the water spills over the edge into a 1.2 cm gutter, so no wave comes back: the visible reason for the model's no-reflection assumption, as the trench is for marbles. The foam follows the water height at the edge: at the wall the whole cascade pulses with the incoming wave; at the screen crests spill and troughs do not, so the cascade is lively at the bright bands and calm at the dark ones. Drawn in 2D (gutter, foamy lip, falling streaks) and in 3D (gutters cut in front of the wall and past the screen, water reaching the wall only at the slits, translucent falling sheets drawn by a shader that reads the same field). In 3D the screen wall is gone for water: the water ends in the cascade.
+- Physics text: cascades explained; a real cascade or beach absorbs most of a wave, not all; the model assumes all.
+- Checked: headless Chrome (software WebGL), 2D and 3D, desktop and phone; no console errors.
+
+## 4.8.2 — 2026-12-02
+- Water in 2D sharper (Pablo: blurry in places). The field is now computed on a grid of about 15 points per wavelength (was ~7, a 4 px grid stretched to the screen), and only up to the screen. The display shows Re[D e^−iωt] with D = (ψ/|ψ|)(|ψ|/ψ_ref)^½: crests and troughs exactly where they are, amplitude compressed so weak waves far from the slits are crisp instead of washed out (they looked blurred), dark bands still still.
+- Water in 3D drawn on the graphics card (Pablo: bumpy, not like water). The field D is uploaded once as a texture; the shader sets the height and slope every frame (smooth motion, no per-frame work on the processor), on a mesh about 2 px fine. Water shading: deep-to-shallow colour, sky reflection growing at grazing angles (Fresnel), soft sun highlight. Heights no longer clipped (the old tanh flattened the crests). The incoming straight wave is computed in the shader.
+- Checked: headless Chrome (software WebGL), 2D and 3D water, desktop and phone; no console errors.
+
+## 4.8.1 — 2026-12-02
+- The marbles / water 3D view is switched by the toolbar's 3D button (top right), the same button as the electrons' 3D wave surface (Pablo), instead of a box in the Core panel. With marbles or water the button is shown at every level (with electrons it starts at Standard, as before). Choosing Marbles or Water still switches the electron 3D surface off; returning to Electrons leaves it off.
+
+## 4.8.0 — 2026-12-02
+- 3D for marbles and water (Pablo). A 3D box next to Colour by slit / Show crests: water as a moving surface (height = Re[ψe^−iωt], the same field as the 2D picture, compressed for display), the incoming straight wave, the wall, the screen with its floats, and the time-averaged intensity on the floor past the screen; marbles as balls on a board, with a real trench in front of the wall (gaps at the slits) that they drop into, and the pile on the screen as bars stacked by slit. Drag to rotate, wheel or pinch to zoom, right-drag to pan. three.js is loaded only when 3D is first ticked (new js/classical-3d.js, drawing only).
+- Colour by slit now colours a marble only after it has gone through a slit (before, it was coloured from the start, as if it knew).
+- Checked: headless Chrome (software WebGL) at 1440×1000 and 390×844, water and marbles in 3D, back to Electrons; no console errors.
+
+## 4.7.3 — 2026-12-02
+- Fix: returning from Marbles or Water wave to Electrons showed the 3D wave view (Pablo). Cause: the 3D view is remembered between visits; if it had been on, it stayed on under the marbles or water with its button hidden, and appeared on Electrons. Choosing Marbles or Water wave now switches 3D off (the remembered setting too). Checked headless with the 3D setting stored: Electrons comes back flat.
+
+## 4.7.2 — 2026-12-02
+- Marbles no longer bounce (Pablo: marbles bouncing back make a mess). A 1.5 cm trench runs along the front of the wall, with gaps where a marble fits through a slit; a marble that would hit the wall or clip a slit edge drops into it (drawn shrinking and fading). Which marbles get through is the same rule as 4.6.1 (centre at least one radius from both edges). The bounce engine of 4.7.1 (marblePath) and its tests are removed.
+- tests/classical.mjs back to 20 checks.
+
+## 4.7.1 — 2026-12-02
+- Marbles bounce (Pablo: being absorbed by the wall did not look real). Each marble is a hard 1 cm ball that bounces elastically off the wall face (x velocity reversed) and off the slit edges (velocity reflected about the line from the edge to the ball's centre). Marbles that hit the wall come back out of the picture; marbles that clip an edge are deflected, some through the slit, some back. No marble–marble collisions, no friction, spin or gravity. The whole path is computed at launch (js/classical-engine.js marblePath) and animated at constant speed.
+- tests/classical.mjs: 26 checks (added: head-on face bounce, angle in = angle out at the face, every edge bounce touches the edge at distance r and obeys v′ = v − 2(v·n)n, no path crosses the wall outside a slit, all that pass clear both edges by r, two-slit pile still = slit 1 + slit 2 bin by bin).
+
+## 4.7.0 — 2026-12-02
+- Quiz for marbles and water (Pablo). With Send on Marbles or Water wave the Quiz tab shows eight predict-before-you-watch questions instead of the electron quiz, at every level: two-slit marbles (two piles); closing a slit leaves the other pile unchanged; water bands; opening a second slit can make the water still; one slit gives one broad band; longer wavelength and closer slits spread the bands; which one adds like "slit 1 + slit 2" (marbles). Each question sets Send, the slits and the geometry; Watch it runs the marbles or the water; leaving the quiz puts back the user's Send, slits, separation and wavelength. Switching Send back to Electrons brings back the electron quiz.
+- Quiz pictures: marbles drawn as balls in front of the wall, water as straight wavefronts.
+- Checked: headless Chrome, all eight questions (Send, slits, separation and wavelength as intended), Watch it (classical run starts, electrons stay off), leaving restores; electron quiz back on Electrons; no console errors.
+
+## 4.6.2 — 2026-12-02
+- Audit of every control at Basic, Standard and Expert with Marbles or Water wave chosen (Pablo: the quiz only makes sense for electrons). Hidden while marbles or water are shown, restored on Electrons:
+  - Quiz and Views tabs (electron quiz; the three views).
+  - Engine and Expert tabs of the control panel (analytical/numerical engine, Many-Worlds and flow options).
+  - Advanced: Particle (electron/neutron), Slit extent, Slit balance, Tail length, Packet interval, Source to wall, Screen pixels.
+  - Display: Wave, Probability curve, Screen hits, Sensor band, Slit wall, Screen and Distance-scale opacities; Arrows and Streamlines; the floating phase key.
+  - Toolbar: Grid, Coordinates and measure (in addition to 4.6.1's 3D, Edit geometry, Pilot-Wave field, Arrows, Distance scale). Keys V (view) and W (wave display) do nothing.
+- Kept: Send, Number of slits, open/close slits, Wavelength (water), Slit separation, Screen distance, Screen length, Slit width (shown as the opening in cm), Speed, Start/Stop/Reset, Background, Light theme, Physics tab (classical section first), Screenshot, Record video, Share link (keeps ?send=), Expand.
+- Checked: headless Chrome at each level in water mode, then back to Electrons (tabs, toolbar and controls as before); Expand works; no console errors.
+
+## 4.6.1 — 2026-12-02
+- Marbles and water in real units (Pablo: nm make no sense for them). The picture stands for a 64 cm ripple tank; slit separation, screen distance, screen length and wavelength show cm instead of nm while Marbles or Water wave is chosen; a 10 cm bar and the main lengths are drawn on the canvas. Source to wall, packet length and source width are hidden (marbles start at the left edge; the water wave arrives straight).
+- Marbles are 1 cm across, drawn to scale, and pass a slit only if they fit (a marble touching an edge is stopped). Fewer in flight, so they can be told apart.
+- 3D, Edit geometry, Pilot-Wave field and Arrows buttons hidden while Marbles or Water wave is shown. Clicking 3D there switched the hidden electron picture to 3D, which then appeared on returning to Electrons (the likely cause of the 3D view Pablo saw; not reproduced by selecting Electrons alone).
+- Physics text corrected: the water and electron bands coincide in the centre (first band within ~1%, second ~4% at the default settings) but part farther out; the water picture uses exact path lengths (bands spread with angle on a flat screen, near field), the electron engine the small-angle approximation. 4.6.0 said they sit at the same places.
+- tests/classical.mjs: 20 checks (added: marbles of finite size clear both edges and land in the shrunk shadow; fraction through = (opening − diameter)/wall; tank scale).
+
+## 4.6.0 — 2026-12-02
+- New **Send** selector above the picture: Electrons (unchanged), **Marbles** or **Water wave** through the same slits, as a classical baseline before the quantum experiment (PHYS 100, first class). Built into N-Slits rather than as a new app, per the App Standard (overlap rule, freeze).
+- Marbles: straight lines from the left edge, random height, ±10° spread; each open slit casts its own pile and the pile on the screen is the exact sum of the single-slit piles. Colour by slit (option).
+- Water wave: Huygens wavelets from each open slit (amplitude ∝ 1/√r), surface height Re[ψe^−iωt] animated, floats on the screen line, time-averaged intensity |ψ|² on the right; Show crests draws the crest lines. Its wavelength in pixels is λ s_y²/s_x, so the bright bands sit where the electrons' bands do.
+- Slit count, open slits, width, separation, screen distance and the Wavelength slider act on both. Views, which-slit detectors and Nice fringes are hidden while Marbles or Water is chosen. ?send=marbles or ?send=water opens on that picture.
+- Physics tab: new section "Marbles and water: the classical baseline". New engine js/classical-engine.js (no DOM) with tests/classical.mjs (17 checks: two-slit fringes at r₂−r₁ = mλ, single-slit first minimum at w sinθ = λ, centre ×4, total intensity conserved, marble piles additive, wavelength matching).
+
 ## 4.5.9 — 2026-11-28
 - A fresh page (and Reset all settings) starts at 2× speed at every level (Pablo; was 1×). A saved speed is kept.
 

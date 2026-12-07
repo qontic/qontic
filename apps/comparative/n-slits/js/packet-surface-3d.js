@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {dragSurfaceGeometry} from './packet-interaction.js?cache=te459';
-import {surfaceZeroLevel} from './packet-model.js?cache=te459';
+import {dragSurfaceGeometry} from './packet-interaction.js?cache=te488';
+import {surfaceZeroLevel} from './packet-model.js?cache=te488';
 
 const X_MIN=-2,X_MAX=2,Y_MIN=-1.5,Y_MAX=1.5,SURFACE_HEIGHT=.72;
 // Screen curve and hits lie flat on the floor beyond the screen (height = distance from the screen).
@@ -60,14 +60,14 @@ export function mountPacketSurface3D({host}){
  const grid=new THREE.GridHelper(4.4,16,0x4a7c90,0x294e60);grid.rotation.x=Math.PI/2;grid.position.set(.1,0,-.018);grid.material.transparent=true;grid.material.opacity=.46;scene.add(grid);
 
  const dynamic=new THREE.Group();scene.add(dynamic);
- const overlay=document.createElement('div');overlay.className='packet-surface-help';overlay.innerHTML='<span>Drag: rotate · Wheel/pinch: zoom · Right-drag: pan</span><label>Height <select aria-label="3D surface height" title="Choose the wave quantity graphed as height. Amplitude-based heights use a monotonic contrast boost so the transmitted wave remains visible; zeros and ordering are preserved. cos θ avoids the artificial ±π wrap cliff. Carrier motion is slowed for a smooth 3D display only."><option value="psi2">|Ψ|²</option><option value="phase">cos θ</option><option value="real">Re Ψ</option><option value="imag">Im Ψ</option></select></label><button type="button" title="Reset 3D camera">Reset view</button>';
+ const overlay=document.createElement('div');overlay.className='packet-surface-help';overlay.innerHTML='<span>'+(matchMedia('(pointer: coarse)').matches?'Drag: rotate · Pinch: zoom · Two fingers: pan':'Drag: rotate · Wheel: zoom · Right-drag: pan')+'</span><label>Height <select aria-label="3D surface height" title="Choose the wave quantity graphed as height. Amplitude-based heights use a monotonic contrast boost so the transmitted wave remains visible; zeros and ordering are preserved. cos θ avoids the artificial ±π wrap cliff. Carrier motion is slowed for a smooth 3D display only."><option value="psi2">|Ψ|²</option><option value="phase">cos θ</option><option value="real">Re Ψ</option><option value="imag">Im Ψ</option></select></label><button type="button" title="Reset 3D camera">Reset view</button>';
  overlay.querySelector('button').addEventListener('click',resetCamera);host.append(overlay);
  // Pilot-Wave 3D sliders (2.126): wave surface opacity and the height of the particle plane.
  const readSetting=(key,fallback)=>{try{const v=Number(localStorage.getItem(key));return localStorage.getItem(key)!==null&&Number.isFinite(v)?v:fallback;}catch(_){return fallback;}};
  const saveSetting=(key,value)=>{try{localStorage.setItem(key,String(value));}catch(_){}};
  const pwStyle={wave:readSetting('qontic-double-slit-3d-wave-opacity',55),height:readSetting('qontic-double-slit-3d-particle-height',0)};
  const pwControls=document.createElement('span');pwControls.className='packet-surface-pw';
- pwControls.innerHTML='<label title="Opacity of the 3D wave surface in Pilot-Wave. Lower values show the particles through the wave.">Wave <input type="range" min="0" max="100" step="1" data-key="wave" aria-label="3D wave opacity"></label><label title="Height of the plane on which Pilot-Wave particles and trajectories are drawn, as a fraction of the maximum surface height. It is a display choice; the dynamics stay in the physical x–y plane.">Particle height <input type="range" min="0" max="110" step="1" data-key="height" aria-label="3D particle plane height"></label>';
+ pwControls.innerHTML='<label title="Opacity of the 3D wave surface in Pilot Wave. Lower values show the particles through the wave.">Wave <input type="range" min="0" max="100" step="1" data-key="wave" aria-label="3D wave opacity"></label><label title="Height of the plane on which Pilot Wave particles and trajectories are drawn, as a fraction of the maximum surface height. It is a display choice; the dynamics stay in the physical x–y plane.">Particle height <input type="range" min="0" max="110" step="1" data-key="height" aria-label="3D particle plane height"></label>';
  overlay.append(pwControls);
  for(const input of pwControls.querySelectorAll('input')){
   input.value=pwStyle[input.dataset.key];
