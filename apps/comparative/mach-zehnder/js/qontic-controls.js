@@ -41,9 +41,10 @@ export function mountQonticControls(options = {}) {
     options.onControlchange?.({ name: button.dataset.qonticToggle, value: pressed });
   }));
   const results = root.querySelector("[data-results-panel]");
-  results?.querySelector("[data-results-collapse]")?.addEventListener("click", () => {
+  results?.querySelector("[data-results-collapse]")?.addEventListener("click", event => {
     const body = results.querySelector(".results-body");
     body.hidden = !body.hidden;
+    event.currentTarget.setAttribute("aria-expanded", String(!body.hidden));
   });
   syncTab(controls.getAttribute("active-tab") || "core");
   return {

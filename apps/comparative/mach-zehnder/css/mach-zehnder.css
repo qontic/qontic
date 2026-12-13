@@ -108,3 +108,33 @@
 .mz-app #mz-flagD-out { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
 .qontic-light .mz-app #mz-flagD-out { color: #1d4e63; }
 .qontic-light .mz-app .mz-common { color: #3f5866; }
+
+/* 0.24 light theme: Restore button, Display labels, section titles readable (were 1.1–2.9:1) */
+.qontic-light .mz-app .controls .qontic-defaults { color: #142b3a; opacity: 1; }
+.qontic-light .mz-app .qontic-display-layer-label { color: #142b3a; }
+.qontic-light .mz-app .qontic-control-section-title { color: #3d596a; }
+.qontic-light .mz-app .results-head button { color: #1d5a73; }
+.qontic-light .mz-app .toggle { background: #c8d6dd; border-color: #8aa3af; }
+.qontic-light .mz-app .toggle[aria-pressed="true"] { background: #1594a8; }
+
+/* 0.24 phones: the send buttons right under the picture; larger tap targets */
+@media (max-width: 760px) {
+  .mz-app .mz-option { min-height: 40px; display: flex; align-items: center; gap: 8px; }
+  .mz-app .mz-option input { width: 20px; height: 20px; }
+  .mz-app .mz-conf { min-height: 40px; min-width: 44px; }
+  .mz-app .results-head button { min-width: 36px; min-height: 32px; }
+}
+.mz-app .mz-run--stage { display: flex; gap: 8px; margin: 8px 10px 4px; }
+.mz-app .mz-run--stage button { flex: 1; min-height: 44px; }
+/* Phones: buttons, counts, picture and caption are stacked, so nothing covers the send buttons or the drawing. */
+@media (max-width: 760px) {
+  .mz-app .visualization:has(.mz-run--stage) { display: flex; flex-direction: column; min-height: 0; }
+  .mz-app .mz-run--stage { order: 0; position: relative; z-index: 2; }
+  .mz-app .mz-run--stage ~ .results-panel { order: 1; position: static; width: auto; margin: 0 10px 4px; }
+  .mz-app .mz-run--stage ~ .results-panel .results-head { display: none; }
+  .mz-app .mz-run--stage ~ .results-panel .results-body { display: flex; flex-wrap: wrap; gap: 4px 10px; padding: 4px 10px; font-size: 13px; }
+  .mz-app .mz-run--stage ~ .results-panel .results-body output { margin-right: 6px; }
+  .mz-app .mz-run--stage ~ .mz-canvas { order: 2; position: relative; inset: auto; height: 400px; flex: none; }
+  .mz-app .mz-run--stage ~ .canvas-caption { order: 3; position: static; margin: 4px 14px 12px; white-space: pre-line; font-size: 13px; line-height: 1.45; }
+}
+

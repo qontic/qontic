@@ -102,3 +102,6 @@ button:disabled, input:disabled { opacity:.5; cursor:default; }
 :host-context(.qontic-light) .qontic-interp-seg button.active { background:#087487; color:#fff; }
 :host-context(.qontic-light) .qontic-interp-seg span { color:#405866; }
 @media (pointer:coarse) { .qontic-interp-seg button { min-height:40px; } }
+/* A visible 2 px focus ring on every control (keyboard users). */
+button:focus-visible, input:focus-visible, select:focus-visible { outline:2px solid #7cecff; outline-offset:2px; }
+:host-context(.qontic-light) button:focus-visible, :host-context(.qontic-light) input:focus-visible, :host-context(.qontic-light) select:focus-visible { outline-color:#0a5c6b; }

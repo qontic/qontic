@@ -1,5 +1,50 @@
 # Atom Mach–Zehnder Interferometer — changelog
 
+## 0.25.1 — 2026-12-13
+Fixes from a three-student review of 0.25 (Kofi, Leila, Priya).
+- Phones: the send buttons could not be tapped (the canvas lay on top of them). The phone stage is now stacked in normal flow: send buttons, counts, picture, caption.
+- Phones, side-by-side view: the four answers no longer start mid-sentence inside the small quadrants; they are listed in full in the caption below the picture, which no longer overlaps the drawing.
+- A shared link opened by a first-time visitor: the plain run comes first, the hint says the link's setup comes next, and the setup is then applied automatically.
+- Many Worlds copies: weight and outcome tags stay readable on faded copies, shorten to fit narrow copies instead of running together, and are no longer clipped; detector names are left out of the tiny copies, whose tag names the detector.
+- Canvas text: 12 px minimum everywhere.
+- Physics: the Spontaneous Collapse paragraph now holds only the account and its open problem (two fitted constants, experimental limits); its modelling caveats moved to "How the app draws the accounts". Pilot Wave says what the account pays for its explanation, and "trajectories cannot cross" now says "with nothing in the arms". The caveats paragraph says that the computed pilot-wave crossing uses spreading packets while the drawn wave does not.
+
+## 0.25 — 2026-12-13
+Remaining student-panel problems from the 0.24 review, fixed before the production copy.
+- With the second beam splitter removed, the answer (labels on the detector beams, the tuning line, the caption) stays hidden until a prediction is locked.
+- One name for the joint panel: "Path × flag panel" in the canvas title, the Physics text, the Display label and the glossary.
+- The four account paragraphs are now each the account's explanation and its open problem. The modelling caveats (idealized optics, ideal amplitudes, schematic drawing, the two-Gaussian pilot-wave crossing) moved into one paragraph, "How the app draws the accounts", that covers all four.
+- Reference 7 now gives all ten authors and the title, checked against Crossref (doi 10.1103/93zb-lws3).
+- Share links carry the setup (second beam splitter, upper-arm object, flag size and strength, side-by-side view, account) and the page opens at it.
+- Side-by-side view: each quadrant keeps a clear band for its answer, so drawn labels no longer run into it; small canvas text raised to 12 px (11 px minimum on phones).
+- Light theme: canvas text uses darker shades of the line colours (all labels at least 4.5:1).
+- Phones: the detector counts are one line under the send buttons instead of a box over the upper arm.
+- The prediction log names the buttons the student pressed.
+- Shared: a 2 px focus ring on every control in qontic-controls (shared/qontic-controls.css v9).
+
+## 0.24 — 2026-12-07
+
+Fixes from a five-student review of 0.23 (project doc 2026-12-07-mach-zehnder-0.24-student-review). Detector statistics unchanged.
+- Bug (introduced in 0.23): the References list sat in the Prediction log tab, so the reference numbers on the Physics tab led nowhere. It is now at the end of the Physics tab; Englert 1996 has its DOI.
+- Bug: the bomb verdict quoted the generic option ("only D1 clicks") instead of the one chosen ("No atom is ever absorbed; all reach D1").
+- Bug: switching the flag between microscopic and macroscopic while a batch was in flight added that batch to the new flag's counts. Every setup change now ends the atom in flight.
+- Bug (partial flag): Many Worlds followed the "flag raised, D1" copy almost every time. It now follows the raised copies with their weights given the detector: P(raised | D1) = (1 − c)/2, P(raised | D2) = (1 + c)/2, so P(raised, D1) = P(raised, D2) = (1 − c²)/4 (new test). The pilot-wave row now holds the upper-arm atoms whose flag ended highest (it held those nearest "down"); its frequency is unchanged, and because in pilot wave the flag is a position, its detector correlation follows the model, not the branch labels.
+- Pilot Wave, BS2 out: the detector labels said "upper beam heads here" at the detector that atoms from the lower arm reach; they now say which arm's atoms arrive there.
+- All four side by side: the counts are given in the caption (the panel would cover a quarter).
+- Visibility hint gives its statistical uncertainty (± with N atoms).
+- Plain words in the shared explanation: the cancelling on the way to D2 is what keeps D2 dark; a path record stops it. Bomb: "interaction-free measurement" named.
+- Fairness: each account states its open question (Orthodox: the measurement problem; Pilot Wave: quantum-equilibrium assumption, nonlocality, the empty wave; Many Worlds: why weights act as probabilities); two loaded Pilot Wave phrases reworded; the microscopic flag's size given one way ("about a dozen nucleons").
+- Phones: the send buttons sit at the top of the picture, with the counts under them and the detectors in view; answer rows and confidence buttons 40 px.
+- Accessibility: focus moves to "Send one atom" after Lock; counts have names (D1 count …); live text rewritten only when it changes; Simulation/Physics/Log tabs report which is open; confidence buttons named ("3: Somewhat sure"); collapse button reports its state; light-theme Restore button, Display labels and section titles readable.
+- physics.js loaded once (waves.js asked for the old version).
+
+## 0.23 — 2026-12-07
+
+App Standard audit (item 5). No change to the physics or the display.
+- "Restore default settings" (shared) at the foot of the control panel: reloads the plain address. The prediction log is kept (it is the student's record, cleared only with its own button).
+- Physics tab: a References list. The five works cited by author and year (Elitzur and Vaidman 1993; Kwiat et al. 1995; Jacques et al. 2007; Manning et al. 2015; Marshman and Singh 2016) now have full references with DOIs, checked against Crossref, and numbered links; Englert 1996 and Zhang et al. 2025 listed too.
+- Shared stylesheet v3.6 (light-theme focus ring).
+
 ## 0.22 — 2026-11-29
 
 Fixes from a ten-student review of 0.21 (counts matched (1 + c)/2 for all ten).

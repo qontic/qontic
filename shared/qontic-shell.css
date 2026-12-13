@@ -366,3 +366,8 @@ body.qontic-no-site-navigation .qontic-back-home {display:none!important;}
 .qontic-app-header.qontic-header-without-actions {grid-template-columns:auto minmax(0,1fr);}
 .qontic-app-header.qontic-unbranded-header {grid-template-columns:minmax(0,1fr) auto;}
 .qontic-app-header.qontic-unbranded-header.qontic-header-without-actions {grid-template-columns:minmax(0,1fr);}
+
+/* Light theme: footer text and links readable (at least 4.5:1 on the light page). */
+.qontic-light .qontic-footer { color: #4a6272; border-top-color: #aec2cb; }
+.qontic-light .qontic-footer a { color: #0b5f73; }
+.qontic-light .qontic-footer a:hover, .qontic-light .qontic-footer a:focus-visible { color: #084b5a; }

@@ -9,13 +9,13 @@
 <link rel="stylesheet" href="css/starter.css?v=3.0">
 <link rel="stylesheet" href="css/template-v2.css?v=3.0">
 <link rel="stylesheet" href="../../../shared/qontic-shell.css?v=resources-20260916">
-<link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.5">
-<link rel="stylesheet" href="css/mach-zehnder.css?v=0.22">
+<link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.6">
+<link rel="stylesheet" href="css/mach-zehnder.css?v=0.25.1">
 </head>
 <body>
 <main class="shell mz-app">
 <header><div><p class="eyebrow">Q-Ontic comparative simulation</p><h1>Atom Mach–Zehnder Interferometer</h1></div><span class="truth">Prediction mode</span></header>
-<nav class="tabs" aria-label="App views"><button class="active" data-view="demo">Simulation</button><button data-view="math">Physics</button><button data-view="log">Prediction log</button></nav>
+<nav class="tabs" aria-label="App views"><button class="active" data-view="demo" aria-pressed="true">Simulation</button><button data-view="math" aria-pressed="false">Physics</button><button data-view="log" aria-pressed="false">Prediction log</button></nav>
 
 <section class="lab qontic-workspace" data-panel="demo">
 <aside class="controls qontic-sidebar qontic-panel qontic-control-panel">
@@ -93,7 +93,7 @@
 <div class="control-pane hidden" data-control-pane="display">
   <div class="qontic-display-layers">
     <div class="qontic-display-layer"><span class="qontic-display-layer-label">Wave</span><button class="toggle" data-mz-toggle="wave" aria-pressed="true" aria-label="Show wave"></button></div>
-    <div class="qontic-display-layer"><span class="qontic-display-layer-label">Configuration-space panel</span><button class="toggle" data-mz-toggle="config" aria-pressed="true" aria-label="Show configuration-space panel"></button></div>
+    <div class="qontic-display-layer"><span class="qontic-display-layer-label">Path × flag panel</span><button class="toggle" data-mz-toggle="config" aria-pressed="true" aria-label="Show configuration-space panel"></button></div>
     <div class="qontic-display-layer"><span class="qontic-display-layer-label">Labels</span><button class="toggle" data-mz-toggle="labels" aria-pressed="true" aria-label="Show labels"></button></div>
   </div>
 </div>
@@ -103,12 +103,12 @@
 <div class="visualization qontic-stage qontic-panel">
 <canvas class="demo-canvas mz-canvas" aria-label="Mach–Zehnder interferometer simulation"></canvas>
 <p class="canvas-caption" id="mz-caption">The interferometer is tuned so that D2 stays dark. Choose a setup, make a prediction, then send atoms.</p>
-<aside class="results-panel" data-results-panel><div class="results-head"><strong>Detector counts</strong><button data-results-collapse aria-label="Collapse results">−</button></div>
+<aside class="results-panel" data-results-panel><div class="results-head"><strong>Detector counts</strong><button data-results-collapse aria-label="Collapse results" aria-expanded="true">−</button></div>
 <div class="results-body mz-counts">
-<span>D1</span><output data-result="d1">0</output>
-<span>D2</span><output data-result="d2">0</output>
-<span data-bomb-row hidden>Bomb</span><output data-result="bomb" data-bomb-row hidden>0</output>
-<span>Atoms</span><output data-result="total">0</output>
+<span>D1</span><output data-result="d1" aria-label="D1 count">0</output>
+<span>D2</span><output data-result="d2" aria-label="D2 count">0</output>
+<span data-bomb-row hidden>Bomb</span><output data-result="bomb" data-bomb-row hidden aria-label="Atoms absorbed by the bomb">0</output>
+<span>Atoms</span><output data-result="total" aria-label="Atoms sent">0</output>
 </div></aside>
 </div>
   <section class="mz-feedback qontic-panel" id="mz-feedback" hidden aria-live="polite">
@@ -143,19 +143,31 @@
 <tr><td>Bomb, beam splitter removed</td><td>1/2</td><td>0</td><td>1/2</td></tr>
 </tbody></table>
 <h2 data-all-accounts>Four accounts</h2><h2 data-one-account hidden>How quantum mechanics accounts for it</h2>
-<p data-account="orthodox"><strong data-all-accounts>Orthodox.</strong> The wave function collapses when a measurement occurs; here, when a detector or the bomb registers the atom. Before that, decoherence does the work. When the flag, the bomb or a detector interacts with the atom, each part of the wave becomes tied to a different state of that object (the flag raised or down, the bomb exploded or intact). Parts tied to different states cannot interfere, so the interference is lost whether or not anyone reads the record. The joint-state panel shows this: the two parts interfere only if they sit in the same row when they meet. Decoherence explains why the interference disappears; it does not say which outcome occurs. That is still given by collapse, with the Born rule.</p>
-<p data-account="pilot-wave"><strong>Pilot wave.</strong> The atom always has a position and is guided by the wave, which never collapses. With the second beam splitter removed, the trajectories through the crossing are computed from the guiding equation for two freely moving Gaussian packets (ħ = m = 1); they cannot cross the symmetry line. This relies on the two packets being identical and arriving symmetrically; with unequal packets the turning point moves. The beam splitters and mirrors are idealized and instantaneous. Detector probabilities follow the ideal interferometer amplitudes. The curved pilot-wave crossing is calculated from a separate, freely spreading two-Gaussian model; the rest of the drawn path is schematic. This is not a numerical solution through the complete apparatus.</p>
-<p data-account="many-worlds"><strong>Many worlds.</strong> The wave function never collapses. A record, while it persists, splits it into branches that no longer interfere. The app shows each split as copies of the whole apparatus, labelled with their Born weights, and then follows the copy that matches the detector you see. With the interferometer tuned and nothing in the arms, only one outcome has weight and the world does not split.</p>
-<p data-account="spontaneous-collapse"><strong>Spontaneous collapse.</strong> A modified theory (GRW and related models): collapse is a physical process, extremely rare for one atom and effectively immediate once many particles are displaced, as in a detector or a bomb. The collapse clock uses the original GRW rate, 10<sup>−16</sup> s<sup>−1</sup> per nucleon: using one localization rate per nucleon, one rubidium-87 atom alone would wait about 3.6 million years (3.2 million with a microscopic flag of about a dozen extra nucleons), while a detector or bomb with about 10<sup>23</sup> nucleons displaced collapses within about 100 ns. These are illustrative waiting-time estimates, assuming the relevant positions differ by at least the GRW localization length (about 100 nm); the animation does not solve GRW dynamics. A microscopic flag adds only a few nucleons, so collapse still waits for the detector. It predicts small deviations from standard quantum mechanics; experiments have narrowed its parameters and excluded some versions.</p>
+<p data-account="orthodox"><strong data-all-accounts>Orthodox.</strong> The wave function collapses when a measurement occurs; here, when a detector or the bomb registers the atom. Before that, decoherence does the work. When the flag, the bomb or a detector interacts with the atom, each part of the wave becomes tied to a different state of that object (the flag raised or down, the bomb exploded or intact). Parts tied to different states cannot interfere, so the interference is lost whether or not anyone reads the record. The path × flag panel shows this: the two parts interfere only if they sit in the same row when they meet. Decoherence explains why the interference disappears; it does not say which outcome occurs. That is still given by collapse, with the Born rule. What counts as a measurement, and so when collapse happens, the theory does not say: this is the measurement problem.</p>
+<p data-account="pilot-wave"><strong>Pilot wave.</strong> The atom always has a position and is guided by the wave, which never collapses. With nothing in the arms, trajectories cannot cross: with the second beam splitter removed, an atom from the upper arm turns back where the packets cross and reaches D1. The account pays for this in three ways. It must assume that atoms start with positions spread like |ψ|² (quantum equilibrium) to obtain the Born statistics; its guidance is nonlocal when several particles are entangled; and the empty part of the wave, which carries no atom, persists.</p>
+<p data-account="many-worlds"><strong>Many worlds.</strong> The wave function never collapses. A record, while it persists, splits it into branches that no longer interfere. The app shows each split as copies of the whole apparatus, labelled with their Born weights, and then follows the copy that matches the detector you see. With the interferometer tuned and nothing in the arms, only one outcome has weight and the world does not split. Every outcome with weight happens; why the weights should act as probabilities is an open question for this account.</p>
+<p data-account="spontaneous-collapse"><strong>Spontaneous collapse.</strong> A modified theory (GRW and related models): collapse is a physical process, extremely rare for one atom and effectively immediate once many particles are displaced, as in a detector or a bomb. The collapse clock shows the expected wait: about 3.6 million years for one rubidium-87 atom alone, about 3.2 million years with a microscopic flag of about a dozen extra nucleons, and about 100 ns for a detector or bomb with about 10<sup>23</sup> nucleons displaced. So collapse still waits for the detector. The account adds two new constants, a collapse rate and a localization length, fixed to fit observations rather than derived; it predicts small deviations from standard quantum mechanics, and experiments have narrowed these constants and excluded some versions.</p>
+<p><strong>How the app draws the accounts.</strong> In all four, the beam splitters and mirrors are idealized and instantaneous, and the detector probabilities follow the ideal interferometer amplitudes. The collapses, copies and paths on the canvas are schematic, with two exceptions. The pilot-wave paths through the crossing with the second beam splitter removed are computed from a separate model: two identical Gaussian packets that spread freely (ħ = m = 1) and reach the crossing symmetrically; with unequal packets the turning point would move. The drawn wave itself uses packets that do not spread (see “The wave” above). The collapse clock uses the original GRW rate, 10<sup>−16</sup> s<sup>−1</sup> per nucleon, and assumes the positions differ by at least the GRW localization length (about 100 nm); its times are illustrative estimates. None of this is a numerical solution through the complete apparatus, and the animation does not solve GRW dynamics.</p>
 <h2>A partial record</h2>
 <p>In the Advanced tab the flag’s path information P can be lowered below 100%. P measures how well an ideal reading of the flag could tell the two arms apart (Englert’s distinguishability). The flag’s two states then overlap: their overlap, an amplitude, is c = √(1 − P²). Writing the raised state as c × (flag down) plus a clearly different part splits the wave into a part with the flag clearly raised, which goes with the upper arm only, and a part with the flag looking down, in which both arms remain and still interfere. With the second beam splitter in place D1 then fires a fraction (1 + c)/2 of the time and D2 a fraction (1 − c)/2. The fringe visibility, V = (N₁ − N₂)/(N₁ + N₂) here, equals c. Path information and visibility trade off: V² + P² ≤ 1, with equality for a flag in a pure state, as here (B.-G. Englert, <em>Phys. Rev. Lett.</em> <strong>77</strong>, 2154 (1996)). In the pilot-wave view the flag has a definite position, drawn at random from its own wave; it decides how strongly the two parts of the atom’s wave still steer the atom together.</p>
 <p>This is the physics of Einstein’s recoiling slit from the 1927 Bohr–Einstein debate. Einstein proposed a slit that recoils when the particle passes, so that its recoil would show the path while the fringes remain. The recoiling slit is a which-way flag: its two recoil states (kicked one way or the other) overlap more the less well its momentum is defined. Bohr replied that a slit whose momentum is sharp enough to register the kick has, by the uncertainty relation, a position uncertain over a fringe spacing, which washes the fringes out. In the language above: a sharper slit momentum means larger P and smaller V. Zhang et al. realized it with a single trapped atom as the slit, tuning its momentum spread with the trap depth (<a href="https://doi.org/10.1103/93zb-lws3" target="_blank" rel="noopener">Phys. Rev. Lett. <strong>135</strong>, 230202 (2025)</a>).</p>
 <h2>Experiments and limits</h2>
 <p>The displayed counts are probabilities per atom sent, including bomb absorptions. The bomb is an ideal absorber: in the tuned interferometer, a D2 click identifies it without an explosion in that run. This does not mean that no part of the quantum state interacted with the bomb.</p>
-<p>The bomb tester was proposed by Elitzur and Vaidman (1993) and realized with photons by Kwiat et al. (1995). Wheeler's delayed-choice experiment has been done with photons (Jacques et al. 2007) and single atoms (Manning et al. 2015). Student difficulties with the beam-splitter and which-way questions are documented for photon interferometers (Marshman &amp; Singh 2016).<span data-all-accounts> The app uses atoms so that its pilot-wave position trajectories refer to massive particles; the cited photon experiments test the corresponding optical interference statistics.</span></p>
+<p>The bomb tester was proposed by Elitzur and Vaidman (1993)<sup><a href="#mz-ref-1">1</a></sup> and realized with photons by Kwiat et al. (1995).<sup><a href="#mz-ref-2">2</a></sup> Wheeler's delayed-choice experiment has been done with photons (Jacques et al. 2007)<sup><a href="#mz-ref-3">3</a></sup> and single atoms (Manning et al. 2015).<sup><a href="#mz-ref-4">4</a></sup> Student difficulties with the beam-splitter and which-way questions are documented for photon interferometers (Marshman &amp; Singh 2016).<sup><a href="#mz-ref-5">5</a></sup><span data-all-accounts> The app uses atoms so that its pilot-wave position trajectories refer to massive particles; the cited photon experiments test the corresponding optical interference statistics.</span></p>
+<h2>References</h2>
+<ol class="mz-refs">
+<li id="mz-ref-1">A. C. Elitzur and L. Vaidman, “Quantum mechanical interaction-free measurements,” <em>Found. Phys.</em> <strong>23</strong>, 987 (1993), <a href="https://doi.org/10.1007/BF00736012" target="_blank" rel="noopener">doi:10.1007/BF00736012</a>.</li>
+<li id="mz-ref-2">P. Kwiat, H. Weinfurter, T. Herzog, A. Zeilinger and M. A. Kasevich, “Interaction-free measurement,” <em>Phys. Rev. Lett.</em> <strong>74</strong>, 4763 (1995), <a href="https://doi.org/10.1103/PhysRevLett.74.4763" target="_blank" rel="noopener">doi:10.1103/PhysRevLett.74.4763</a>.</li>
+<li id="mz-ref-3">V. Jacques <em>et al.</em>, “Experimental realization of Wheeler’s delayed-choice gedanken experiment,” <em>Science</em> <strong>315</strong>, 966 (2007), <a href="https://doi.org/10.1126/science.1136303" target="_blank" rel="noopener">doi:10.1126/science.1136303</a>.</li>
+<li id="mz-ref-4">A. G. Manning, R. I. Khakimov, R. G. Dall and A. G. Truscott, “Wheeler’s delayed-choice gedanken experiment with a single atom,” <em>Nature Phys.</em> <strong>11</strong>, 539 (2015), <a href="https://doi.org/10.1038/nphys3343" target="_blank" rel="noopener">doi:10.1038/nphys3343</a>.</li>
+<li id="mz-ref-5">E. Marshman and C. Singh, “Interactive tutorial to improve student understanding of single photon experiments involving a Mach–Zehnder interferometer,” <em>Eur. J. Phys.</em> <strong>37</strong>, 024001 (2016), <a href="https://doi.org/10.1088/0143-0807/37/2/024001" target="_blank" rel="noopener">doi:10.1088/0143-0807/37/2/024001</a>.</li>
+<li id="mz-ref-6">B.-G. Englert, “Fringe visibility and which-way information: an inequality,” <em>Phys. Rev. Lett.</em> <strong>77</strong>, 2154 (1996), <a href="https://doi.org/10.1103/PhysRevLett.77.2154" target="_blank" rel="noopener">doi:10.1103/PhysRevLett.77.2154</a>.</li>
+<li id="mz-ref-7">Y.-C. Zhang, H.-W. Cheng, Z.-Q. Zengxu, Z. Wu, R. Lin, Y.-C. Duan, J. Rui, M.-C. Chen, C.-Y. Lu and J.-W. Pan, “Tunable Einstein–Bohr recoiling-slit gedankenexperiment at the quantum limit,” <em>Phys. Rev. Lett.</em> <strong>135</strong>, 230202 (2025), <a href="https://doi.org/10.1103/93zb-lws3" target="_blank" rel="noopener">doi:10.1103/93zb-lws3</a>.</li>
+</ol>
 </section>
 
 <section class="details-panel qontic-panel qontic-reading-panel hidden" data-panel="log">
+
 <h2>Prediction log</h2>
 <p>Each locked prediction is stored in this browser with the setup, the interpretation shown, your confidence and reason, and the result. The prediction text and log stay in this browser until you copy or download them.</p>
 <div class="mz-log-actions">
@@ -167,6 +179,6 @@
 <div class="mz-log-wrap"><table class="mz-table" id="mz-log-table"><thead><tr><th scope="col">Time</th><th scope="col">Setup</th><th scope="col">Prediction</th><th scope="col">Conf.</th><th scope="col">Result</th></tr></thead><tbody></tbody></table></div>
 </section>
 </main>
-<script type="module" src="js/app.js?v=0.22"></script>
+<script type="module" src="js/app.js?v=0.25.1"></script>
 </body>
 </html>
