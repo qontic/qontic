@@ -15,15 +15,15 @@ body.fp-template { margin:0; padding:0 18px 12px; background:var(--bg-primary); 
 .fp-template .slider-row input[type=number] { width:48px; }
 .fp-template #fp-display-row { margin:0; }
 .fp-template .fp-quantity-section { margin-top:2px; }
-.fp-template .fp-mw-controls { margin-top:10px; padding:10px; border:1px solid #3a6578; border-radius:7px; background:#0f2230; }
+.fp-template .fp-mw-controls { margin-top:4px; padding:0; border:0; background:none; }
 .fp-template .fp-mw-controls[hidden] { display:none; }
 .fp-template .fp-mw-controls h3 { margin:0 0 9px; color:var(--text-secondary); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
-.fp-template .fp-mw-control-row { display:grid; grid-template-columns:92px minmax(0,1fr) auto; align-items:center; gap:8px; margin:8px 0; font-size:12px; }
+.fp-template .fp-mw-control-row { display:grid; grid-template-columns:92px minmax(0,1fr) auto; align-items:center; gap:8px; margin:4px 0; font-size:12px; }
 .fp-template .fp-mw-control-row select { min-width:0; padding:5px 7px; border:1px solid #294b60; border-radius:5px; background:#162d3d; color:#d9edf7; font:inherit; }
 .fp-template .fp-mw-control-row input[type=range] { min-width:0; width:100%; }
 .fp-template .fp-mw-control-row output { min-width:3.5em; text-align:right; font-variant-numeric:tabular-nums; }
 .fp-template .fp-mw-controls small { display:block; color:var(--text-muted); font-size:11px; line-height:1.35; }
-.fp-template.qontic-light .fp-mw-controls { border-color:#9bb5c1; background:#fff; }
+
 .fp-template.qontic-light .fp-mw-control-row select { border-color:#aec2cb; background:#edf5f8; color:#203746; }
 .fp-template #fp-display-row label { border-radius:6px; font-weight:400; }
 .fp-template #fp-display-row label:has(input:checked) { border-color:#55d8e6; background:#12394b; color:#7cecff; }
@@ -78,3 +78,29 @@ body.fp-template { margin:0; padding:0 18px 12px; background:var(--bg-primary); 
 
 .fp-template .sim-toolbar .qontic-media-toolbar { margin:0; }
 .fp-template .qontic-expanded-dialog { background:var(--bg-primary); color:var(--text-primary); }
+
+/* Many Worlds branch grid open: hide the distance scale and coordinate overlays (they would cover branch panels). */
+.fp-grid-open .qontic-distance-scale, .fp-grid-open .qontic-coordinate-overlay, .fp-grid-open .qontic-coordinate-readout { display: none !important; }
+
+/* Phones: the shared compact tab labels (Sim / Phys / Views); the page's own .view-tab size must not override them. */
+@media (max-width: 560px) { .qontic-view-tabs button.view-tab { font-size: 0; } }
+.fp-template .info-top[hidden] { display:none; }
+/* Light theme: the Many Worlds status line uses darker shades of its colours (4.5:1 or better on its panel). */
+.qontic-light #fp-mw-status span[style*="#38bdf8"] { color:#075985 !important; }
+.qontic-light #fp-mw-status span[style*="#34d399"] { color:#065f46 !important; }
+.qontic-light #fp-mw-status span[style*="#94a3b8"], .qontic-light #fp-mw-status span[style*="#64748b"], .qontic-light #fp-mw-status span[style*="#475569"] { color:#334155 !important; }
+/* DOI and reference links readable on both themes. */
+.fp-template .fp-refs a { color:#7dd3fc; }
+.qontic-light .fp-template .fp-refs a, .fp-template.qontic-light .fp-refs a { color:#075985; }
+.qontic-light .rationale h4 { color:#1d4ed8; }
+/* Many Worlds status line keeps a fixed height, so the |ψ|² strip below does not jump when its text changes. */
+.fp-template #fp-mw-status { min-height: 3.3em; box-sizing: border-box; }
+/* Phones: the ρ(y) strip would sit above the picture, squeezed and turned; the picture and Hits show the same spread. */
+@media (max-width: 560px) { .fp-template #fp-yproj-wrap { display: none !important; } }
+/* Branch panels are buttons: visible keyboard focus. */
+.fp-template .mw-mini-wrap:focus-visible { outline: 3px solid #7cecff; outline-offset: 1px; }
+.qontic-light .fp-template .mw-mini-wrap:focus-visible, .fp-template.qontic-light .mw-mini-wrap:focus-visible { outline-color: #0a5c6b; }
+/* The Results panel must not clip its own focus ring. */
+.fp-template .fp-results:focus-visible, .fp-template .fp-results :focus-visible { outline-offset: -3px; }
+/* Phones: a taller picture, so each detector pixel has room for its number and its count below the headers. */
+@media (max-width: 560px) { .fp-template #fp-canvas-wrap { min-height: 300px; } }

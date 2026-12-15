@@ -142,8 +142,22 @@ class QonticControls extends HTMLElement {
       const theme = (this.getAttribute("theme") || "dark") === "light" ? "dark" : "light";
       this.setAttribute("theme", theme);
       this.dispatch("theme", { theme });
+      try { localStorage.setItem("qontic-theme", theme); } catch (_) {}
     });
     this.sync();
+    // The chosen theme is remembered across visits and across all apps of the site. It is applied
+    // after the app has set up (apps set their own starting theme, then follow the theme event).
+    let stored = null;
+    try { stored = localStorage.getItem("qontic-theme"); } catch (_) {}
+    if (stored === "light" || stored === "dark") {
+      const apply = () => {
+        if ((this.getAttribute("theme") || "dark") === stored) return;
+        this.setAttribute("theme", stored);
+        this.dispatch("theme", { theme: stored });
+      };
+      if (document.readyState === "complete") setTimeout(apply, 0);
+      else window.addEventListener("load", () => setTimeout(apply, 0), { once: true });
+    }
   }
 
   attributeChangedCallback() {

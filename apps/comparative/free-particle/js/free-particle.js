@@ -57,7 +57,7 @@ const FP_MASS_EV    = 5.6856301;          // eV·fs²/nm²  (m_e = 9.109e-31 kg 
 let fp = {
   // ── mode ──────────────────────────────────────────────────────────────────
   waveMode        : 'packet',   // packet-only mode
-  interpMode      : 'pilotwave',// 'copenhagen' | 'pilotwave' | 'manyworlds'
+  interpMode      : 'collapse', // 'collapse' (Orthodox) | 'pilotwave' | 'manyworlds'
   displayMode     : 'prob',     // 'prob' | 'real' | 'imag' | 'phase'
   showPilotWave   : true,       // visual preference only; guidance stays active
   wavePalette     : 'Thermal',  // default palette; shared across all interpretations
@@ -409,6 +409,45 @@ function fpDetectorSectionProbabilities(t_fs) {
 
 // Smooth detector-window profile in x: 0 outside, ~1 in detector interior.
 // This acts as an effective proxy for an imaginary absorbing potential.
+// Depth into the detector window, F(x) = ∫_{−∞}^{x} profile(x') dx' (nm), for the smooth profile below.
+function fpDetectorDepthX(x_nm) {
+  const hw = Math.max(1e-6, fp.detectorW_nm);
+  const e = Math.max(1e-6, fp.absorbEdge_nm || 0);
+  const a = fp.detectorX_nm - hw - e;
+  const s = x_nm - a;
+  if (s <= 0) return 0;
+  if (s <= e) return 0.5 * (s - e / Math.PI * Math.sin(Math.PI * s / e));
+  if (s <= e + 2 * hw) return e / 2 + (s - e);
+  const r = s - e - 2 * hw;
+  if (r <= e) return e / 2 + 2 * hw + 0.5 * (r + e / Math.PI * Math.sin(Math.PI * r / e));
+  return e + 2 * hw;
+}
+
+// Absorbing detector, stationary picture: inside an imaginary potential −iW, a wave moving at
+// speed v loses amplitude as e^(−W·depth/(ħv)). With W = γħ and v = v_group the amplitude
+// factor is e^(−γ F(x)/v_group). It depends on depth only, not on the time since launch.
+function fpAbsorbFactorX(x_nm) {
+  const g = Math.max(0, fp.absorbGamma_fs);
+  if (!g) return 1;
+  return Math.exp(-g * fpDetectorDepthX(x_nm) / Math.max(1e-6, fp.vGroupX_nm_fs));
+}
+
+// Probability inside the detector window at time t, from the free packet (exact; the y factor integrates to 1).
+function fpErf(z) {
+  // Abramowitz–Stegun 7.1.26, |error| < 1.5e-7
+  const s = z < 0 ? -1 : 1; z = Math.abs(z);
+  const t = 1 / (1 + 0.3275911 * z);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z);
+  return s * y;
+}
+function fpWindowProbability(t_fs) {
+  const hb = FP_HBAR_EV_FS, m = FP_MASS_EV, s0 = fp.sigma0_nm;
+  const tau = hb * t_fs / (2 * m * s0 * s0), sig = s0 * Math.sqrt(1 + tau * tau);
+  const xbar = fp.x0_nm + fp.vGroupX_nm_fs * t_fs;
+  const lo = fp.detectorX_nm - fp.detectorW_nm, hi = fp.detectorX_nm + fp.detectorW_nm;
+  return 0.5 * (fpErf((hi - xbar) / (Math.SQRT2 * sig)) - fpErf((lo - xbar) / (Math.SQRT2 * sig)));
+}
+
 function fpDetectorProfileX(x_nm) {
   const d = Math.abs(x_nm - fp.detectorX_nm);
   const hw = Math.max(1e-6, fp.detectorW_nm);
@@ -457,8 +496,7 @@ function fpPsi2D(x_nm, y_nm, t_fs) {
   const phase   = carrier + chirp - 0.5 * (Math.atan(tauX) + Math.atan(tauY));
   // Effective absorbing detector: local amplitude damping in detector window.
   // This is a pedagogical approximation to an imaginary potential region.
-  const absorbProfile = fpDetectorProfileX(x_nm);
-  const absorb = Math.exp(-Math.max(0, fp.absorbGamma_fs) * Math.max(0, t_fs) * absorbProfile);
+  const absorb = fpAbsorbFactorX(x_nm);
 
   return {
     re: absorb * amp * gauss * Math.cos(phase),
@@ -591,39 +629,68 @@ function fpCommitDetectionStats(sectionIdx, expectedSecProb = null) {
 }
 
 // ---------------------------------------------------------------------------
-// Copenhagen: stochastic detection check each frame
-// Probability of detection in dt:  dp = v_group · |ψ(x_det)|² · dt · 2·w_det
-// (approximate: probability flux through detector window)
+// Orthodox: the arrival time at the detector is drawn from the probability
+// current through the front face of the detector window, x_f = x_det − w:
+//   J(t) = |ψ(x_f, t)|² v(x_f, t)   (the y factor integrates to 1).
+// For this free packet J(t) ≥ 0, so J is a probability density in t, and it is
+// the distribution of the times at which pilot-wave particles first cross x_f.
+// At the drawn time the pixel is drawn from |ψ|² inside the window.
 // ---------------------------------------------------------------------------
-function fpCheckCopenhagen(dt_fs = fp.dt_fs) {
-  if (fp.bDetected) return;
+function fpArrivalCurrent(t_fs) {
+  const hb = FP_HBAR_EV_FS, m = FP_MASS_EV, s0 = fp.sigma0_nm;
+  const tau = hb * t_fs / (2 * m * s0 * s0), sig = s0 * Math.sqrt(1 + tau * tau);
+  const xf = fp.detectorX_nm - fp.detectorW_nm;
+  const d = xf - (fp.x0_nm + fp.vGroupX_nm_fs * t_fs);
+  const rho = Math.exp(-d * d / (2 * sig * sig)) / (Math.sqrt(2 * Math.PI) * sig);
+  const v = (hb / m) * (fp.kx_nm + tau * d / (2 * sig * sig));
+  return rho * v;
+}
 
-  // 2D detector stripe mass: ∫_{|x-xd|<=w} |ψ(x,y,t)|² dx dy
-  const det = fpDetectorSectionProbabilities(fp.time_fs);
-  const prob_window = det.total;
-  const secMassProb = det.secMass;
-
-  // Probability of click per time step ~ |ψ|²(window) if not yet detected
-  // We use a small correction factor to avoid over-triggering
-  const clickProb = Math.min(0.5, prob_window * dt_fs * 1.2);
-  if (Math.random() < clickProb) {
-    let sec = 0;
-    if (prob_window > 1e-30) {
-      let r = Math.random();
-      for (let s = 0; s < fp.nSections; s++) {
-        r -= secMassProb[s];
-        if (r <= 0) { sec = s; break; }
-      }
-    } else {
-      sec = Math.floor(Math.random() * fp.nSections);
-    }
-    fp.bDetectedSection  = sec;
-    fp.bPos_y            = (sec + Math.random()) / fp.nSections;
-    fp.bPosY_nm          = fp.yMin_nm + fp.bPos_y * (fp.yMax_nm - fp.yMin_nm);
-    fp.bDetected         = true;
-    fp.bDetectedTime     = fp.time_fs;
-    fpCommitDetectionStats(sec, secMassProb);
+function fpSampleArrivalTime(u = Math.random()) {
+  const xf = fp.detectorX_nm - fp.detectorW_nm;
+  const v = Math.max(1e-6, fp.vGroupX_nm_fs);
+  const tc = (xf - fp.x0_nm) / v;
+  const hb = FP_HBAR_EV_FS, m = FP_MASS_EV, s0 = fp.sigma0_nm;
+  const sigAt = t => s0 * Math.sqrt(1 + (hb * t / (2 * m * s0 * s0)) ** 2);
+  const tMax = Math.max(tc * 3, tc + 12 * sigAt(tc * 3) / v);
+  const n = 4000, dt = tMax / n;
+  const cdf = new Float64Array(n + 1);
+  let prev = Math.max(0, fpArrivalCurrent(0));
+  for (let i = 1; i <= n; i++) {
+    const cur = Math.max(0, fpArrivalCurrent(i * dt));
+    cdf[i] = cdf[i - 1] + 0.5 * (prev + cur) * dt;
+    prev = cur;
   }
+  const target = u * cdf[n];
+  let lo = 0, hi = n;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (cdf[mid] < target) lo = mid; else hi = mid; }
+  const span = cdf[hi] - cdf[lo];
+  return (lo + (span > 0 ? (target - cdf[lo]) / span : 0)) * dt;
+}
+
+function fpCheckCopenhagen() {
+  if (fp.bDetected) return;
+  if (fp.orthoArrival_fs == null) fp.orthoArrival_fs = fpSampleArrivalTime();
+  if (fp.time_fs < fp.orthoArrival_fs) return;
+
+  const det = fpDetectorSectionProbabilities(fp.time_fs);
+  const secMassProb = det.secMass;
+  let sec = 0;
+  if (det.total > 1e-30) {
+    let r = Math.random();
+    for (let s = 0; s < fp.nSections; s++) {
+      r -= secMassProb[s];
+      if (r <= 0) { sec = s; break; }
+    }
+  } else {
+    sec = Math.floor(Math.random() * fp.nSections);
+  }
+  fp.bDetectedSection  = sec;
+  fp.bPos_y            = (sec + Math.random()) / fp.nSections;
+  fp.bPosY_nm          = fp.yMin_nm + fp.bPos_y * (fp.yMax_nm - fp.yMin_nm);
+  fp.bDetected         = true;
+  fp.bDetectedTime     = fp.time_fs;
+  fpCommitDetectionStats(sec, secMassProb);
 }
 
 // ---------------------------------------------------------------------------
@@ -762,10 +829,10 @@ function fpRenderCollapse(ctx, W, H) {
   ctx.fillRect(-1, -1, 2, 2);
   ctx.restore();
 
-  ctx.fillStyle = 'rgba(235,220,255,0.85)';
+  ctx.fillStyle = fpCanvasColor('rgba(235,220,255,0.85)', '#4c1d95');
   ctx.font = '13px Inter,sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText(`${frame.p < 1 ? 'Collapsing into' : 'Localized in'} bin ${fp.bDetectedSection + 1}`, 8, 18);
+  ctx.fillText(`${frame.p < 1 ? 'Collapsing into' : 'Localized in'} pixel ${fp.bDetectedSection + 1}`, 8, 18);
 }
 
 // Draw continuous, subpixel-accurate profiles instead of rounded pixel bars.
@@ -867,7 +934,7 @@ function fpRenderFactors(nx, ny, t) {
     const x = fp.xMin_nm + i / Math.max(1, nx - 1) * (fp.xMax_nm - fp.xMin_nm);
     const dx = x - (fp.x0_nm + fp.vGroupX_nm_fs * t);
     const q = dx * dx / (4 * sx * sx); // 1/(1 + iτ) = (1 − iτ)/(1 + τ²): width σ(t), chirp τ·q
-    xAmp[i] = amp * Math.exp(-q) * Math.exp(-Math.max(0, fp.absorbGamma_fs) * Math.max(0, t) * fpDetectorProfileX(x));
+    xAmp[i] = amp * Math.exp(-q) * fpAbsorbFactorX(x);
     xPhase[i] = fp.kx_nm * x + tx * q + phase0;
   }
   for (let j = 0; j < ny; j++) {
@@ -903,7 +970,7 @@ function fpRenderWave() {
     ctx.fillText('Particle absorbed', W / 2, H / 2 - 10);
     ctx.fillStyle = fpCanvasColor('rgba(200,200,200,0.45)', '#64748b');
     ctx.font      = '12px Inter,sans-serif';
-    ctx.fillText('Bohmian particle registered at detector', W / 2, H / 2 + 14);
+    ctx.fillText('Particle registered at the detector', W / 2, H / 2 + 14);
     return;
   }
 
@@ -1083,44 +1150,17 @@ function fpRenderParticle() {
 // RENDER – detector layer
 // ---------------------------------------------------------------------------
 function fpDetectorLayout(W) {
-  const xd     = fpXtoPixel(fp.detectorX_nm);
-  const hw     = Math.abs(fpXtoPixel(fp.detectorX_nm + fp.detectorW_nm) - fpXtoPixel(fp.detectorX_nm));
-  const xLeft  = Math.round(xd - hw);
-  const xRight = Math.round(xd + hw);
-
-  const fullW = Math.max(12, xRight - xLeft);
-
-  // Geometry: detector strip (about 1/3 original width) + separate histogram area to the right.
-  const detW = Math.max(8, Math.round(fullW / 3));
-  const gapW = 3;
-  const histWTarget = fullW; // keep histogram width equal to old detector width
-
-  let detL  = xLeft;
-  let detR  = detL + detW;
-  let histL = detR + gapW;
-  let histR = histL + histWTarget;
-
-  if (histR > W - 2) {
-    const shift = histR - (W - 2);
-    detL  -= shift;
-    detR  -= shift;
-    histL -= shift;
-    histR -= shift;
-  }
-  if (detL < 2) {
-    const shift = 2 - detL;
-    detL  += shift;
-    detR  += shift;
-    histL += shift;
-    histR += shift;
-  }
-  detL  = Math.max(2, detL);
-  detR  = Math.min(W - 4, detR);
-  histL = Math.max(detR + 1, histL);
-  histR = Math.min(W - 2, histR);
-  // Let the horizontal bars use all remaining space, preserving the detector
-  // position and the existing Many-Worlds layout.
-  if (fp.interpMode !== 'manyworlds') histR = W - 2;
+  // The detector column covers exactly the detector window, x_d ± w, as drawn in the |ψ|² strip below,
+  // so the absorption drawn in the window is seen where the detector is. The Hits column uses the
+  // space to the right of the window (all views).
+  const xd = fpXtoPixel(fp.detectorX_nm);
+  const hw = Math.abs(fpXtoPixel(fp.detectorX_nm + fp.detectorW_nm) - xd);
+  const gapW = 4;
+  let detL = Math.max(2, Math.round(xd - hw));
+  let detR = Math.min(W - 40, Math.round(xd + hw));
+  if (detR - detL < 8) detR = detL + 8;
+  const histL = detR + gapW;
+  const histR = W - 2;
   const histW = Math.max(4, histR - histL);
   return { detL, detR, histL, histR, histW };
 }
@@ -1158,7 +1198,7 @@ function fpRenderDetector() {
     const secFired = anyFired && (mwUnchosen || fp.bDetectedSection === i);
     ctx.fillStyle = secFired
       ? fpColorWithAlpha(fp.hitColor, 0.74)
-      : fpColorWithAlpha(fp.detectorColor, 0.28);
+      : fpColorWithAlpha(fp.detectorColor, 0.22);
     ctx.fillRect(detL, secY, Math.max(1, detR - detL), secH);
     if (collapse && secFired) {
       ctx.strokeStyle = fpColorWithAlpha(fp.hitColor, 0.95);
@@ -1166,12 +1206,24 @@ function fpRenderDetector() {
       ctx.strokeRect(detL + 1, secY + 1, Math.max(1, detR - detL - 2), Math.max(1, secH - 2));
     }
 
-    // Per-section count labels directly on detector panel.
-    ctx.fillStyle = cnt > 0 ? fpCanvasColor('#f8fafc', '#334155') : fpCanvasColor('rgba(148,163,184,0.7)', '#64748b');
-    ctx.font = 'bold 10px Inter, sans-serif';
+    // Per-section counts: at the lower right of each pixel's row (clear of the "Hits" header),
+    // at least 12 CSS px whatever the canvas scale.
+    const cssScale = Math.max(0.2, (fpDetCanvas.clientWidth || W) / W);
+    const fontPx = Math.max(10, Math.round(12 / cssScale));
+    ctx.fillStyle = cnt > 0 ? fpCanvasColor('#f8fafc', '#1e293b') : fpCanvasColor('rgba(148,163,184,0.85)', '#475569');
+    ctx.font = `bold ${fontPx}px Inter, sans-serif`;
     ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(String(cnt), histR - 4, secY + Math.max(1, secH) * 0.5);
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(String(cnt), histR - 4, secY + Math.max(1, secH) - 3);
+
+    // Pixel numbers in the detector column, so "pixel 4" and "branch 4" can be found.
+    if (detR - detL >= fontPx * 1.4 && secH >= fontPx * 1.3) {
+      ctx.fillStyle = secFired ? fpCanvasColor('#0b1220', '#0b1220') : fpCanvasColor('rgba(226,232,240,0.85)', '#1e293b');
+      ctx.font = `${fontPx}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(i + 1), (detL + detR) / 2, secY + secH * 0.5 + (i === 0 ? fontPx * 0.5 : 0));
+    }
   }
 
   // Section dividers in both zones
@@ -1192,12 +1244,13 @@ function fpRenderDetector() {
   ctx.strokeRect(histL, 0, Math.max(1, histR - histL), H);
 
   // Labels
-  ctx.fillStyle = anyFired ? fp.hitColor : fp.detectorColor;
+  // Light theme: dark text (the detector and hit colours are bright and meant for a dark canvas).
+  ctx.fillStyle = fpLightCanvas ? '#1e293b' : (anyFired ? fp.hitColor : fp.detectorColor);
   ctx.font      = 'bold 12px Inter, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('D', Math.round((detL + detR) * 0.5), 16);
-  ctx.fillStyle = fpColorWithAlpha(fp.hitColor, 0.9);
-  ctx.fillText('H', Math.round((histL + histR) * 0.5), 16);
+  ctx.fillText(detR - detL > 70 ? 'Detector' : 'D', Math.round((detL + detR) * 0.5), 16);
+  ctx.fillStyle = fpLightCanvas ? '#14532d' : fpColorWithAlpha(fp.hitColor, 0.9);
+  ctx.fillText(histR - histL > 44 ? 'Hits' : 'H', Math.round((histL + histR) * 0.5), 16);
 }
 
 // ---------------------------------------------------------------------------
@@ -1254,7 +1307,7 @@ function fpRenderYProjection() {
   ctx.font = '11px Inter, sans-serif';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'top';
-  ctx.fillText('rho(y)', 4, 4);
+  ctx.fillText('ρ(y)', 4, 4);
 }
 
 // ---------------------------------------------------------------------------
@@ -1486,46 +1539,58 @@ function fpMWChooseBranch(sectionIdx) {
   fpStartMWZoomLoop();
 }
 
+// Worlds after d detections followed in a row, each splitting into nSections branches.
+function fpWorldsCount(d) {
+  const nS = Math.max(2, fp.nSections || 2);
+  if (d <= 0) return '1';
+  const n = Math.pow(nS, d);
+  const sup = k => String(k).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
+  if (n < 1e6) return n.toLocaleString();
+  const [m, e] = n.toExponential(1).split('e+');
+  return `${nS}${sup(d)} ≈ ${m} × 10${sup(e)}`;
+}
+function fpWorldsText(d) {
+  if (d <= 0) return '';
+  return d === 1
+    ? `Worlds so far: ${fpWorldsCount(1)}.`
+    : `After ${d} detections, each followed in one branch: ${fpWorldsCount(d)} worlds.`;
+}
+
 function fpUpdateMWStatus() {
   const el = document.getElementById('fp-mw-status');
   if (!el) return;
   const path  = fp.mwBranchPath;
-  const trail = path.map(s => '<b>S' + (s + 1) + '</b>').join(' -> ');
+  const trail = 'branch ' + path.map(s => '<b>' + (s + 1) + '</b>').join(' → ');
   const depthChosen = path.length;
   const depthNow    = depthChosen + (fp.mwWaitingForChoice && !fp.mwZoom ? 1 : 0);
   const nS          = Math.max(2, fp.nSections || 2);
-  const worldsAtDepth = Math.pow(nS, depthNow);
-  const branchesGenerated = depthNow * nS;
 
   if (!fp.mwFired) {
-    el.innerHTML = '<span style="color:#475569">Approaching detector — branching will occur...</span>'
-      + (path.length ? '<br><span style="color:#64748b">Previously followed: ' + trail + '</span>' : '');
+    el.innerHTML = '<span style="color:#475569">Branching happens when the packet reaches the detector.</span>'
+      + (path.length ? '<br><span style="color:#64748b">Followed so far: ' + trail + '</span>' : '');
   } else if (fp.mwZoom?.complete) {
     el.innerHTML = '<span style="color:#34d399">Entered world: ' + trail + '</span>'
       + ' <span style="color:#64748b">— measurement complete; press Start for the next run.</span>';
   } else if (fp.mwZoom) {
-    el.innerHTML = '<span style="color:#38bdf8">Following S' + (fp.mwZoom.sectionIdx + 1)
-      + ' · other branches continue.</span>';
+    el.innerHTML = '<span style="color:#38bdf8">Following branch ' + (fp.mwZoom.sectionIdx + 1)
+      + ' of ' + nS + ' · the other branches continue.</span>';
   } else if (fp.mwWaitingForChoice) {
     const instruction = fp.mwChoiceMode === 'manual'
-      ? 'Click a panel to enter that world.'
+      ? 'Choose a panel to enter that world (click, tap, or Tab and Enter).'
       : 'A branch will be followed automatically using its Born weight.';
     el.innerHTML =
       '<span style="color:#38bdf8">Universe branched. ' + instruction + '</span>'
-      + (path.length ? '<br><span style="color:#94a3b8">Path so far: ' + trail
-        + ' -> <b>?</b></span>' : '')
-      + '<br><span style="color:#64748b">Depth: ' + depthNow
-      + ' · Worlds at this depth: ' + worldsAtDepth.toLocaleString()
-      + ' · Branches generated: ' + branchesGenerated.toLocaleString() + '</span>';
+      + (path.length ? '<br><span style="color:#94a3b8">Followed so far: ' + trail
+        + ' → <b>?</b></span>' : '')
+      + '<br><span style="color:#64748b">This detection split the world into ' + nS
+      + ' branches, one per pixel. ' + fpWorldsText(depthNow) + '</span>';
   } else if (path.length) {
     el.innerHTML = '<span style="color:#34d399">Entered world: ' + trail + '</span>'
       + ' <span style="color:#64748b">- measurement complete; clock paused.</span>'
-      + '<br><span style="color:#64748b">Depth reached: ' + depthChosen
-      + ' · Worlds generated through this process: ' + worldsAtDepth.toLocaleString()
-      + ' · Branches generated: ' + branchesGenerated.toLocaleString() + '</span>';
+      + '<br><span style="color:#64748b">' + fpWorldsText(depthChosen) + '</span>';
   } else {
     el.innerHTML =
-      '<span style="color:#475569">Approaching detector - branching will occur...</span>';
+      '<span style="color:#475569">Branching happens when the packet reaches the detector.</span>';
   }
 }
 
@@ -1547,10 +1612,19 @@ function fpBuildMWCanvases() {
     const wrap = document.createElement('div');
     wrap.className = 'mw-mini-wrap';
     const cnv = document.createElement('canvas');
-    cnv.addEventListener('click', () => {
-      if (fp.mwWaitingForChoice && fp.mwChoiceMode === 'manual') fpMWChooseBranch(i);
+    // Each branch panel is a button: click, tap, or Enter/Space with the keyboard.
+    const choose = () => { if (fp.mwWaitingForChoice && fp.mwChoiceMode === 'manual') fpMWChooseBranch(i); };
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'button');
+    wrap.setAttribute('aria-label', `Branch ${i + 1} of ${N}`);
+    wrap.addEventListener('click', choose);
+    wrap.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); choose(); }
     });
     wrap.appendChild(cnv);
+    const tag = document.createElement('span');
+    tag.className = 'mw-branch-tag';
+    wrap.appendChild(tag);
     grid.appendChild(wrap);
     _fpMWCanvases.push(cnv);
   }
@@ -1604,9 +1678,21 @@ function fpResizeMWCanvases() {
 
 function fpRenderMWGrid() {
   if (!_fpMWCanvases.length) fpBuildMWCanvases();
+  const N = _fpMWCanvases.length;
   _fpMWCanvases.forEach((cnv, i) => {
     const ctx = cnv.getContext('2d');
     if (ctx) fpRenderMWBranch(ctx, cnv.width, cnv.height, i);
+    // Each panel names its branch and its Born weight.
+    const tag = cnv.parentElement?.querySelector('.mw-branch-tag');
+    if (tag) {
+      const w = Array.isArray(fp._mwBranchProb) ? fp._mwBranchProb[i] : null;
+      const pct = Number.isFinite(w) ? (w * 100 < 1 && w > 0 ? '<1' : Math.round(w * 100)) + ' %' : '';
+      const narrow = (cnv.parentElement?.clientWidth || 999) < 200;
+      tag.textContent = (narrow ? `${i + 1}/${N}` : `Branch ${i + 1} of ${N}`) + (pct ? ` · ${pct}` : '');
+      tag.classList.toggle('mw-branch-tag--narrow', narrow);
+      tag.title = `Branch ${i + 1} of ${N}` + (pct ? `, Born weight ${pct}` : '');
+      cnv.parentElement?.setAttribute('aria-label', `Branch ${i + 1} of ${N}` + (pct ? `, Born weight ${pct}` : ''));
+    }
   });
   fpRenderMWZoom();
 }
@@ -1802,7 +1888,7 @@ function fpUpdateInfoPanel() {
   setTxt('fp-bpos',     fp.interpMode === 'pilotwave' ?
     (fp.bDetected ? '— detected' : `(${fp.bPos_nm.toFixed(3)}, ${fp.bPosY_nm.toFixed(3)}) nm`) : '—');
   setTxt('fp-ntrials',  fp.nTrials.toString());
-  setTxt('fp-detected', fp.bDetected || fp.mwFired ? 'YES' : 'No');
+  setTxt('fp-detected', fp.mwFired && fp.mwWaitingForChoice && !fp.mwChoiceCommitted ? (fp.mwChoiceMode === 'manual' ? 'branched, choose one' : 'branched') : (fp.bDetected || fp.mwFired ? 'YES' : 'No'));
 
   // Bohmian velocity v_B at current particle position
   if (fp.interpMode === 'pilotwave' && !fp.bDetected) {
@@ -1818,6 +1904,14 @@ function fpUpdateInfoPanel() {
     const el = document.getElementById(id);
     if (el) el.style.display = isPilot ? '' : 'none';
   });
+
+  // Many Worlds: number of branches per detection, and worlds after the detections followed so far.
+  const isMW = fp.interpMode === 'manyworlds';
+  const depth = (fp.mwBranchPath?.length || 0) + (fp.mwFired && fp.mwWaitingForChoice && !fp.mwZoom ? 1 : 0);
+  setTxt('fp-mwbranches', `${fp.nSections} per detection`);
+  setTxt('fp-mwworlds', fpWorldsCount(depth) + (depth > 0 ? ` after ${depth} detection${depth === 1 ? '' : 's'}` : ''));
+  const counts = document.getElementById('fp-mw-counts');
+  if (counts) counts.hidden = !isMW;
 }
 
 // ---------------------------------------------------------------------------
@@ -1850,10 +1944,12 @@ function fpStep(timestamp = performance.now()) {
     // In MW, auto-next is allowed only after branch choice (mwWaitingForChoice is handled above).
     const autoNext = fp.autoNextCycle;
     if (fp.interpMode === 'collapse') {
-      fp.collapseElapsed_ms = Math.min(FP_COLLAPSE_DURATION_MS + FP_COLLAPSE_HOLD_MS,
+      fp.collapseElapsed_ms = Math.min(FP_COLLAPSE_DURATION_MS + Math.max(FP_COLLAPSE_HOLD_MS, 900 / Math.max(1, fp.speed || 1)),
         fp.collapseElapsed_ms + elapsed_ms);
       fpRender();
-      const finishAt = FP_COLLAPSE_DURATION_MS + (autoNext ? FP_COLLAPSE_HOLD_MS : 0);
+      // Keep the click on screen long enough to see at normal speed (about 0.9 s at 1×).
+      const holdMs = Math.max(FP_COLLAPSE_HOLD_MS, 900 / Math.max(1, fp.speed || 1));
+      const finishAt = FP_COLLAPSE_DURATION_MS + (autoNext ? holdMs : 0);
       if (fp.collapseElapsed_ms < finishAt) {
         if (fp.running) fp.animId = requestAnimationFrame(fpStep);
         return;
@@ -1862,7 +1958,7 @@ function fpStep(timestamp = performance.now()) {
     } else if (autoNext) {
       fp.postDetectFrames++;
       fpRender();
-      if (fp.postDetectFrames >= 24) { fpRunReset(); return; }
+      if (fp.postDetectFrames >= Math.max(24, Math.round(54 / Math.max(1, fp.speed || 1)))) { fpRunReset(); return; }
       if (fp.running) fp.animId = requestAnimationFrame(fpStep);
       return;
     }
@@ -1892,15 +1988,11 @@ function fpStep(timestamp = performance.now()) {
       fpComputeGrid();
       // MW: "firing" is when sufficient probability has accumulated in window
       if (!fp.mwFired) {
-        const xd  = fp.detectorX_nm;
-        const hw  = fp.detectorW_nm;
-        const dxg = (fp.xMax_nm - fp.xMin_nm) / (fp.NX - 1);
-        let pw = 0;
-        for (let i = 0; i < fp.NX; i++) {
-          const xi = fp.xMin_nm + i * dxg;
-          if (xi >= xd - hw && xi <= xd + hw) pw += fp.prob[i] * dxg;
-        }
-        if (pw > 0.02) { // branch separation threshold ~ 2% probability in window
+        // Branches separate at the median arrival time: when half of the probability has crossed
+        // the front face of the detector window (∫J dt = ½). This is the typical click time of the
+        // other two views (Pablo, 15 Dec).
+        if (fp.mwBranchTime_fs == null) fp.mwBranchTime_fs = fpSampleArrivalTime(0.5);
+        if (fp.time_fs >= fp.mwBranchTime_fs) {
           const branchProb = fpDetectorSectionProbabilities(fp.time_fs).secMass;
           fp.mwFired          = true;
           fp.mwFireTime       = fp.time_fs;
@@ -1919,7 +2011,7 @@ function fpStep(timestamp = performance.now()) {
     }
 
     // Freeze the detected packet at the event time, even at a high speed.
-    if (fp.bDetected && fp.interpMode !== 'manyworlds') break;
+    if (fp.bDetected) break;
 
     // auto-advance to next run when packet exits or after a brief post-detection pause
     if (fp.waveMode === 'packet') {
@@ -1945,6 +2037,8 @@ function fpStep(timestamp = performance.now()) {
 function fpResetParticle() {
   fpClearCollapse();
   // Reset particle but keep stats accumulating
+  fp.orthoArrival_fs = null;
+  fp.mwBranchTime_fs = null;
   fp.bDetected     = false;
   fp.bDetectedTime = null;
   fp.mwFired       = false;
@@ -1999,6 +2093,8 @@ function fpRunReset(options = {}) {
   fp.mwChoiceElapsed_ms = 0;
   if (!options.preserveMWZoom) fp.mwZoom = null;
   fp.eventCommitted     = false;
+  fp.orthoArrival_fs    = null; // a new Orthodox arrival time is drawn for the next packet
+  fp.mwBranchTime_fs    = null;
   if (!options.preserveMWZoom) {
     if (_fpMWZoomTimer) clearTimeout(_fpMWZoomTimer);
     _fpMWZoomTimer = null;
@@ -2052,6 +2148,8 @@ function fpFullReset() {
   fp.mwChoiceElapsed_ms = 0;
   fp.mwZoom              = null;
   fp.eventCommitted     = false;
+  fp.orthoArrival_fs    = null; // a new Orthodox arrival time is drawn for the next packet
+  fp.mwBranchTime_fs    = null;
   if (_fpMWZoomTimer) clearTimeout(_fpMWZoomTimer);
   _fpMWZoomTimer = null;
   if (_fpMWZoomCanvas) _fpMWZoomCanvas.hidden = true;
@@ -2177,8 +2275,13 @@ function fpWireUI() {
       fp.interpMode = rb.value;
       updateWaveToggle();
       updateMWControls();
+      // A new view restarts the packet but keeps the counts: all three views share one histogram (Pablo, 13 Dec).
+      const kept = { nTrials: fp.nTrials, nHits: fp.nHits, sectionHits: fp.sectionHits.slice(), sectionExpected: fp.sectionExpected.slice() };
       fpFullReset();
+      Object.assign(fp, kept);
       fpManageMWView();
+      fpUpdateInfoPanel();
+      fpRender();
     });
   });
 
@@ -2208,7 +2311,7 @@ function fpWireUI() {
   const sSlider = document.getElementById('fp-sigma-slider');
   const sInput  = document.getElementById('fp-sigma-input');
   function setSigma(val) {
-    val = Math.max(1, Math.min(20, parseFloat(val)));
+    val = Math.max(1, Math.min(10, parseFloat(val))); // at 10 nm the packet starts 4.6 σ₀ from the detector
     fp.sigma0_nm = val;
     if (sSlider) sSlider.value = val;
     if (sInput)  sInput.value  = val.toFixed(1);

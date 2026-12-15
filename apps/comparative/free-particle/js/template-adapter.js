@@ -1,7 +1,9 @@
 import { mountQonticMedia } from '../../../../shared/qontic-media.js?v=3.0';
 import { mountQonticShell } from '../../../../shared/qontic-shell.js';
-import '../../../../shared/qontic-controls.js?v=3.2';
+import '../../../../shared/qontic-controls.js?v=3.3';
+import { mountQonticDefaults } from '../../../../shared/qontic-defaults.js?v=2';
 import { mountDistanceScale, mountCoordinateTools } from '../../../../shared/qontic-overlays.js?v=6';
+import { mountQonticLevels } from '../../../../shared/qontic-levels.js?v=1';
 
 // The shared component owns presentation; the original engine owns all state.
 // Keep legacy controls as hidden event endpoints so keyboard and export behavior
@@ -51,9 +53,10 @@ function mountFreeParticleTemplate() {
   const controls = document.createElement('qontic-controls');
   controls.id = 'fp-shared-controls';
   for (const [name, value] of Object.entries({
-    'show-reset':'true', 'interpretation':'pw', 'theme':document.documentElement.dataset.theme || 'light',
+    'show-reset':'true', 'interpretation':'cpn', 'interpretation-style':'segmented', 'theme':document.documentElement.dataset.theme || 'light',
     'show-tabs':'true', 'show-advanced':'false', 'show-appearance':'false', 'active-tab':'core',
     'speed-min':'0.1', 'speed-max':'16', 'speed-step':'0.01', 'speed':String(fp.speed),
+    'levels':'basic:Basic,standard:Standard,expert:Expert', 'level':'basic',
   })) controls.setAttribute(name, value);
   const controlPanel = document.createElement('section');
   controlPanel.className = 'fp-control-panel qontic-panel qontic-control-panel';
@@ -135,6 +138,15 @@ function mountFreeParticleTemplate() {
   palettePopup.append(palettePanel);
   document.body.append(palettePopup);
   const closePalette = () => { palettePopup.hidden = true; paletteButton.setAttribute('aria-expanded', 'false'); paletteButton.focus(); };
+  // Keep keyboard focus inside the palette dialog while it is open (Tab and Shift+Tab wrap around).
+  palettePopup.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const items = [...palettePopup.querySelectorAll('button:not([disabled]), [tabindex="0"]')].filter(el => el.offsetParent !== null);
+    if (!items.length) return;
+    const first = items[0], last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
   const choosePalette = name => {
     selectedPalette = name;
     paletteName.textContent = name;
@@ -313,8 +325,28 @@ function mountFreeParticleTemplate() {
     host:canvasHost, storageKey:'qontic-free-particle-grid-visible', formatValue:formatDistance,
     getBounds:() => ({xMin:fp.xMin_nm, xMax:fp.xMax_nm, yMin:fp.yMin_nm, yMax:fp.yMax_nm}),
   });
+  let levels = null;
   media = mountQonticMedia({
     stage, controls, filename:'qontic-free-particle',
+    // A shared link carries the level, the view and every setting the level shows.
+    getShareUrl: () => {
+      const u = new URL(location.href.split('#')[0]); u.search = '';
+      const level = levels?.level() || 'basic';
+      u.searchParams.set('level', level);
+      u.searchParams.set('view', controls.getAttribute('interpretation') || 'cpn');
+      u.searchParams.set('E', $('fp-energy-input').value);
+      if (level !== 'basic') {
+        u.searchParams.set('sigma', $('fp-sigma-input').value);
+        u.searchParams.set('pixels', $('fp-nsect-input').value);
+        u.searchParams.set('branch', $('fp-mw-choice-mode').value);
+      }
+      if (level === 'expert') {
+        u.searchParams.set('sy', $('fp-sigmay-input').value);
+        u.searchParams.set('show', document.querySelector('input[name="fp-display"]:checked')?.value || 'prob');
+        u.searchParams.set('gridtime', $('fp-mw-choice-delay').value);
+      }
+      return u.href;
+    },
     coordinateControl:coordinates, scaleControl:scale,
     getCanvases: () => [...stage.querySelectorAll('#fpYProjCanvas, #fpWaveCanvas, #fpPartCanvas, #fpDetCanvas, #fpProbCanvas, .mw-mini-wrap canvas'), scale.canvas, coordinates.canvas],
     onRecord: () => $('fp-btn-record').click(),
@@ -338,10 +370,78 @@ function mountFreeParticleTemplate() {
   results.classList.add('fp-results');
   controlPanel.after(results);
 
-  mountQonticShell({title:'Free Particle', purpose:'Explore wave-packet spreading and detector outcomes in three quantum interpretations.',
-    version:'Free Particle · Version 1.13 · 2026-11-07', homeHref:'../../../index.html'});
+  mountQonticShell({title:'Free Particle', navigation:'breadcrumbs', purpose:'One electron wave packet spreads as it flies to a detector split into pixels. Each run ends in one click in one pixel; the Hits column counts the clicks. The three views tell different stories about the same clicks.',
+    version:'Free Particle · Version 1.26 · 2026-12-15', homeHref:'../../../index.html'});
   document.body.classList.add('fp-template');
   sync(); syncPage();
+
+  // Levels of detail (Basic · Standard · Expert), as in N-Slits.
+  //   Basic:    the energy, the three views, Start/Reset and speed.
+  //   Standard: packet width σ₀, detector pixels, Many-Worlds branch choice.
+  //   Expert:   vertical spread σy, the displayed quantity (Re ψ, Im ψ, phase), Many-Worlds time in grid.
+  // A setting hidden by the level returns to its default; the user's own value is kept
+  // and comes back when the level shows the setting again.
+  $('fp-sigma-row').dataset.levelMin = 'standard';
+  $('fp-bin-control').dataset.levelMin = 'standard';
+  $('fp-mw-controls').dataset.levelMin = 'standard';
+  $('fp-sigma-y-row').dataset.levelMin = 'expert';
+  quantitySection.dataset.levelMin = 'expert';
+  $('fp-mw-choice-delay').closest('label').dataset.levelMin = 'expert';
+  const ranged = (id, pairedId) => {
+    const input = $(id);
+    return {
+      get: () => Number(input.value),
+      set: value => {
+        input.value = value; input.dispatchEvent(new Event('input', {bubbles:true}));
+        const paired = pairedId && $(pairedId);
+        if (paired && Number(paired.value) !== Number(value)) { paired.value = value; paired.dispatchEvent(new Event('change', {bubbles:true})); }
+      },
+      value: Number(input.defaultValue),
+    };
+  };
+  const quantity = () => document.querySelector('input[name="fp-display"]:checked')?.value || 'prob';
+  levels = mountQonticLevels({
+    controls, storageKey:'qontic-free-particle',
+    settings: [
+      { id:'width', min:'standard', ...ranged('fp-sigma-slider', 'fp-sigma-input') },
+      { id:'pixels', min:'standard', ...ranged('fp-nsect-slider', 'fp-nsect-input') },
+      { id:'branch', min:'standard', get:() => $('fp-mw-choice-mode').value,
+        set:value => { $('fp-mw-choice-mode').value = value; $('fp-mw-choice-mode').dispatchEvent(new Event('change', {bubbles:true})); }, value:'auto' },
+      { id:'spread', min:'expert', ...ranged('fp-sigmay-slider', 'fp-sigmay-input') },
+      { id:'quantity', min:'expert', get:quantity,
+        set:value => { const radio = document.querySelector(`input[name="fp-display"][value="${value}"]`); radio.checked = true; radio.dispatchEvent(new Event('change', {bubbles:true})); }, value:'prob' },
+      { id:'grid-time', min:'expert', ...ranged('fp-mw-choice-delay') },
+    ],
+    onChange: () => { sync(); window.dispatchEvent(new Event('resize')); },
+  });
+  // While the Many Worlds branch grid is open, the distance scale and coordinate tool step aside:
+  // a scale bar means nothing over the small branch panels, and its overlay must not take their clicks.
+  const mwGrid = $('fp-mw-grid');
+  const syncGrid = () => stage.classList.toggle('fp-grid-open', mwGrid.style.display !== 'none' && mwGrid.childElementCount > 0);
+  new MutationObserver(syncGrid).observe(mwGrid, { attributes: true, attributeFilter: ['style'], childList: true });
+  syncGrid();
+  // Open a shared link at its settings (after the level, so the level shows them).
+  (() => {
+    const q = new URLSearchParams(location.search);
+    const num = (key, id) => { const v = parseFloat(q.get(key)); const el = $(id);
+      if (!Number.isFinite(v) || !el) return; el.value = Math.min(+el.max, Math.max(+el.min, v)); el.dispatchEvent(new Event(el.type === 'range' ? 'input' : 'change', {bubbles:true})); };
+    if (['cpn', 'pw', 'mw'].includes(q.get('view'))) {
+      controls.setAttribute('interpretation', q.get('view'));
+      controls.dispatchEvent(new CustomEvent('qontic:interpretation', { detail: { interpretation: q.get('view') } }));
+    }
+    num('E', 'fp-energy-input'); num('sigma', 'fp-sigma-input'); num('pixels', 'fp-nsect-input'); num('sy', 'fp-sigmay-input'); num('gridtime', 'fp-mw-choice-delay');
+    const branch = q.get('branch');
+    if (branch && [...$('fp-mw-choice-mode').options].some(o => o.value === branch)) { $('fp-mw-choice-mode').value = branch; $('fp-mw-choice-mode').dispatchEvent(new Event('change', {bubbles:true})); }
+    const show = document.querySelector(`input[name="fp-display"][value="${CSS.escape(q.get('show') || '')}"]`);
+    if (show) { show.checked = true; show.dispatchEvent(new Event('change', {bubbles:true})); }
+    sync();
+  })();
+  // Restore default settings (App Standard): back to Basic, default palette and opacity, plain address.
+  mountQonticDefaults({ host: controlPanel, clear: () => {
+    for (const key of ['qontic-free-particle-level', 'qontic-free-particle-level-saved', 'qontic-free-particle-palette-v3', 'qontic-free-particle-wave-opacity', 'qontic-free-particle-detector-color', 'qontic-free-particle-hit-color']) {
+      try { localStorage.removeItem(key); } catch (_) {}
+    }
+  } });
   // Existing resize handler refreshes all canvases after the layout changes.
   window.dispatchEvent(new Event('resize'));
 }

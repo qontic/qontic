@@ -33,10 +33,14 @@ export function mountDistanceScale({host,getUnitsPerPixel,format=v=>String(v),st
     const metrics=getUnitsPerPixel(),ux=metrics.x,uy=metrics.y;
     if(!(ux>0&&uy>0))return;
     const x=nice(90*ux),y=nice(72*uy),dx=x/ux,dy=y/uy;
-    ctx.strokeStyle='#f1f8fc';ctx.fillStyle='#f1f8fc';ctx.lineWidth=1.5;ctx.font='12px Inter,Arial,sans-serif';
+    // Light ink with a dark halo, so the scale reads on dark and on light canvases alike.
+    ctx.font='12px Inter,Arial,sans-serif';ctx.lineJoin='round';
     ctx.beginPath();ctx.moveTo(12,14);ctx.lineTo(12+dx,14);ctx.moveTo(12,10);ctx.lineTo(12,18);ctx.moveTo(12+dx,10);ctx.lineTo(12+dx,18);
-    ctx.moveTo(12,40);ctx.lineTo(12,40+dy);ctx.moveTo(8,40);ctx.lineTo(16,40);ctx.moveTo(8,40+dy);ctx.lineTo(16,40+dy);ctx.stroke();
-    ctx.textAlign='center';ctx.fillText(format(x),12+dx/2,31);ctx.textAlign='left';ctx.fillText(format(y),21,44+dy/2);
+    ctx.moveTo(12,40);ctx.lineTo(12,40+dy);ctx.moveTo(8,40);ctx.lineTo(16,40);ctx.moveTo(8,40+dy);ctx.lineTo(16,40+dy);
+    ctx.strokeStyle='rgba(4,14,22,.8)';ctx.lineWidth=3.5;ctx.stroke();
+    ctx.strokeStyle='#f1f8fc';ctx.lineWidth=1.5;ctx.stroke();
+    const label=(text,lx,ly)=>{ctx.strokeStyle='rgba(4,14,22,.8)';ctx.lineWidth=2.5;ctx.strokeText(text,lx,ly);ctx.fillStyle='#f1f8fc';ctx.fillText(text,lx,ly);};
+    ctx.textAlign='center';label(format(x),12+dx/2,31);ctx.textAlign='left';label(format(y),21,44+dy/2);
     ctx.globalAlpha=1;
   };
   element.addEventListener('pointerdown',event=>{if(event.button!==0)return;event.preventDefault();element.focus();drag={x:event.clientX,y:event.clientY,px:position.x,py:position.y};element.setPointerCapture(event.pointerId);});

@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
+<script>/* Remembered theme applied before the page draws, so a saved light theme does not flash dark first. */
+try { if (localStorage.getItem('qontic-theme') === 'light') { document.documentElement.dataset.theme = 'light'; document.documentElement.classList.add('qontic-light'); } } catch (e) {}
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Free Particle — Q-Ontic Lab</title>
@@ -681,6 +684,15 @@
       border-radius: var(--radius-sm);
       overflow: hidden;
     }
+    .mw-branch-tag {
+      position: absolute; top: 4px; left: 4px; z-index: 1;
+      padding: 2px 7px; border-radius: 4px;
+      font: 600 12px/1.3 Inter, system-ui, sans-serif;
+      color: #e2e8f0; background: rgba(2, 6, 23, 0.78);
+      pointer-events: none;
+    }
+    .mw-branch-tag--narrow { font-size: 11px; padding: 1px 5px; top: 2px; left: 2px; }
+    .qontic-light .mw-branch-tag { color: #0f172a; background: rgba(255, 255, 255, 0.88); }
     .canvas-wrap .mw-mini-wrap canvas {
       position: static;
       display: block;
@@ -726,8 +738,8 @@
     }
   </style>
   <link rel="stylesheet" href="../../../shared/qontic-shell.css">
-  <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.1">
-  <link rel="stylesheet" href="template-adapter.css?v=10">
+  <link rel="stylesheet" href="../../../shared/qontic-app.css?v=3.7">
+  <link rel="stylesheet" href="template-adapter.css?v=16">
 </head>
 <body>
 
@@ -744,7 +756,7 @@
 <!-- ================================================================
      App body
 ================================================================ -->
-<div style="margin:10px 16px 0; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; color:#334155; font-size:0.9rem;">Pedagogical 2D packet model. The detector is modeled phenomenologically with an effective absorbing region rather than a full detector Hamiltonian.</div>
+<div style="margin:10px 16px 0; padding:10px 12px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; color:#334155; font-size:0.9rem;">A 2D packet model for teaching. The detector is drawn as an absorbing region, not modelled atom by atom.</div>
 
   <div class="app-outer">
 
@@ -757,17 +769,17 @@
     <div class="panel-card">
       <h3>View</h3>
       <div class="radio-row" id="fp-interp-row">
-        <label class="interp-boh active">
-          <input type="radio" name="fp-interp" value="pilotwave" checked />
-          <span>Pilot-Wave</span>
+        <label class="interp-cph active">
+          <input type="radio" name="fp-interp" value="collapse" checked />
+          <span>Orthodox</span>
         </label>
-        <label class="interp-cph">
-          <input type="radio" name="fp-interp" value="collapse" />
-          <span>Collapse</span>
+        <label class="interp-boh">
+          <input type="radio" name="fp-interp" value="pilotwave" />
+          <span>Pilot Wave</span>
         </label>
         <label class="interp-mw">
           <input type="radio" name="fp-interp" value="manyworlds" />
-          <span>Many-Worlds</span>
+          <span>Many Worlds</span>
         </label>
       </div>
     </div>
@@ -806,8 +818,8 @@
       </div>
       <div class="slider-row" id="fp-sigma-row">
         <label title="Initial spatial width σ₀ of the Gaussian packet">Width σ₀:</label>
-        <input type="range" id="fp-sigma-slider" min="1" max="18" step="0.5" value="2" />
-        <input type="number" id="fp-sigma-input" min="1" max="20" step="0.5" value="2.0" />
+        <input type="range" id="fp-sigma-slider" min="1" max="10" step="0.5" value="2" />
+        <input type="number" id="fp-sigma-input" min="1" max="10" step="0.5" value="2.0" />
         <span class="unit">nm</span>
       </div>
       <div class="slider-row" id="fp-sigma-y-row">
@@ -832,20 +844,18 @@
     </div>
 
     <section id="fp-mw-controls" class="fp-mw-controls" aria-label="Many-Worlds branching" hidden>
-      <h3>Branching</h3>
-      <label class="fp-mw-control-row" for="fp-mw-choice-mode">
+      <label class="fp-mw-control-row" for="fp-mw-choice-mode" title="Random: the branch followed is drawn with the pixels' Born weights. Manual: click a panel to enter that world.">
         <span>Follow branch</span>
-        <select id="fp-mw-choice-mode" aria-label="Many-Worlds branch selection">
+        <select id="fp-mw-choice-mode" aria-label="Many Worlds: branch to follow">
           <option value="auto" selected>Random (Born)</option>
           <option value="manual">Manual</option>
         </select>
       </label>
-      <label class="fp-mw-control-row" for="fp-mw-choice-delay">
+      <label class="fp-mw-control-row" for="fp-mw-choice-delay" title="How long the branch panels stay on screen before one is followed (Random)">
         <span>Time in grid</span>
         <input id="fp-mw-choice-delay" type="range" min="0.5" max="5" step="0.1" value="1.5" />
         <output id="fp-mw-choice-delay-value" for="fp-mw-choice-delay">1.5 s</output>
       </label>
-      <small>Random follows detector-pixel Born weights. Manual waits for a panel click.</small>
     </section>
 
     <!-- ── Simulation controls ───────────────────────────────────── -->
@@ -937,7 +947,7 @@
           <div class="canvas-spacer"></div><!-- aspect ratio placeholder -->
           <canvas id="fpWaveCanvas"></canvas>
           <canvas id="fpPartCanvas"></canvas>
-          <canvas id="fpDetCanvas"></canvas>
+          <canvas id="fpDetCanvas" title="Detector: the detector window (x = 26 to 34 nm), split into pixels. Hits: clicks counted in each pixel, one per run."></canvas>
           <!-- Many-worlds branches overlay the exact main-canvas footprint. -->
           <div id="fp-mw-grid" class="mw-grid" style="display:none"></div>
         </div>
@@ -955,15 +965,19 @@
       <div class="panel-card info-compact">
         <div class="info-top">
           <span>Detected: <b id="fp-detected">No</b></span>
-          <span>Runs: <b id="fp-ntrials">0</b></span>
+          <span title="One run = one wave packet sent to the detector; it ends in one click in one pixel. The three views add to the same count and histogram.">Runs (all views): <b id="fp-ntrials">0</b></span>
+        </div>
+        <div class="info-top fp-mw-counts" id="fp-mw-counts" hidden>
+          <span title="Many Worlds: each detection splits the world into one branch per detector pixel">Branches: <b id="fp-mwbranches">&mdash;</b></span>
+          <span title="Many Worlds only: worlds after the detections followed in a row in this view, one branch chosen each time">Worlds: <b id="fp-mwworlds">&mdash;</b></span>
         </div>
         <div class="info-grid">
           <span class="ig-l">Time</span><span class="ig-v" id="fp-time">0.0 fs</span>
           <span class="ig-l">σ(t)</span><span class="ig-v" id="fp-sigma">&mdash;</span>
           <span class="ig-l">Energy</span><span class="ig-v" id="fp-energy">&mdash; eV</span>
-          <span class="ig-l" id="fp-bpos-label">Bohm pos</span><span class="ig-v" id="fp-bpos">&mdash;</span>
+          <span class="ig-l" id="fp-bpos-label" title="Pilot Wave: the particle's position (x, y)">Particle at</span><span class="ig-v" id="fp-bpos">&mdash;</span>
           <span class="ig-l">k</span><span class="ig-v" id="fp-k">&mdash;</span>
-          <span class="ig-l" id="fp-vbohm-label">vB</span><span class="ig-v" id="fp-vbohm">&mdash;</span>
+          <span class="ig-l" id="fp-vbohm-label" title="Pilot Wave: the particle's velocity from the guidance equation">v<sub>particle</sub></span><span class="ig-v" id="fp-vbohm">&mdash;</span>
           <span class="ig-l">λ</span><span class="ig-v" id="fp-lambda">&mdash;</span>
           <span class="ig-l">vgr</span><span class="ig-v" id="fp-vgroup">&mdash;</span>
           <span class="ig-l">vph</span><span class="ig-v" id="fp-vphase">&mdash;</span>
@@ -996,11 +1010,11 @@
 
       <h4>The Detector</h4>
         <p>
-          In this pedagogical setup, the detector is modeled phenomenologically;
-          this is no longer a strictly free-particle Hamiltonian once detection is included.
-          We therefore treat this as a particle with a phenomenological detector and ask:
-          <em>how does a detection event happen?</em>  The three views displayed here give
-          different answers:
+          The particle is free until it reaches the detector. The detector is not
+          modelled atom by atom: it is a simple absorbing region with a rule for when
+          it clicks (see the Physics tab). With that, the question is:
+          <em>how does a detection event happen?</em>  The three views give different
+          answers:
         </p>
       <p>
         Important distinction: the lower |&psi;|&sup2; strip is a
@@ -1008,24 +1022,24 @@
         modeled as <em>time-of-arrival events</em> in a finite detector window.
       </p>
       <ul>
-        <li><strong>Collapse view:</strong> before the detector
+        <li><strong>Orthodox:</strong> before the detector
           fires there is no particle position.  The wavefunction encodes
           probabilities.  When a detection occurs, the wavefunction collapses
           &mdash; it disappears and the particle is localised at the detector.</li>
-        <li><strong>Pilot-wave view (de Broglie&ndash;Bohm):</strong> the particle
+        <li><strong>Pilot Wave</strong> (de Broglie&ndash;Bohm theory [1, 2]): the particle
           has a definite position at all times, guided by the velocity field
           v(x,t) derived from the wavefunction.  The detector fires when the
-          particle&rsquo;s actual trajectory enters the detector window.  In this
-          setup the displayed single-particle (conditional/effective) wave
-          description is updated after detection, while the ontology remains
-          unambiguous (a definite trajectory throughout).</li>
-        <li><strong>Many-worlds view (Everett):</strong> the wavefunction never
-          collapses. At detection, the display separates the possible detector-pixel
-          records into subcanvases. One record is followed either randomly according
+          particle&rsquo;s actual trajectory enters the detector window. After detection the
+          wave drawn is the part of the wave that still guides this particle (its
+          conditional wave function: the wave with the detector&rsquo;s record fixed), and it
+          has collapsed in effect; the particle itself had a trajectory throughout.</li>
+        <li><strong>Many Worlds</strong> (Everett [3]): the wavefunction never
+          collapses. At detection, the display shows one small panel for each
+          possible detector-pixel record. One record is followed either randomly according
           to its Born weight or by manual choice, and is enlarged back to the full
           view before the next packet begins. Following one record does not remove
-          the other branches; the grid is a coarse-grained visualization of the
-          detector outcomes rather than a microscopic model of decoherence.</li>
+          the other branches; the panels show the detector outcomes, not a detailed
+          model of how the branches separate.</li>
       </ul>
     </div><!-- /viewpanel-rationale -->
 
@@ -1034,29 +1048,29 @@
       <h4>Wavefunction (exact analytic solution)</h4>
       <p><strong>Gaussian wave packet (free-particle propagator):</strong></p>
       <div class="math">&psi;(x,t) = [&sigma;<sub>0</sub>/&sigma;(t)]<sup>1/2</sup>
-        &middot; exp(&minus;(x&minus;x&#773;)&sup2; / 4&sigma;<sub>0</sub>&sigma;(t))
+        &middot; exp(&minus;(x&minus;x&#773;)&sup2; / 4&sigma;(t)&sup2;)
         &middot; e<sup>i&phi;(x,t)</sup></div>
       <p>
         where &sigma;(t) = &sigma;<sub>0</sub>&radic;(1+&tau;&sup2;),
-        &tau;&nbsp;=&nbsp;&hbar;t/(m&sigma;<sub>0</sub>&sup2;),
+        &tau;&nbsp;=&nbsp;&hbar;t/(2m&sigma;<sub>0</sub>&sup2;),
         x&#773;(t) = x<sub>0</sub> + v<sub>g</sub>t,
         and the phase &phi; includes a carrier wave, a chirp term, and a
         Gouy-like phase.
       </p>
 
       <h4>Pilot-wave guidance equation</h4>
-      <p>The particle velocity in the pilot-wave view is:</p>
+      <p>The particle velocity in the pilot-wave view is [1, 2]:</p>
       <div class="math">v(x,t) = (&hbar;/m) Im(&part;<sub>x</sub>&psi; / &psi;)</div>
       <p>
         <strong>Wave packet:</strong> different parts of the packet carry different
         local phase gradients.  Particles near the front feel a larger phase
         gradient (higher &ldquo;local k&rdquo;) and are pushed forward; particles
         at the rear are slowed.  This velocity <em>differential</em> is what
-        spreads the packet.  The pilot-wave velocity v<sub>B</sub> at the
+        spreads the packet.  The pilot-wave velocity v<sub>particle</sub> at the
         particle&rsquo;s current position is shown in the readout panel.
       </p>
       <p>
-        At t&nbsp;=&nbsp;0 the packet has no chirp, so every Bohmian particle starts at v&nbsp;=&nbsp;&hbar;k/m. As the chirp builds up, particles ahead of the centre speed up and those behind it slow down, and each particle&rsquo;s distance from the centre grows in proportion to &sigma;(t).  In an ensemble all
+        At t&nbsp;=&nbsp;0 the packet has no chirp, so every particle starts at v&nbsp;=&nbsp;&hbar;k/m. As the chirp builds up, particles ahead of the centre speed up and those behind it slow down, and each particle&rsquo;s distance from the centre grows in proportion to &sigma;(t).  In an ensemble all
         particles spread exactly with |&psi;|&sup2;, reproducing the Born-rule
         statistics.
       </p>
@@ -1074,33 +1088,69 @@
       <h4>Effective absorbing detector</h4>
       <p>
         In a rigorous treatment the detector would enter the Hamiltonian as an
-        imaginary (absorbing) potential&nbsp;&minus;i&thinsp;W(x), so that the
+        imaginary (absorbing) potential&nbsp;&minus;i&thinsp;W(x) [4], so that the
         Schr&ouml;dinger equation becomes
       </p>
       <div class="math">i&hbar; &part;<sub>t</sub>&psi; = (H<sub>0</sub> &minus; iW)&psi;</div>
       <p>
-        This causes local amplitude decay at rate W/&hbar;: the probability
-        density &ldquo;leaks&rdquo; out of the detector region, representing
-        absorption.  In this simulation the analytic free-particle wavefunction
-        is multiplied by a smooth exponential damping factor inside the detector
-        window as a pedagogical approximation:
+        Inside the potential a wave loses amplitude at the rate W/&hbar;, so the
+        probability &ldquo;leaks&rdquo; out of the detector region: that is the
+        absorption. For a wave moving at speed v the time spent inside is the depth
+        reached divided by v, so in a steady state the amplitude falls with depth.
+        The app draws this by multiplying the free packet by a factor that depends
+        on depth only:
       </p>
-      <div class="math">&psi;<sub>eff</sub>(x,t) = e<sup>&minus;&gamma;&thinsp;t&thinsp;f(x)</sup>&thinsp;&psi;<sub>free</sub>(x,t)</div>
+      <div class="math">&psi;<sub>eff</sub>(x,t) = e<sup>&minus;&gamma;&thinsp;F(x)/v<sub>group</sub></sup>&thinsp;&psi;<sub>free</sub>(x,t)</div>
       <p>
-        where f(x) is a smooth profile that equals&nbsp;1 inside the detector
-        and tapers to&nbsp;0 outside over a narrow edge, and
-        &gamma;&nbsp;=&nbsp;0.02&nbsp;fs<sup>&minus;1</sup> is a fixed absorption
-        rate (corresponding to an imaginary-potential strength
-        W&nbsp;&asymp;&nbsp;&gamma;&hbar;&nbsp;&asymp;&nbsp;13&nbsp;meV).
-        This is not a full numerical PDE solve but correctly captures the
-        qualitative physics: the wave amplitude is reduced in the detector region
-        as the packet passes, providing backreaction on the guidance field in the
-        pilot-wave view.
+        where F(x) is the depth into the absorbing region: it rises smoothly from 0,
+        1.5&nbsp;nm before the front of the window, to 9.5&nbsp;nm (the 8&nbsp;nm window
+        plus its two 1.5&nbsp;nm edges), and
+        &gamma;&nbsp;=&nbsp;0.02&nbsp;fs<sup>&minus;1</sup>
+        (W&nbsp;=&nbsp;&gamma;&hbar;&nbsp;&asymp;&nbsp;13&nbsp;meV). The drawn absorber is
+        partial: it takes about 47&nbsp;% of the probability crossing it at 1&nbsp;eV,
+        87&nbsp;% at 0.1&nbsp;eV and 18&nbsp;% at 10&nbsp;eV. The clicks, however, treat the
+        detector as perfect: every packet gives exactly one click. The drawing shows
+        where absorption happens; it is not a model of detector efficiency.
+        This is not a numerical solution of the Schr&ouml;dinger equation: a real
+        absorber would also reflect part of the wave, and the factor ignores the
+        spread of velocities in the packet. The factor changes only the size of
+        &psi;, not its phase, so it does not change the pilot-wave velocity
+        (&hbar;/m)&nbsp;Im(&part;<sub>x</sub>&psi;/&psi;): it shows where the wave is
+        absorbed, but it does not decide the clicks.
+      </p>
+      <h4>How each view decides a click</h4>
+      <p>
+        <strong>Pilot Wave:</strong> the detector fires when the particle enters the
+        detector window, in the pixel the particle is in.
+        <strong>Orthodox:</strong> the time of the click is drawn from the probability
+        current through the front face of the detector window, x<sub>f</sub>,
+        J(t)&nbsp;=&nbsp;|&psi;(x<sub>f</sub>,t)|&sup2;&nbsp;v(x<sub>f</sub>,t) [5].
+        For this free packet J is never negative and integrates to 1, so it is a
+        probability density for the arrival time; it is also the distribution of the
+        times at which pilot-wave particles first reach x<sub>f</sub>, so the two views
+        agree on when the detector clicks. At that time the pixel is drawn from
+        |&psi;|&sup2; inside the window. The damping drawn in the window shows where
+        the wave is absorbed; it does not set the click time.
+        <strong>Many Worlds:</strong> the branches separate at the median arrival time,
+        when half of the probability has crossed the front of the window
+        (&int;J&nbsp;dt&nbsp;=&nbsp;&frac12;), which is the typical click time of the other two
+        views. Each pixel&rsquo;s branch has the weight of |&psi;|&sup2; inside the window in
+        that pixel at that moment. In a real detector the branching is gradual, as the
+        wave passes; one moment is chosen here to draw it.
+        In all three, the expected share of hits in each pixel is very nearly the same. Which moment counts as the arrival time is in general a subtle question in quantum mechanics [5]; the current is the standard answer when it does not change sign.
       </p>
 
       <h4>Internal units</h4>
       <p>Lengths in nm &middot; times in fs &middot; energies in eV &middot;
         mass = electron mass.</p>
+      <h4>References</h4>
+      <ol class="fp-refs">
+        <li id="fp-ref-1">D. Bohm, &ldquo;A suggested interpretation of the quantum theory in terms of &lsquo;hidden&rsquo; variables. I,&rdquo; <em>Phys. Rev.</em> <strong>85</strong>, 166 (1952). <a href="https://doi.org/10.1103/PhysRev.85.166" target="_blank" rel="noopener">doi:10.1103/PhysRev.85.166</a></li>
+        <li id="fp-ref-2">P. R. Holland, <em>The Quantum Theory of Motion</em> (Cambridge University Press, 1993). <a href="https://doi.org/10.1017/CBO9780511622687" target="_blank" rel="noopener">doi:10.1017/CBO9780511622687</a></li>
+        <li id="fp-ref-3">H. Everett, &ldquo;&lsquo;Relative state&rsquo; formulation of quantum mechanics,&rdquo; <em>Rev. Mod. Phys.</em> <strong>29</strong>, 454 (1957). <a href="https://doi.org/10.1103/RevModPhys.29.454" target="_blank" rel="noopener">doi:10.1103/RevModPhys.29.454</a></li>
+        <li id="fp-ref-4">J. G. Muga, J. P. Palao, B. Navarro and I. L. Egusquiza, &ldquo;Complex absorbing potentials,&rdquo; <em>Phys. Rep.</em> <strong>395</strong>, 357 (2004). <a href="https://doi.org/10.1016/j.physrep.2004.03.002" target="_blank" rel="noopener">doi:10.1016/j.physrep.2004.03.002</a></li>
+        <li id="fp-ref-5">J. G. Muga and C. R. Leavens, &ldquo;Arrival time in quantum mechanics,&rdquo; <em>Phys. Rep.</em> <strong>338</strong>, 353 (2000). <a href="https://doi.org/10.1016/S0370-1573(00)00047-8" target="_blank" rel="noopener">doi:10.1016/S0370-1573(00)00047-8</a></li>
+      </ol>
     </div><!-- /viewpanel-physics -->
 
     <!-- ── COMPARE panel ─────────────────────────────────────────────── -->
@@ -1110,56 +1160,57 @@
           <tr>
             <th>Aspect</th>
             <th>Classical</th>
-            <th>Collapse view</th>
-            <th>Pilot-wave view</th>
-            <th>Many-worlds view</th>
+            <th>Orthodox</th>
+            <th>Pilot Wave</th>
+            <th>Many Worlds</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td>Particle position</td>
             <td>Always definite</td>
-            <td>Undefined before detection; updates on measurement</td>
-            <td>Always definite; guided by the velocity field</td>
-            <td>Undefined; different branches after detection</td>
+            <td>No position before detection; the click gives one</td>
+            <td>Always definite; the particle is guided by the wave</td>
+            <td>No single position; after detection each branch holds its own record</td>
           </tr>
           <tr>
             <td>Particle velocity</td>
             <td>v&nbsp;=&nbsp;p/m, constant</td>
-            <td>Momentum distribution |\u03c6&#x0303;(k)|&sup2;; only mean = &hbar;k/m</td>
-            <td>v(x,t) = (&hbar;/m) Im(&part;<sub>x</sub>&psi;/&psi;), varies with position</td>
-            <td>Each branch carries its own momentum amplitude</td>
+            <td>A distribution of momenta |&phi;&#771;(k)|&sup2;; mean &hbar;k/m</td>
+            <td>v(x,t) = (&hbar;/m) Im(&part;<sub>x</sub>&psi;/&psi;), depends on position</td>
+            <td>The same distribution of momenta |&phi;&#771;(k)|&sup2;; no particle velocity</td>
           </tr>
           <tr>
             <td>Why does the packet spread?</td>
-            <td>It does not</td>
-            <td>Momentum uncertainty: &Delta;k &gt; 0 components disperse</td>
-            <td>Phase gradient of the evolving &psi; pushes the front faster and slows the rear</td>
-            <td>Branches &ldquo;diverge&rdquo; in configuration space</td>
+            <td>One particle does not spread; an ensemble with momentum spread &Delta;p spreads in exactly the same way</td>
+            <td>Components with different k travel at different speeds</td>
+            <td>The same spreading of &psi;; particles ahead of the centre move faster and those behind move slower</td>
+            <td>The same spreading of &psi;; branching starts only at the detector</td>
           </tr>
           <tr>
             <td>Detection event</td>
-            <td>Trivial: particle hits detector</td>
-            <td>Born-rule probability; wavefunction collapses</td>
-            <td>Particle trajectory enters window; conditional wavefunction shows effective collapse</td>
-            <td>Universe branches; wavefunction never collapses</td>
+            <td>The particle reaches the detector</td>
+            <td>A click with the Born probability; the wave function collapses</td>
+            <td>The particle enters the window; the part of the wave that still guides it then collapses in effect</td>
+            <td>One branch for each pixel record; the wave function never collapses</td>
           </tr>
           <tr>
             <td>Role of V = 0</td>
             <td>No force; constant velocity</td>
-            <td>Free propagation away from detector; effective absorbing region during detection</td>
-            <td>Guidance from phase field; detector represented by an effective absorbing region</td>
-            <td>Free propagation with branch-dependent detection outcomes</td>
+            <td>Free propagation up to the detector</td>
+            <td>Free propagation up to the detector; the guidance comes from the phase of &psi;</td>
+            <td>Free propagation up to the detector</td>
           </tr>
           <tr>
             <td>v<sub>group</sub> = 2v<sub>phase</sub>?</td>
-            <td>N/A</td>
-            <td>Yes &mdash; purely kinematic (&omega; = &hbar;k&sup2;/2m)</td>
-            <td>Yes &mdash; particle near centre moves at v<sub>group</sub></td>
-            <td>Yes &mdash; same dispersion relation</td>
+            <td>No waves</td>
+            <td>Yes: &omega; = &hbar;k&sup2;/2m</td>
+            <td>Yes: the particle near the centre moves at v<sub>group</sub></td>
+            <td>Yes: the same dispersion relation</td>
           </tr>
         </tbody>
       </table>
+      <p class="fp-compare-note">The three views use the same &psi; and give very nearly the same statistics of clicks; they differ in what happens at the detector. References [1]&ndash;[5] are listed in the Physics tab.</p>
     </div><!-- /viewpanel-compare -->
 
   </div><!-- /canvas-area -->
@@ -1171,7 +1222,7 @@
      also updated by JS.
 ================================================================ -->
 
-<script src="js/free-particle.js?v=20261107-thermal-default"></script>
+<script src="js/free-particle.js?v=1.26"></script>
 <script src="js/recorder-ui.js?v=20260914-1"></script>
 <script>
 // ================================================================
@@ -1379,6 +1430,6 @@
 })();
 </script>
 
-<script type="module" src="js/template-adapter.js?v=18"></script>
+<script type="module" src="js/template-adapter.js?v=1.26"></script>
 </body>
 </html>

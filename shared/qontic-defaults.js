@@ -15,7 +15,7 @@
 // computer the next student must not inherit Expert (decided 2026-11-30). The theme is kept in
 // apps that store it.
 let styled = false;
-export function mountQonticDefaults({ host, restore = null, clear = null, label = 'Restore default settings', title = 'Put every setting of this simulation back to its starting value.' } = {}) {
+export function mountQonticDefaults({ host, restore = null, clear = null, label = 'Restore default settings', title = 'Put every setting of this simulation back to its starting value. This reloads the page and clears the counts and results so far; the light or dark theme is kept.' } = {}) {
   if (!host) return null;
   if (!styled) {
     styled = true;

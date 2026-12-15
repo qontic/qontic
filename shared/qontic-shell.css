@@ -57,6 +57,8 @@
   min-width: 0;
   outline: none;
 }
+/* The title takes keyboard focus to show its purpose line: the focus must be visible (it sits in the dark header). */
+.qontic-app-title:focus-visible { outline: 2px solid #7cecff; outline-offset: 4px; border-radius: 6px; }
 
 .qontic-title-row {
   display: flex;

@@ -186,4 +186,7 @@
 /* Light theme: the cyan focus ring is 1.6:1 on white; use a dark teal ring (about 7:1),
    and keep a light ring inside dark headers and toolbars. */
 .qontic-light :focus-visible { outline-color: #0a5c6b !important; }
-.qontic-light header :focus-visible, .qontic-light .qontic-media-toolbar :focus-visible { outline-color: #7cecff !important; }
+.qontic-light header :focus-visible { outline-color: #7cecff !important; }
+/* Toolbar buttons are light in the light theme, whether the toolbar sits in the dark header or on the page:
+   a dark teal ring with a white halo reads on both. */
+.qontic-light .qontic-media-toolbar :focus-visible { outline: 2px solid #0a5c6b !important; outline-offset: 1px !important; box-shadow: 0 0 0 5px #ffffff !important; }
