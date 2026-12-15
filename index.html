@@ -63,6 +63,8 @@
     .topic-card a:hover { text-decoration:underline; }
     .topic-card .kind { color:var(--muted); font-size:.76rem; }
     .topic-card a.companion { font-weight:400; font-size:.8rem; }
+    /* The companion notebook on its own line under its app, named, so it does not read as part of the app's title. */
+    .topic-card .companion-line { flex-basis:100%; padding-left:.9rem; color:var(--muted); font-size:.8rem; }
     .topic-card .card-more { margin:.45rem 0 0; padding-top:.4rem; border-top:1px solid var(--border); font-size:.76rem; color:var(--muted); }
     .topic-card .card-more a { font-weight:400; }
     /* List: one line per resource */
@@ -365,7 +367,7 @@
           <a class="catalog-link" href="${esc(resource.url)}" title="${esc(hoverText(resource))}" data-title="${esc(resource.title)}">${esc(resource.title)}</a>
           ${section.startHere === resource.id ? '<span class="badge start">Start here</span>' : ""}
           ${kindWord(resource) ? `<span class="kind">${kindWord(resource)}</span>` : ""}
-          ${companion ? `<a class="catalog-link companion" href="${esc(companion.url)}" title="${esc(companion.title + "\n" + hoverText(companion))}" data-title="${esc(companion.title)}">guided notebook</a>` : ""}
+          ${companion ? `<span class="companion-line">Notebook: <a class="catalog-link companion" href="${esc(companion.url)}" title="${esc(companion.title + "\n" + hoverText(companion))}" data-title="${esc(companion.title)}">${esc(companion.title)}</a></span>` : ""}
         </div>`).join("");
       return `<section class="topic-card collection-section"><h2>${esc(section.title)}</h2>${lines}
         ${more.length ? `<p class="card-more">Videos and background: ${more.map(module => `<a href="modules/${encodeURIComponent(module.id)}/">${esc(more.length > 1 ? module.title : "open")}</a>`).join(" · ")}</p>` : ""}</section>`;
