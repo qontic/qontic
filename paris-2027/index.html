@@ -63,6 +63,8 @@
     .committee { list-style:none; margin:.35rem 0 0; padding:0; columns:2; column-gap:1.4rem; font-size:.86rem; line-height:1.35; }
     .committee li { break-inside:avoid; margin-bottom:.4rem; }
     .committee strong { color:var(--navy); font-weight:650; }
+    .committee strong a { color:inherit; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:2px; text-decoration-color:rgba(0,0,0,.3); }
+    .committee strong a:hover { text-decoration-color:currentColor; }
     .committee .affiliation { display:block; color:var(--muted); font-size:.8rem; }
     .invitation { display:flex; align-items:baseline; gap:.8rem; margin-top:.8rem; padding:.6rem .85rem; background:#e5eff5; border-left:4px solid var(--blue); }
     .invitation h2,.invitation p { margin:0; }
@@ -406,7 +408,7 @@
     (function () {
       var list = document.getElementById('participant-list'), count = document.getElementById('participant-count');
       if (!list || !window.fetch) return;
-      // Live list: the "Public list" tab of the registration sheet, published as CSV (names and affiliations only).
+      // Live list: the "Public list" tab of the registration sheet, published as CSV (name, affiliation, web page).
       var SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQzQ0zRA8GGUESbPO9eYkACplFobxlV6ieSS1FpiKx8ZUJDQUDdleFK_cLLQz0oms7UDvbPHmwII4A2/pub?gid=734262138&single=true&output=csv';
       function parseCSV(t) {
         var rows = [], row = [], f = '', q = false, i, c;
@@ -430,7 +432,13 @@
         list.textContent = '';
         rows.forEach(function (p) {
           var li = document.createElement('li'), n = document.createElement('strong'), a = document.createElement('span');
-          n.textContent = p.name || ''; a.className = 'affiliation'; a.textContent = p.affiliation || '';
+          var web = /^https?:\/\/[^\s"<>]+$/i.test(p.web || '') ? p.web : '';
+          if (web) {
+            var link = document.createElement('a');
+            link.href = web; link.target = '_blank'; link.rel = 'noopener'; link.textContent = p.name || '';
+            n.appendChild(link);
+          } else n.textContent = p.name || '';
+          a.className = 'affiliation'; a.textContent = p.affiliation || '';
           li.appendChild(n); li.appendChild(a); list.appendChild(li);
         });
         var when = updated ? new Date(updated + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : '';
@@ -445,7 +453,7 @@
       fetch(SHEET_CSV).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (t) {
         var rows = parseCSV(t), people = [];
         if (!rows.length || (rows[0][0] || '').trim().toLowerCase() !== 'name') throw 0;
-        rows.slice(1).forEach(function (r) { var n = (r[0] || '').trim(); if (n) people.push({ name: n, affiliation: (r[1] || '').trim() }); });
+        rows.slice(1).forEach(function (r) { var n = (r[0] || '').trim(); if (n) people.push({ name: n, affiliation: (r[1] || '').trim(), web: (r[2] || '').trim() }); });
         var t2 = new Date(), today = t2.getFullYear() + '-' + ('0' + (t2.getMonth() + 1)).slice(-2) + '-' + ('0' + t2.getDate()).slice(-2);
         if (!render(people, today)) throw 0;
       }).catch(function () { return fromJSON(); }).catch(function () {});
