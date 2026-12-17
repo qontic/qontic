@@ -60,6 +60,9 @@
     .program dt { color:var(--blue); font-weight:800; }
     .program dd { margin:0; font-size:.88rem; }
     .program strong { display:block; color:var(--navy); }
+    .program.practical { grid-template-columns:150px 1fr; max-width:760px; }
+    .program.practical dd { font-size:.95rem; }
+    @media (max-width:560px) { .program.practical { grid-template-columns:1fr; } .program.practical dd { border-top:0; padding-top:0; } }
     .committee { list-style:none; margin:.35rem 0 0; padding:0; columns:2; column-gap:1.4rem; font-size:.86rem; line-height:1.35; }
     .committee li { break-inside:avoid; margin-bottom:.4rem; }
     .committee strong { color:var(--navy); font-weight:650; }
@@ -187,6 +190,7 @@
       <a href="#participants" id="tab-participants" role="tab" aria-controls="participants" aria-selected="false">Participants</a>
       <a href="#venue" id="tab-venue" role="tab" aria-controls="venue" aria-selected="false">Venue</a>
       <a href="#accommodation" id="tab-accommodation" role="tab" aria-controls="accommodation" aria-selected="false">Accommodation</a>
+      <a href="#practical" id="tab-practical" role="tab" aria-controls="practical" aria-selected="false">Practical information</a>
     </nav>
     <div id="overview" class="tab-panel" role="tabpanel" aria-labelledby="tab-overview">
     <div class="content-grid">
@@ -204,7 +208,7 @@
         <dl>
           <dt>When</dt><dd>Wednesday, July 21 (morning) to Friday, July 23, 2027</dd>
           <dt>Where</dt><dd>Rice Global Paris Center, in the Marais, Paris</dd>
-          <dt>Format</dt><dd>Invited talks, round tables, and working groups</dd>
+          <dt>Format</dt><dd>Invited talks, panels, and working groups</dd>
           <dt>Convened by</dt><dd>Rice University's <a href="https://qonticlab.rice.edu/">Q-Ontic Lab</a></dd>
         </dl>
         </div>
@@ -323,6 +327,20 @@
           <p class="small map-note">Gold marker: Rice Global Paris Center. Blue: hotels within a 10-minute walk. Grey: larger hotels farther away. Green: budget options. Map data © OpenStreetMap contributors.</p>
         </div>
         <p class="small">Questions about accommodation? <a href="mailto:yepes@rice.edu">Contact the organizers</a>.</p>
+      </section>
+    </div>
+    <div id="practical" class="tab-panel" role="tabpanel" aria-labelledby="tab-practical">
+      <section class="people-block" aria-labelledby="practical-title">
+        <h2 id="practical-title">Practical information</h2>
+        <dl class="program practical">
+          <dt>Registration</dt><dd>Participation is by invitation. If you have filled in the registration form, you are registered and nothing more is needed. To change your details or cancel, write to <a href="mailto:yepes@rice.edu">yepes@rice.edu</a>.</dd>
+          <dt>Fee</dt><dd>There is no registration fee.</dd>
+          <dt>Provided</dt><dd>Lunches and coffee breaks on the three days, and the conference dinner on Thursday evening. Dietary needs given in the registration form are passed on to the caterers.</dd>
+          <dt>Travel and lodging</dt><dd>Participants arrange and pay for their own travel and lodging. See <a href="#accommodation">Accommodation</a> for hotels near the center. Speakers with other arrangements will hear from us directly.</dd>
+          <dt>Attendance</dt><dd>The meeting is in person only; there is no remote participation. We hope participants can attend all three days.</dd>
+          <dt>Program</dt><dd>A detailed program will be posted in early 2027. Speakers are asked for titles and abstracts by the end of March 2027.</dd>
+          <dt>Participant list</dt><dd>Registered participants who agreed to be listed appear under <a href="#participants">Participants</a>, with a link to their web page if they wish.</dd>
+        </dl>
       </section>
     </div>
     <div id="people" class="tab-panel" role="tabpanel" aria-labelledby="tab-people">
